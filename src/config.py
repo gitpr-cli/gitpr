@@ -488,6 +488,17 @@ def issue_autoclose_enabled():
     return _env_bool_default_true("GITPR_ISSUE_AUTOCLOSE")
 
 
+def issue_transfer_enabled():
+    """Returns True when gitpr -is may offer transferring the created issue.
+
+    Opt-in: disabled by default so the issue flow stays unchanged and makes no
+    extra repository-listing API calls unless GITPR_ISSUE_TRANSFER=true.
+    """
+    load_dotenv(ENV_FILE)
+    raw = (os.getenv("GITPR_ISSUE_TRANSFER") or "").strip().lower()
+    return raw in ("true", "1", "yes", "on", "y")
+
+
 def get_issue_autoclose_timeout():
     """Returns the forge read timeout in seconds (default 5)."""
     return _env_positive_int("GITPR_ISSUE_AUTOCLOSE_TIMEOUT", 5)

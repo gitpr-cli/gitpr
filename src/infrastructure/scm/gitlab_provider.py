@@ -29,6 +29,7 @@ from src.infrastructure.scm.base import (
     RepoRef,
     ScmProvider,
     ScmProviderError,
+    TransferTargetRepo,
     within_window,
 )
 
@@ -422,6 +423,90 @@ class GitLabProvider(ScmProvider):
     def closing_line(self, number: int) -> str:
         """GitLab closing keyword syntax: ``Closes #N``."""
         return f"Closes #{number}"
+
+    def closing_line_for_url(self, url: str) -> str:
+        """GitLab cross-project closing keyword syntax: ``Closes <url>``."""
+        return f"Closes {url}"
+
+    def list_transferable_repos(
+        self, repo: RepoRef, limit: int = 100, timeout: int = 15
+    ) -> list[TransferTargetRepo]:
+        """List non-archived accessible GitLab projects, same namespace first."""
+        response = self._request(
+            "get",
+            f"{self.base_url}/projects",
+            {200},
+            timeout,
+            params={
+                "membership": "true",
+                "archived": "false",
+                "order_by": "last_activity_at",
+                "per_page": min(max(int(limit), 1), 100),
+                "min_access_level": 20,
+            },
+        )
+        source_full = repo.display.casefold()
+        source_owner = repo.workspace.casefold()
+        candidates: list[TransferTargetRepo] = []
+        for item in response.json() or []:
+            if not isinstance(item, dict) or item.get("archived"):
+                continue
+            project_id = item.get("id")
+            full_name = str(item.get("path_with_namespace") or "").strip()
+            namespace = item.get("namespace") or {}
+            owner = str(namespace.get("full_path") or "").strip()
+            name = str(item.get("path") or item.get("name") or "").strip()
+            if project_id is None or not full_name or not name:
+                continue
+            if not owner and "/" in full_name:
+                owner, _, name = full_name.rpartition("/")
+            if full_name.casefold() == source_full:
+                continue
+            visibility = str(item.get("visibility") or "").strip().lower()
+            candidates.append(
+                TransferTargetRepo(
+                    id=str(project_id),
+                    full_name=full_name,
+                    owner=owner,
+                    name=name,
+                    provider=self.name,
+                    same_owner=owner.casefold() == source_owner,
+                    private=visibility != "public",
+                )
+            )
+        candidates.sort(key=lambda r: (not r.same_owner, r.full_name.casefold()))
+        return candidates[:limit]
+
+    def transfer_issue(
+        self,
+        source_repo: RepoRef,
+        number: int,
+        target_repo: TransferTargetRepo,
+        timeout: int = 15,
+    ) -> IssueResult:
+        """Move an issue to another GitLab project via POST /projects/:id/issues/:iid/move."""
+        response = self._request(
+            "post",
+            self._project_url(source_repo, "issues", number, "move"),
+            {200, 201},
+            timeout,
+            json={"to_project_id": int(target_repo.id)},
+        )
+        j = response.json()
+        moved_number = int(j.get("iid") or 0)
+        moved_url = str(j.get("web_url") or "")
+        if moved_number <= 0 or not moved_url:
+            raise ScmProviderError(
+                self.name,
+                502,
+                "GitLab issue move did not return the destination issue.",
+            )
+        return IssueResult(
+            id=moved_number,
+            url=moved_url,
+            number=moved_number,
+            provider=self.name,
+        )
 
     # -- releases --------------------------------------------------------
 

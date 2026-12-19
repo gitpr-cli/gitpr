@@ -28,7 +28,7 @@ prompt instead of being swallowed as a skipped feature.
 from dataclasses import dataclass
 
 from src.i18n import __
-from src.infrastructure.scm.base import ScmNotSupportedError, ScmProviderError
+from src.infrastructure.scm.base import RepoRef, ScmNotSupportedError, ScmProviderError
 
 
 @dataclass(frozen=True)
@@ -47,6 +47,7 @@ class CloseIssueDecision:
     title: str
     line: str
     target_branch_warning: str = ""
+    url: str = ""
 
 
 @dataclass(frozen=True)
@@ -106,13 +107,23 @@ def resolve_close_issue(
         return CloseIssueOutcome(skipped_reason="no-record")
 
     repo = str(getattr(repo_ref, "display", "") or "").strip().casefold()
-    if not repo or repo != issue.repo.strip().casefold():
+    issue_repo = issue.repo.strip().casefold()
+    origin_repo = str(issue.origin_repo or "").strip().casefold()
+    is_same_repo = bool(repo and repo == issue_repo)
+    is_transferred_from_here = bool(repo and origin_repo and repo == origin_repo and not is_same_repo)
+    if not is_same_repo and not is_transferred_from_here:
         # A record from another repository is none of this flow's business;
         # it is never cleared (ADR-007).
         return CloseIssueOutcome(skipped_reason="other-repo")
 
+    lookup_repo = (
+        _repo_ref_for_display(repo_ref, issue.repo)
+        if is_transferred_from_here
+        else repo_ref
+    )
+
     try:
-        info = provider.get_issue(repo_ref, issue.number, timeout=timeout)
+        info = provider.get_issue(lookup_repo, issue.number, timeout=timeout)
     except ScmNotSupportedError:
         return CloseIssueOutcome(skipped_reason="not-supported")
     except ScmProviderError as exc:
@@ -141,16 +152,21 @@ def resolve_close_issue(
     if not flags.accept and (not is_tty or ask is None):
         return CloseIssueOutcome(skipped_reason="no-tty")
 
+    issue_url = str(getattr(info, "url", "") or "").strip() or issue.url
     try:
-        line = provider.closing_line(issue.number)
+        if is_transferred_from_here:
+            line = provider.closing_line_for_url(issue_url)
+        else:
+            line = provider.closing_line(issue.number)
     except ScmNotSupportedError:
         return CloseIssueOutcome(skipped_reason="not-supported")
 
     title = str(getattr(info, "title", "") or "").strip() or issue.title
+    decision_url = issue_url if is_transferred_from_here else ""
 
     if flags.accept:
         return CloseIssueOutcome(
-            decision=CloseIssueDecision(issue.number, title, line),
+            decision=CloseIssueDecision(issue.number, title, line, url=decision_url),
             accepted=True,
         )
 
@@ -169,9 +185,24 @@ def resolve_close_issue(
         return CloseIssueOutcome(skipped_reason="declined", asked=True)
 
     return CloseIssueOutcome(
-        decision=CloseIssueDecision(issue.number, title, line, warning),
+        decision=CloseIssueDecision(issue.number, title, line, warning, url=decision_url),
         asked=True,
         accepted=True,
+    )
+
+
+def _repo_ref_for_display(source_ref, display):
+    """Build a RepoRef pointing at *display* using *source_ref*'s provider."""
+    text = str(display or "").strip()
+    if "/" in text:
+        workspace, _, name = text.rpartition("/")
+    else:
+        workspace, name = "", text
+    return RepoRef(
+        raw=text,
+        workspace=workspace,
+        name=name,
+        provider=str(getattr(source_ref, "provider", "") or ""),
     )
 
 

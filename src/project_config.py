@@ -48,6 +48,7 @@ CONFIG_FILE_FIELD = "PROJECT_CONFIG_FILE"
 EFFECTIVE_BASE_FIELD = "PROJECT_EFFECTIVE_BASE"
 SCM_PROVIDER_FIELD = "PROJECT_SCM_PROVIDER"
 EFFECTIVE_PROVIDER_FIELD = "PROJECT_EFFECTIVE_PROVIDER"
+ISSUE_TRANSFER_FIELD = "GITPR_ISSUE_TRANSFER"
 
 SOURCE_CLI = "cli"
 SOURCE_PROJECT = "project"
@@ -77,6 +78,7 @@ class ProjectConfig:
     path: Path
     base_branch: str = ""
     provider: str = ""
+    issue_transfer: bool | None = None
     error: str = ""
 
 
@@ -208,10 +210,43 @@ def read_project_config(path=None, start_dir=None):
                 else:
                     provider = value.strip()
 
+    issue_transfer = None
+    issue_section = data.get("issue")
+    if issue_section is not None:
+        if not isinstance(issue_section, dict):
+            errors.append(__("'issue' must be a mapping."))
+        else:
+            value = issue_section.get("transfer_enabled")
+            if value is not None:
+                if isinstance(value, bool):
+                    issue_transfer = value
+                elif isinstance(value, str) and value.strip().lower() in (
+                    "true",
+                    "1",
+                    "yes",
+                    "on",
+                    "y",
+                    "false",
+                    "0",
+                    "no",
+                    "off",
+                    "n",
+                ):
+                    issue_transfer = value.strip().lower() in (
+                        "true",
+                        "1",
+                        "yes",
+                        "on",
+                        "y",
+                    )
+                else:
+                    errors.append(__("'issue.transfer_enabled' must be a boolean."))
+
     return ProjectConfig(
         path=target,
         base_branch=base_branch,
         provider=provider,
+        issue_transfer=issue_transfer,
         error="; ".join(errors),
     )
 
@@ -226,6 +261,8 @@ def load_project_field_values(path=None, start_dir=None):
         values[BASE_BRANCH_FIELD] = config.base_branch
     if config.provider:
         values[SCM_PROVIDER_FIELD] = config.provider
+    if config.issue_transfer is not None:
+        values[ISSUE_TRANSFER_FIELD] = "true" if config.issue_transfer else "false"
     return values
 
 
@@ -300,6 +337,39 @@ def write_project_field_values(values, removals=(), path=None, start_dir=None):
     else:
         data.pop("scm", None)
 
+    issue_section = data.get("issue")
+    if issue_section is None:
+        issue_section = {}
+    if not isinstance(issue_section, dict):
+        raise ValueError(
+            __(
+                "Refusing to overwrite {path}: 'issue' is not a mapping.",
+                path=target,
+            )
+        )
+
+    if ISSUE_TRANSFER_FIELD in values:
+        raw = values[ISSUE_TRANSFER_FIELD]
+        if raw is None or (isinstance(raw, str) and not raw.strip()):
+            issue_section.pop("transfer_enabled", None)
+        elif isinstance(raw, bool):
+            issue_section["transfer_enabled"] = raw
+        else:
+            issue_section["transfer_enabled"] = str(raw).strip().lower() in (
+                "true",
+                "1",
+                "yes",
+                "on",
+                "y",
+            )
+    if ISSUE_TRANSFER_FIELD in removals:
+        issue_section.pop("transfer_enabled", None)
+
+    if issue_section:
+        data["issue"] = issue_section
+    else:
+        data.pop("issue", None)
+
     target.parent.mkdir(parents=True, exist_ok=True)
     body = yaml.safe_dump(
         data, sort_keys=False, allow_unicode=True, default_flow_style=False
@@ -309,6 +379,22 @@ def write_project_field_values(values, removals=(), path=None, start_dir=None):
         if body.strip():
             handle.write(body)
     return target
+
+
+def resolve_issue_transfer_enabled(config_path=None, start_dir=None) -> bool:
+    """Resolve whether issue transfer is enabled for this repository.
+
+    Project config (`.gitpr/conf/gitpr.config.yml` → `issue.transfer_enabled`)
+    takes precedence over the global `~/.gitpr/.env` fallback
+    (`GITPR_ISSUE_TRANSFER`). Defaults to False.
+    """
+    config = read_project_config(path=config_path, start_dir=start_dir)
+    if not config.error and config.issue_transfer is not None:
+        return config.issue_transfer
+
+    from src.config import issue_transfer_enabled
+
+    return issue_transfer_enabled()
 
 
 def _is_ignored(target):

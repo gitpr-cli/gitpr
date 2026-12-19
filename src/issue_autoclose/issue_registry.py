@@ -52,6 +52,7 @@ class RegisteredIssue:
     created_at: str  # ISO 8601
     branch: str | None = None
     provider: str = "github"
+    origin_repo: str | None = None
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,11 @@ def _registered_issue(raw):
         raise ValueError("'last_issue.provider' must be text or empty")
     provider_str = str(provider).strip() if provider else "github"
 
+    origin_repo = raw.get("origin_repo")
+    if origin_repo is not None and not isinstance(origin_repo, str):
+        raise ValueError("'last_issue.origin_repo' must be text or empty")
+    origin_repo_val = origin_repo.strip() if isinstance(origin_repo, str) and origin_repo.strip() else None
+
     return RegisteredIssue(
         repo=repo.strip(),
         number=number,
@@ -123,6 +129,7 @@ def _registered_issue(raw):
         created_at=raw["created_at"],
         branch=branch,
         provider=provider_str,
+        origin_repo=origin_repo_val,
     )
 
 
@@ -177,8 +184,12 @@ class IssueRegistry:
         if not isinstance(issue, RegisteredIssue):
             raise TypeError("record() expects a RegisteredIssue")
 
+        payload = asdict(issue)
+        if payload.get("origin_repo") is None:
+            payload.pop("origin_repo", None)
+
         body = yaml.safe_dump(
-            {"schema_version": SCHEMA_VERSION, "last_issue": asdict(issue)},
+            {"schema_version": SCHEMA_VERSION, "last_issue": payload},
             sort_keys=False,
             allow_unicode=True,
             default_flow_style=False,

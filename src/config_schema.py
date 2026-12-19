@@ -917,6 +917,21 @@ FIELDS = (
         kind=KIND_INT,
         default="5",
     ),
+    ConfigField(
+        key="GITPR_ISSUE_TRANSFER",
+        label=__("Transfer Issue to Another Repository"),
+        description=__(
+            "Stored in .gitpr/conf/gitpr.config.yml for this repository. "
+            "After creating an issue with gitpr -is, opens a selector to "
+            "transfer it to another repository on the same provider (GitHub "
+            "and GitLab). Disabled by default. "
+            "Docs: https://gitpr.natanfiuza.dev.br/docs/issue-transfer"
+        ),
+        category="issue",
+        kind=KIND_BOOL,
+        default="false",
+        store=STORE_PROJECT,
+    ),
     # ------------------------------------------------------------------- Blame
     ConfigField(
         key="OUTPUT_FILE_NAME_BLAME",

@@ -25,6 +25,7 @@ from src.infrastructure.scm.base import (
     RepoRef,
     ScmProvider,
     ScmProviderError,
+    TransferTargetRepo,
     within_window,
 )
 
@@ -511,6 +512,153 @@ class GitHubProvider(ScmProvider):
     def closing_line(self, number: int) -> str:
         """GitHub closing keyword syntax: ``close #N``."""
         return f"close #{number}"
+
+    def closing_line_for_url(self, url: str) -> str:
+        """GitHub cross-repository closing keyword syntax: ``close <url>``."""
+        return f"close {url}"
+
+    def _graphql_url(self) -> str:
+        base = self.base_url.rstrip("/")
+        if base.endswith("/api/v3"):
+            return f"{base[:-3]}/graphql"
+        return f"{base}/graphql"
+
+    def _graphql(self, query: str, variables: dict | None = None, timeout: int = 15) -> dict:
+        """Run one GraphQL request against GitHub and surface errors via ScmProviderError."""
+        payload: dict = {"query": query}
+        if variables:
+            payload["variables"] = variables
+        response = self._request("post", self._graphql_url(), {200}, timeout, json=payload)
+        body = response.json()
+        errors = body.get("errors")
+        if errors:
+            message = "; ".join(
+                str(err.get("message") or err) for err in errors if isinstance(err, dict)
+            ) or str(errors)
+            raise ScmProviderError(self.name, 422, message)
+        return body.get("data") or {}
+
+    def list_transferable_repos(
+        self, repo: RepoRef, limit: int = 100, timeout: int = 15
+    ) -> list[TransferTargetRepo]:
+        """List non-archived repos under the same owner (GitHub transferIssue rule)."""
+        response = self._request(
+            "get",
+            f"{self.base_url}/user/repos",
+            {200},
+            timeout,
+            params={
+                "per_page": min(max(int(limit), 1), 100),
+                "sort": "updated",
+                "affiliation": "owner,collaborator,organization_member",
+            },
+        )
+        source_full = repo.display.casefold()
+        source_owner = repo.workspace.casefold()
+        candidates: list[TransferTargetRepo] = []
+        for item in response.json() or []:
+            if not isinstance(item, dict) or item.get("archived"):
+                continue
+            full_name = str(item.get("full_name") or "").strip()
+            owner = str((item.get("owner") or {}).get("login") or "").strip()
+            name = str(item.get("name") or "").strip()
+            node_id = str(item.get("node_id") or "").strip()
+            if not full_name or not owner or not name or not node_id:
+                continue
+            if full_name.casefold() == source_full:
+                continue
+            # GitHub's transferIssue mutation only allows moving within the same owner/org.
+            if owner.casefold() != source_owner:
+                continue
+            perms = item.get("permissions")
+            if isinstance(perms, dict) and not (
+                perms.get("push") or perms.get("admin") or perms.get("triage")
+            ):
+                continue
+            candidates.append(
+                TransferTargetRepo(
+                    id=node_id,
+                    full_name=full_name,
+                    owner=owner,
+                    name=name,
+                    provider=self.name,
+                    same_owner=True,
+                    private=bool(item.get("private", False)),
+                )
+            )
+        candidates.sort(key=lambda r: r.full_name.casefold())
+        return candidates[:limit]
+
+    def transfer_issue(
+        self,
+        source_repo: RepoRef,
+        number: int,
+        target_repo: TransferTargetRepo,
+        timeout: int = 15,
+    ) -> IssueResult:
+        """Transfer an issue to another repository using GitHub GraphQL transferIssue."""
+        lookup = self._graphql(
+            """
+            query($owner: String!, $name: String!, $number: Int!) {
+              repository(owner: $owner, name: $name) {
+                issue(number: $number) {
+                  id
+                }
+              }
+            }
+            """,
+            {
+                "owner": source_repo.workspace,
+                "name": source_repo.name,
+                "number": int(number),
+            },
+            timeout=timeout,
+        )
+        issue_node = ((lookup.get("repository") or {}).get("issue") or {})
+        issue_id = issue_node.get("id")
+        if not issue_id:
+            raise ScmProviderError(
+                self.name,
+                404,
+                f"Could not resolve GraphQL node ID for issue #{number}.",
+            )
+
+        data = self._graphql(
+            """
+            mutation($input: TransferIssueInput!) {
+              transferIssue(input: $input) {
+                issue {
+                  id
+                  number
+                  url
+                }
+              }
+            }
+            """,
+            {
+                "input": {
+                    "issueId": issue_id,
+                    "repositoryId": target_repo.id,
+                    "createLabelsIfMissing": True,
+                }
+            },
+            timeout=timeout,
+        )
+        moved = ((data.get("transferIssue") or {}).get("issue") or {})
+        moved_number = int(moved.get("number") or 0)
+        moved_url = str(moved.get("url") or "")
+        if moved_number <= 0 or not moved_url:
+            raise ScmProviderError(
+                self.name,
+                502,
+                "GitHub transferIssue did not return the destination issue.",
+            )
+        return IssueResult(
+            id=moved_number,
+            url=moved_url,
+            number=moved_number,
+            provider=self.name,
+        )
 
     # -- releases ---------------------------------------------------------
 
