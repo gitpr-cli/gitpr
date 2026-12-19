@@ -4,12 +4,14 @@ from textual.widgets import Header, Footer, Input, TextArea, Label
 from textual.containers import Vertical
 from textual.binding import Binding
 
-from src.core import get_current_branch, resolve_output_path
+from src.core import get_current_branch, get_doc_url, resolve_output_path
+from src.project_config import resolve_issue_transfer_enabled
 from src.infrastructure.scm import (
     IssueRequest,
     RepoRef,
     ScmNotSupportedError,
     ScmProviderError,
+    TransferTargetRepo,
     provider_display_name,
     provider_is_github,
     resolve_scm_provider,
@@ -17,6 +19,7 @@ from src.infrastructure.scm import (
 from src.issue_autoclose.issue_registry import GITIGNORE_ENTRY
 from src.issue_autoclose.register_created_issue import register_created_issue
 from src.ui.help_screen import HelpScreen
+from src.ui.transfer_issue_screen import TransferIssueScreen
 from src.i18n import __
 
 
@@ -63,6 +66,8 @@ class IssueApp(App):
         self.final_action = None
         self.final_message = ""
         self.needs_new_token = False
+        self._pending_issue_result = None
+        self._pending_issue_title = ""
 
         branch = get_current_branch()
         self.branch = branch
@@ -155,28 +160,31 @@ class IssueApp(App):
                     issue_url=result.url,
                 )
             self.final_action = "created"
-
-            outcome = register_created_issue(
-                self.provider,
-                self.repo_ref,
-                result,
-                title_input.value,
-                self.branch,
-            )
-            if outcome.recorded:
-                if outcome.gitignore_updated:
-                    self.final_message += "\n\n" + __(
-                        "ℹ️ Added {entry} to .gitignore so the local issue record stays out of the repository.",
-                        entry=GITIGNORE_ENTRY,
-                    )
-            elif outcome.skipped_reason not in ("", "no-provider", "not-github"):
-                self.final_message += "\n\n" + __(
-                    "⚠️ The issue was created, but it could not be recorded locally for automatic closure: {error}",
-                    error=outcome.error or outcome.skipped_reason,
-                )
             log_command_metric(
                 command=metric_cmd, status="success", provider=provider_name
             )
+
+            if resolve_issue_transfer_enabled() and self.provider is not None:
+                try:
+                    repos = self.provider.list_transferable_repos(self.repo_ref)
+                except ScmNotSupportedError:
+                    repos = []
+                except Exception as exc:
+                    repos = []
+                    self.final_message += "\n\n" + __(
+                        "⚠️ Could not list destination repositories for transfer: {error}",
+                        error=str(exc),
+                    )
+                if repos:
+                    self._pending_issue_result = result
+                    self._pending_issue_title = title_input.value
+                    self.push_screen(
+                        TransferIssueScreen(result, repos),
+                        callback=self._on_transfer_choice,
+                    )
+                    return
+
+            self._finalize_created_issue(result, title_input.value)
         except ScmNotSupportedError:
             # Forges without an issue API (Azure DevOps): save locally (F2).
             self.final_message = __(
@@ -256,5 +264,73 @@ class IssueApp(App):
             log_command_metric(
                 command=metric_cmd, status="error", provider=provider_name
             )
+
+        self.exit()
+
+    def _finalize_created_issue(self, result, title, target_ref=None, origin_repo=None):
+        """Record the created (or transferred) issue for PR auto-close."""
+        outcome = register_created_issue(
+            self.provider,
+            target_ref or self.repo_ref,
+            result,
+            title,
+            self.branch,
+            origin_repo=origin_repo,
+        )
+        if outcome.recorded:
+            if outcome.gitignore_updated:
+                self.final_message += "\n\n" + __(
+                    "ℹ️ Added {entry} to .gitignore so the local issue record stays out of the repository.",
+                    entry=GITIGNORE_ENTRY,
+                )
+        elif outcome.skipped_reason not in ("", "no-provider", "not-github"):
+            self.final_message += "\n\n" + __(
+                "⚠️ The issue was created, but it could not be recorded locally for automatic closure: {error}",
+                error=outcome.error or outcome.skipped_reason,
+            )
+
+    def _on_transfer_choice(self, target: TransferTargetRepo | None) -> None:
+        """Handle the destination repository picked in TransferIssueScreen."""
+        result = self._pending_issue_result
+        title = self._pending_issue_title
+        if result is None:
+            self.exit()
+            return
+
+        if target is None:
+            self._finalize_created_issue(result, title)
+            self.exit()
+            return
+
+        label = provider_display_name(self.provider)
+        try:
+            moved = self.provider.transfer_issue(self.repo_ref, result.number, target)
+            target_ref = RepoRef(
+                raw=target.full_name,
+                workspace=target.owner,
+                name=target.name,
+                provider=target.provider,
+            )
+            doc_url = get_doc_url("issue-transfer.md")
+            self.final_message += "\n\n" + __(
+                "📦 Issue transferred to {repo} on {provider}:\n👉 {issue_url}\n📖 Learn more: {doc_url}",
+                repo=target.full_name,
+                provider=label,
+                issue_url=moved.url,
+                doc_url=doc_url,
+            )
+            self._finalize_created_issue(
+                moved,
+                title,
+                target_ref=target_ref,
+                origin_repo=self.repo_ref.display,
+            )
+        except Exception as exc:
+            self.final_message += "\n\n" + __(
+                "⚠️ The issue was created, but could not be transferred to {repo}: {error}",
+                repo=target.full_name,
+                error=str(exc),
+            )
+            self._finalize_created_issue(result, title)
 
         self.exit()

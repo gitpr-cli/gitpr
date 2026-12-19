@@ -20,6 +20,7 @@ from src.infrastructure.scm.base import (
     ScmNotSupportedError,
     ScmProvider,
     ScmProviderError,
+    TransferTargetRepo,
 )
 from src.infrastructure.scm.factory import (
     detect_provider_from_remote,
@@ -47,6 +48,7 @@ __all__ = [
     "ScmNotSupportedError",
     "ScmProvider",
     "ScmProviderError",
+    "TransferTargetRepo",
     "detect_provider_from_remote",
     "provider_display_name",
     "provider_is_github",

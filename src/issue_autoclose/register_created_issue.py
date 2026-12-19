@@ -28,13 +28,22 @@ class RegistrationOutcome:
     error: str = ""
 
 
-def register_created_issue(provider, repo_ref, result, title, branch, registry=None):
+def register_created_issue(
+    provider,
+    repo_ref,
+    result,
+    title,
+    branch,
+    registry=None,
+    origin_repo=None,
+):
     """Records *result* as the issue the next pull request may close.
 
     Returns what happened instead of raising: "no-provider", "no-repo" and
     "invalid-result" are expected skips, "write-failed" is the one the caller
     turns into a one-line warning. *branch* is passed in by the TUI, which
-    already knows it, and *registry* is injectable for tests.
+    already knows it, *origin_repo* records the source repository when the
+    issue was transferred to *repo_ref*, and *registry* is injectable for tests.
     """
     if provider is None:
         return RegistrationOutcome(skipped_reason="no-provider")
@@ -57,6 +66,7 @@ def register_created_issue(provider, repo_ref, result, title, branch, registry=N
 
     provider_name = str(getattr(provider, "name", "") or "github")
 
+    origin_val = str(origin_repo).strip() if origin_repo else None
     issue = RegisteredIssue(
         repo=repo,
         number=number,
@@ -65,6 +75,7 @@ def register_created_issue(provider, repo_ref, result, title, branch, registry=N
         created_at=datetime.now().isoformat(timespec="seconds"),
         branch=branch,
         provider=provider_name,
+        origin_repo=origin_val,
     )
     registry = registry or IssueRegistry()
 

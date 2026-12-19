@@ -142,6 +142,25 @@ class IssueInfo:
     is_open: bool = True
 
 
+@dataclass(frozen=True)
+class TransferTargetRepo:
+    """A candidate destination repository for transferring an issue.
+
+    ``id`` is the forge-specific identifier needed by the transfer endpoint
+    (GraphQL global Node ID on GitHub, numeric project id on GitLab).
+    ``same_owner`` lets the UI group/prioritize repositories belonging to the
+    same owner/namespace as the source repository.
+    """
+
+    id: str
+    full_name: str
+    owner: str
+    name: str
+    provider: str
+    same_owner: bool = False
+    private: bool = False
+
+
 class ScmProviderError(Exception):
     """Raised by ScmProvider methods on HTTP failures and network errors.
 
@@ -319,6 +338,43 @@ class ScmProvider(ABC):
         raise ScmNotSupportedError(
             self.name,
             "This forge has no closing keyword for issues.",
+        )
+
+    def closing_line_for_url(self, url: str) -> str:
+        """The body line that closes an issue identified by full URL.
+
+        Used when an issue was transferred to another repository: the bare
+        ``#N`` would point at the wrong repository, so the full URL is used.
+        """
+        raise ScmNotSupportedError(
+            self.name,
+            "This forge has no cross-repository closing syntax for issues.",
+        )
+
+    def list_transferable_repos(
+        self, repo: RepoRef, limit: int = 100, timeout: int = 15
+    ) -> list[TransferTargetRepo]:
+        """List repositories eligible to receive an issue transferred from *repo*.
+
+        Same-owner/namespace repositories come first, followed by other
+        accessible repositories when the forge permits cross-owner transfers.
+        """
+        raise ScmNotSupportedError(
+            self.name,
+            "This forge does not support transferring issues between repositories.",
+        )
+
+    def transfer_issue(
+        self,
+        source_repo: RepoRef,
+        number: int,
+        target_repo: TransferTargetRepo,
+        timeout: int = 15,
+    ) -> IssueResult:
+        """Transfer issue *number* from *source_repo* to *target_repo*."""
+        raise ScmNotSupportedError(
+            self.name,
+            "This forge does not support transferring issues between repositories.",
         )
 
     def create_release(

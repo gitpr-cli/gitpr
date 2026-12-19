@@ -21,11 +21,19 @@ _CLOSING_REFERENCE = re.compile(
 )
 
 
-def has_closing_reference(body, number):
-    """Whether ``body`` already closes issue ``number`` with any keyword."""
-    return any(
-        int(match) == number for match in _CLOSING_REFERENCE.findall(body or "")
-    )
+def has_closing_reference(body, number, url=""):
+    """Whether ``body`` already closes issue ``number`` (or ``url``) with any keyword."""
+    text = body or ""
+    if any(int(match) == number for match in _CLOSING_REFERENCE.findall(text)):
+        return True
+    if url:
+        url_pattern = re.compile(
+            rf"\b{_CLOSING_KEYWORDS}\s+{re.escape(url)}",
+            re.IGNORECASE,
+        )
+        if url_pattern.search(text):
+            return True
+    return False
 
 
 def insert_close_line(body, decision):
@@ -39,7 +47,8 @@ def insert_close_line(body, decision):
         return body
 
     body = body or ""
-    if has_closing_reference(body, decision.number):
+    decision_url = str(getattr(decision, "url", "") or "")
+    if has_closing_reference(body, decision.number, url=decision_url):
         return body
 
     text = body.rstrip()
