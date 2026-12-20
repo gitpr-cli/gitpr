@@ -61,6 +61,8 @@ class PullRequestResult:
     created_at: str = ""
     merged_at: str = ""
     closed_at: str = ""
+    title: str = ""
+    description: str = ""
 
 
 def within_window(timestamp: str, since: Optional[str], until: Optional[str]) -> bool:

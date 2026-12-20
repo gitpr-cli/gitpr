@@ -235,6 +235,8 @@ class AzureDevOpsProvider(ScmProvider):
             # has the date and no merge, so merged_at stays empty.
             merged_at=closed if status == "completed" else "",
             closed_at=closed,
+            title=j.get("title") or "",
+            description=j.get("description") or "",
         )
 
     def _pr_web_url_from_pr(self, j: dict) -> str:

@@ -197,6 +197,8 @@ class BitbucketProvider(ScmProvider):
             target_branch=self._branch_of(j, "destination"),
             provider=self.name,
             created_at=j.get("created_on") or "",
+            title=j.get("title") or "",
+            description=j.get("description") or "",
         )
 
     # -- pull requests ---------------------------------------------------
