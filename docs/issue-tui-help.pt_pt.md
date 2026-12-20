@@ -186,3 +186,5 @@ gitpr -is -b src/legacy/parser.py:200-350
 | `.gitpr/conf/github.yml` | Registo local da issue criada com `F3`, lido pelo fecho automático (no .gitignore) |
 
 > **Nota:** Consulte também a [documentação principal (README.md)](../README.md) para uma visão geral de todas as funcionalidades do GitPR.
+
+> **Issues retroativas a partir de Pull Requests:** Também pode gerar uma issue diretamente de um PR existente utilizando `gitpr -is --pr [numero]`. Veja [issue-by-pr.pt_pt.md](issue-by-pr.pt_pt.md) ou [gitpr.natanfiuza.dev.br/docs/issue-by-pr?lang=pt_pt](https://gitpr.natanfiuza.dev.br/docs/issue-by-pr?lang=pt_pt).

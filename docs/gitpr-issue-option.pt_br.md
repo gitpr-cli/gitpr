@@ -23,6 +23,11 @@ A IA do GitPR pode ler três "idiomas" diferentes dependendo da combinação de 
 * **Como funciona:** O GitPR não olha para o código novo. Ele aciona o Motor Arqueológico para ler a linha do tempo e a evolução daquelas linhas específicas no passado.
 * **Por que usar:** Ideal para documentar dívidas técnicas. A IA estrutura uma issue explicando como uma regra de negócio legada evoluiu com o tempo, por que ela se tornou um problema e qual é o embasamento para uma futura refatoração.
 
+### 🔁 Issue Retroativa a partir de um Pull Request
+**Comando:** `gitpr -is --pr [numero]` (Issue + Pull Request)
+* **Como funciona:** O GitPR busca os metadados, a descrição e o diff de um pull request existente (informe o número diretamente ou omita para escolher entre os últimos 30 PRs em uma TUI interativa).
+* **Por que usar:** Ideal para documentar retroativamente pull requests já existentes sem gravar no registro local de fechamento automático. Veja [issue-by-pr.pt_br.md](issue-by-pr.pt_br.md) e [gitpr.natanfiuza.dev.br/docs/issue-by-pr?lang=pt_br](https://gitpr.natanfiuza.dev.br/docs/issue-by-pr?lang=pt_br).
+
 ---
 
 ## 2. Autenticação e o Token PAT

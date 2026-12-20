@@ -223,6 +223,7 @@ def test_issue_app_skip_registry_but_keeps_transfer_flow():
         provider=provider,
         repo_ref=_sample_repo(),
         record_in_registry=False,
+        learn_more_doc="issue-by-pr.md",
     )
 
     with (
@@ -243,6 +244,7 @@ def test_issue_app_skip_registry_but_keeps_transfer_flow():
     provider.transfer_issue.assert_called_once()
     mock_register.assert_not_called()
     assert "acme/other" in app.final_message
+    assert "https://gitpr.natanfiuza.dev.br/docs/issue-by-pr" in app.final_message
 
 
 def test_cli_pr_validations():

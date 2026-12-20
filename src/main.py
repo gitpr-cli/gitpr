@@ -353,7 +353,7 @@ HELP_MAP: dict[str, dict[str, str]] = {
         ),
     },
     "pr": {
-        "url": get_doc_url("issue-tui-help.md"),
+        "url": get_doc_url("issue-by-pr.md"),
         "title": __("Pull Request Context for Issues (--pr)"),
         "description": __(
             "Modifier for --issue (-is): generates a retroactive Issue from an existing Pull Request (metadata, description, and diff). Pass a PR number (gitpr -is --pr 42) or omit it (gitpr -is --pr) to open an interactive picker with the latest Pull Requests."
@@ -2706,6 +2706,8 @@ def cli(
                     repo_ref=repo_ref,
 
                     record_in_registry=False,
+
+                    learn_more_doc="issue-by-pr.md",
 
                 )
 
