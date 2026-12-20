@@ -342,3 +342,10 @@ _Avoid_: root doc, base guide, translated doc
 A standalone how-to or auxiliary tutorial stored in `docs/extra/` (such as Portuguese-only
 operational notes) that sits outside the 5-language parity contract of `docs/`.
 _Avoid_: unlisted doc, english-only doc, orphan tutorial
+
+**Retroactive PR issue**:
+An issue generated from an existing pull request rather than from local uncommitted work.
+Unlike forward-looking issues, it is excluded from the issue registry so subsequent pull
+requests do not offer to close it automatically, while still supporting issue transfer to
+another repository.
+_Avoid_: old PR issue, PR-cloned issue, history issue

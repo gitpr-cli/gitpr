@@ -42,11 +42,21 @@ class IssueApp(App):
         Binding("escape", "quit", __("Exit")),
     ]
 
-    def __init__(self, issue_data, repo_info, github_token, provider=None, repo_ref=None, **kwargs):
+    def __init__(
+        self,
+        issue_data,
+        repo_info,
+        github_token,
+        provider=None,
+        repo_ref=None,
+        record_in_registry: bool = True,
+        **kwargs,
+    ):
         super().__init__(**kwargs)
         self.issue_data = issue_data
         self.repo_info = repo_info
         self.github_token = github_token
+        self.record_in_registry = record_in_registry
         # Multi-forge SCM client (same fallback contract as PrPublishApp).
         if provider is None:
             provider = resolve_scm_provider({"token": github_token or ""})
@@ -269,6 +279,8 @@ class IssueApp(App):
 
     def _finalize_created_issue(self, result, title, target_ref=None, origin_repo=None):
         """Record the created (or transferred) issue for PR auto-close."""
+        if not self.record_in_registry:
+            return
         outcome = register_created_issue(
             self.provider,
             target_ref or self.repo_ref,

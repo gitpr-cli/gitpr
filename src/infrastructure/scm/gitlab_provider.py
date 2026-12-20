@@ -168,6 +168,8 @@ class GitLabProvider(ScmProvider):
             created_at=j.get("created_at") or "",
             merged_at=j.get("merged_at") or "",
             closed_at=j.get("closed_at") or "",
+            title=j.get("title") or "",
+            description=j.get("description") or "",
         )
 
     # -- merge requests --------------------------------------------------

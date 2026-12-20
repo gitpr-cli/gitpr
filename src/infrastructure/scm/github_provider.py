@@ -370,6 +370,11 @@ class GitHubProvider(ScmProvider):
             source_branch=j.get("head", {}).get("ref", ""),
             target_branch=j.get("base", {}).get("ref", ""),
             provider=self.name,
+            created_at=j.get("created_at") or "",
+            merged_at=j.get("merged_at") or "",
+            closed_at=j.get("closed_at") or "",
+            title=j.get("title") or "",
+            description=j.get("body") or "",
         )
 
     def list_pull_requests(
@@ -408,6 +413,8 @@ class GitHubProvider(ScmProvider):
                         created_at=pr.get("created_at") or "",
                         merged_at=pr.get("merged_at") or "",
                         closed_at=pr.get("closed_at") or "",
+                        title=pr.get("title") or "",
+                        description=pr.get("body") or "",
                     )
                 )
             # Sorted by updated desc, and a pull request is updated at or after

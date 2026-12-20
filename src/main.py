@@ -349,7 +349,14 @@ HELP_MAP: dict[str, dict[str, str]] = {
         "url": get_doc_url("issue-tui-help.md"),
         "title": __("Issue Generation with Interactive TUI"),
         "description": __(
-            "Generates standardized issues (What / Why / Where / How) using AI and opens an interactive terminal interface (Textual) for review. Has 3 context engines: current diff, branch history (--history), and code archeology (--blame). Allows saving local .md or publishing directly to GitHub via API."
+            "Generates standardized issues (What / Why / Where / How) using AI and opens an interactive terminal interface (Textual) for review. Has 4 context engines: current diff, branch history (--history), code archeology (--blame), and existing Pull Requests (--pr). Allows saving local .md or publishing directly via API."
+        ),
+    },
+    "pr": {
+        "url": get_doc_url("issue-tui-help.md"),
+        "title": __("Pull Request Context for Issues (--pr)"),
+        "description": __(
+            "Modifier for --issue (-is): generates a retroactive Issue from an existing Pull Request (metadata, description, and diff). Pass a PR number (gitpr -is --pr 42) or omit it (gitpr -is --pr) to open an interactive picker with the latest Pull Requests."
         ),
     },
     "history": {
@@ -1017,6 +1024,26 @@ def _resolve_pr_target(base, quiet):
 
 @click.option(
 
+    "--pr",
+
+    type=int,
+
+    is_flag=False,
+
+    flag_value=0,
+
+    default=None,
+
+    help=__(
+
+        "Modifier for --issue (-is): creates a retroactive Issue from an existing PR number, or opens a PR picker if omitted."
+
+    ),
+
+)
+
+@click.option(
+
     "-ch",
 
     "--chat",
@@ -1281,6 +1308,8 @@ def cli(
 
     issue,
 
+    pr,
+
     chat,
 
     help_flag,
@@ -1360,6 +1389,50 @@ def cli(
         )
 
         raise click.exceptions.Exit(1)
+
+    if pr is not None and not help_flag:
+
+        if not issue:
+
+            click.secho(
+
+                __("❌ The --pr option requires --issue (-is). Example: gitpr -is --pr 42"),
+
+                fg="red",
+
+                err=True,
+
+            )
+
+            raise click.exceptions.Exit(1)
+
+        if pr < 0:
+
+            click.secho(
+
+                __("❌ Invalid PR number. Provide a positive integer or omit the number to open the PR picker."),
+
+                fg="red",
+
+                err=True,
+
+            )
+
+            raise click.exceptions.Exit(1)
+
+        if history or blame:
+
+            click.secho(
+
+                __("❌ --pr cannot be combined with --history (-ht) or --blame (-b)."),
+
+                fg="red",
+
+                err=True,
+
+            )
+
+            raise click.exceptions.Exit(1)
 
 
 
@@ -2432,7 +2505,7 @@ def cli(
 
     if issue:
 
-        from src.issue_engine import generate_issue_content
+        from src.issue_engine import build_pr_issue_context, generate_issue_content
 
         from src.tui_issue import validate_or_request_scm_token
 
@@ -2443,6 +2516,232 @@ def cli(
 
 
         setup_environment()
+
+
+
+        if pr is not None:
+
+            # Resolve SCM context and validate token before fetching PRs
+
+            provider, repo_ref = _resolve_scm_context()
+
+            if provider is None:
+
+                return
+
+
+
+            repo_info = describe_repo(repo_ref)
+
+            github_token, provider = validate_or_request_scm_token(
+
+                provider, repo_info, allow_prompt=may_ask
+
+            )
+
+            if not github_token:
+
+                click.secho(_scm_access_canceled_message(provider), fg="red")
+
+                return
+
+
+
+            if not getattr(provider, "supports_reviewable_diff", True):
+
+                from src.infrastructure.scm import provider_display_name
+
+                click.secho(
+
+                    __(
+
+                        "⚠️ {provider} does not provide reviewable unified diffs to generate an Issue from a PR.",
+
+                        provider=provider_display_name(provider),
+
+                    ),
+
+                    fg="yellow",
+
+                )
+
+                return
+
+
+
+            from src.infrastructure.scm import ScmNotSupportedError, ScmProviderError
+
+            selected_number = pr
+
+            if selected_number == 0:
+
+                try:
+
+                    click.secho(
+
+                        __("🔍 Fetching recent Pull Requests..."),
+
+                        fg="cyan",
+
+                        dim=True,
+
+                    )
+
+                    pr_list = provider.list_pull_requests(repo_ref, state="all")
+
+                except ScmNotSupportedError as exc:
+
+                    click.secho(f"⚠️ {exc.message}", fg="yellow")
+
+                    return
+
+                except ScmProviderError as exc:
+
+                    click.secho(f"❌ {exc.message}", fg="red")
+
+                    return
+
+
+
+                if not pr_list:
+
+                    click.secho(
+
+                        __("\n⚠️ No Pull Requests found in this repository.\n"),
+
+                        fg="yellow",
+
+                    )
+
+                    return
+
+
+
+                from src.ui.pr_picker_app import PrPickerApp
+
+
+
+                picker = PrPickerApp(pr_list, repo_info=repo_info)
+
+                picked = picker.run()
+
+                if not picked:
+
+                    click.secho(__("Operation canceled."), fg="yellow")
+
+                    return
+
+                selected_number = picked.number
+
+
+
+            try:
+
+                click.secho(
+
+                    __("🔍 Fetching Pull Request #{number}...", number=selected_number),
+
+                    fg="cyan",
+
+                    dim=True,
+
+                )
+
+                pr_obj = provider.get_pull_request(repo_ref, selected_number)
+
+                pr_diff = provider.get_pull_request_diff(repo_ref, selected_number)
+
+            except ScmNotSupportedError as exc:
+
+                click.secho(f"⚠️ {exc.message}", fg="yellow")
+
+                return
+
+            except ScmProviderError as exc:
+
+                click.secho(f"❌ {exc.message}", fg="red")
+
+                return
+
+
+
+            context_type = "pr"
+
+            context_text = build_pr_issue_context(pr_obj, pr_diff)
+
+            if not context_text or not context_text.strip():
+
+                click.secho(
+
+                    __("\n⚠️ Pull Request #{number} has no content to analyze.\n", number=selected_number),
+
+                    fg="yellow",
+
+                )
+
+                return
+
+
+
+            issue_data = generate_issue_content(context_text, context_type=context_type)
+
+            if not issue_data:
+
+                return
+
+
+
+            while True:
+
+                app = IssueApp(
+
+                    issue_data=issue_data,
+
+                    repo_info=repo_info,
+
+                    github_token=github_token,
+
+                    provider=provider,
+
+                    repo_ref=repo_ref,
+
+                    record_in_registry=False,
+
+                )
+
+                app.run()
+
+
+
+                if app.final_action == "reauth":
+
+                    click.secho(f"\n{app.final_message}\n", fg="yellow")
+
+                    github_token, provider = validate_or_request_scm_token(
+
+                        provider, repo_info, allow_prompt=may_ask
+
+                    )
+
+                    if not github_token:
+
+                        click.secho(_scm_access_canceled_message(provider), fg="red")
+
+                        return
+
+                    continue
+
+
+
+                if app.final_message:
+
+                    cor = "green" if app.final_action in ["saved", "created"] else "red"
+
+                    click.secho(f"\n{app.final_message}\n", fg=cor, bold=True)
+
+                break
+
+            return
 
 
 

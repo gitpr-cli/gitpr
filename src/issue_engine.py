@@ -43,8 +43,44 @@ def get_github_repo_info():
         return None
 
 
+def build_pr_issue_context(pr, pr_diff: str) -> str:
+    """Builds the AI context string for a retroactive issue from a Pull Request."""
+    state = "merged" if getattr(pr, "merged_at", "") else (getattr(pr, "state", "") or "unknown")
+    date_value = (
+        getattr(pr, "merged_at", "")
+        or getattr(pr, "closed_at", "")
+        or getattr(pr, "created_at", "")
+        or ""
+    )
+    date_display = date_value[:10] if date_value else "N/A"
+    title = (getattr(pr, "title", "") or "").strip()
+    description = (getattr(pr, "description", "") or "").strip()
+    source_branch = getattr(pr, "source_branch", "") or ""
+    target_branch = getattr(pr, "target_branch", "") or ""
+    number = getattr(pr, "number", "")
+    url = getattr(pr, "url", "") or ""
+
+    parts = [
+        f"PR #{number}: {title}" if title else f"PR #{number}",
+        f"State: {state}",
+        f"Branches: {source_branch} -> {target_branch}",
+        f"Date: {date_display}",
+    ]
+    if url:
+        parts.append(f"URL: {url}")
+    if description:
+        parts.append("")
+        parts.append("PR Description:")
+        parts.append(description)
+    if pr_diff and pr_diff.strip():
+        parts.append("")
+        parts.append("PR Diff:")
+        parts.append(pr_diff)
+    return "\n".join(parts)
+
+
 def generate_issue_content(context_text, context_type="diff"):
-    """Sends the context (diff, blame, or history) to the AI and returns an issue dictionary."""
+    """Sends the context (diff, blame, history, or pr) to the AI and returns an issue dictionary."""
     from src.metrics import log_command_metric
 
     if not context_text or not str(context_text).strip():
@@ -115,6 +151,11 @@ def generate_issue_content(context_text, context_type="diff"):
             "document the Epic/Release detailing all implemented features based on the full branch history."
         )
         data_label = __("CONSOLIDATED BRANCH HISTORY (COMMITS + OLD PRS):")
+    elif context_type == "pr":
+        target_action = __(
+            "document the changes introduced by this existing Pull Request as a standardized retroactive Issue."
+        )
+        data_label = __("PULL REQUEST CONTEXT (METADATA + DESCRIPTION + DIFF):")
     else:
         target_action = __("document the following recently introduced code change.")
         data_label = __("DIFF FOR ANALYSIS:")
@@ -169,7 +210,7 @@ def generate_issue_content(context_text, context_type="diff"):
             total_meta["total_tokens"] += new_meta.get("total_tokens", 0)
             total_meta["duration_ms"] += new_meta.get("duration_ms", 0)
 
-    if context_type == "diff":
+    if context_type in ("diff", "pr"):
         from src.config import get_map_reduce_thresholds
 
         max_tokens, max_part_tokens = get_map_reduce_thresholds(provider)
