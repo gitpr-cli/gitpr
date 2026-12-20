@@ -50,6 +50,7 @@ class IssueApp(App):
         provider=None,
         repo_ref=None,
         record_in_registry: bool = True,
+        learn_more_doc: str | None = None,
         **kwargs,
     ):
         super().__init__(**kwargs)
@@ -57,6 +58,7 @@ class IssueApp(App):
         self.repo_info = repo_info
         self.github_token = github_token
         self.record_in_registry = record_in_registry
+        self.learn_more_doc = learn_more_doc
         # Multi-forge SCM client (same fallback contract as PrPublishApp).
         if provider is None:
             provider = resolve_scm_provider({"token": github_token or ""})
@@ -169,6 +171,9 @@ class IssueApp(App):
                     provider=label,
                     issue_url=result.url,
                 )
+            if self.learn_more_doc:
+                doc_url = get_doc_url(self.learn_more_doc)
+                self.final_message += f"\n📖 {__('Learn more:')} {doc_url}"
             self.final_action = "created"
             log_command_metric(
                 command=metric_cmd, status="success", provider=provider_name

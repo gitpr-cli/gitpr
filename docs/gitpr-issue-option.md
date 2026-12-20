@@ -23,6 +23,11 @@ GitPR's AI can read three different "languages" depending on the flag combinatio
 * **How it works:** GitPR doesn't look at new code. It triggers the Archaeological Engine to read the timeline and historical evolution of those specific lines.
 * **Why use it:** Ideal for documenting technical debt. The AI structures an issue explaining how a legacy business rule evolved over time, why it became a problem, and the justification for a future refactoring.
 
+### 🔁 Retroactive Issue from a Pull Request
+**Command:** `gitpr -is --pr [number]` (Issue + Pull Request)
+* **How it works:** GitPR fetches the metadata, description, and diff of an existing pull request (pass a PR number directly, or omit it to pick from the latest 30 PRs in an interactive TUI).
+* **Why use it:** Ideal for documenting completed or open pull requests retroactively without writing to the local auto-close registry. See [issue-by-pr.md](issue-by-pr.md) and [gitpr.natanfiuza.dev.br/docs/issue-by-pr](https://gitpr.natanfiuza.dev.br/docs/issue-by-pr).
+
 ---
 
 ## 2. Authentication and the PAT Token
