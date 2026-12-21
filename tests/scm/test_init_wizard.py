@@ -18,7 +18,7 @@ persisted: set_key and encrypt_data are mocked, the project file is mocked, and
 every test asserts that NOTHING is written when validation fails ("persist only
 on success").
 
-ADR-016: the token goes to the slot of its own forge, and the project override
+ADR-0028: the token goes to the slot of its own forge, and the project override
 is written only when the chosen forge is not the one the remote implies.
 """
 

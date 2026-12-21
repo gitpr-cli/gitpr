@@ -6,7 +6,7 @@ catalogue is never overwritten by the download, the --linter-setup wizard
 rewrites it through yaml.dump (comments and all), and a global plugin is
 per-machine. Shipping them inside the wheel is what makes "the same seven checks
 everywhere" true without a download. See
-docs/plans/ADR-007-secret-ruleset-location-and-severity.md.
+docs/adr/0008-secret-ruleset-location-and-severity.md.
 
 Each entry uses the schema the engine actually reads: name, level, regex,
 message, extensions. `extensions: ["*"]` means every file — without it the

@@ -838,7 +838,7 @@ class TestForgeSections(SectionedAppTestCase):
 
     def setUp(self):
         super().setUp()
-        # The forge belongs to the repository now (ADR-016): the screen derives
+        # The forge belongs to the repository now (ADR-0028): the screen derives
         # it from the origin remote unless the project file overrides it. The
         # remote is fixed here so no test depends on this checkout's origin.
         self.origin = patch(

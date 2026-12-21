@@ -120,7 +120,7 @@ The branch the current branch is compared against when GitPR builds the diff it 
 `develop` in its project file still gets an AI description written from a diff against the detected default
 branch. Treating the two words as synonyms is the mistake this glossary exists to prevent — it would make the
 documentation promise a comparison that did not happen. Making the diff base project-local is known debt, not a
-bug: [ADR-015](ADR-015-project-local-pr-base.md).
+bug: [ADR-0016](../adr/0016-project-local-pr-base.md).
 
 ---
 

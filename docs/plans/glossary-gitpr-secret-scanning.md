@@ -1,7 +1,7 @@
 # Glossário — secret scanning no linter
 
 > Vocabulário canônico da feature de detecção de segredo hardcoded no linter regex do GitPR.
-> Mantido junto da [spec](20260921_skill_gitpr_secret_scanning_spec.md) e do [plano](20260921_skill_gitpr_secret_scanning_plan.md); os desvios aprovados vivem no [ADR-007](ADR-007-secret-ruleset-location-and-severity.md).
+> Mantido junto da [spec](20260921_skill_gitpr_secret_scanning_spec.md) e do [plano](20260921_skill_gitpr_secret_scanning_plan.md); os desvios aprovados vivem no [ADR-0008](../adr/0008-secret-ruleset-location-and-severity.md).
 > Existe porque a spec usa três palavras — *preset*, *skill* e *severidade* — que já significam outra coisa neste repositório.
 
 ## Termos de domínio

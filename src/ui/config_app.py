@@ -742,7 +742,7 @@ class ConfigApp(App):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        # The forge belongs to the repository (ADR-016). The one-shot move of
+        # The forge belongs to the repository (ADR-0028). The one-shot move of
         # the legacy global keys runs before the file is read, so the screen
         # shows the migrated state; the remote is read once and every derived
         # value below reuses it.
@@ -1219,7 +1219,7 @@ class ConfigApp(App):
         )
 
     def _effective_provider_choice(self):
-        """The forge the repository would use right now (ADR-016).
+        """The forge the repository would use right now (ADR-0028).
 
         Reads the pending override first, so picking another forge re-filters
         the provider sub-sections before the file is saved.

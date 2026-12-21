@@ -14,7 +14,7 @@ Behavioral notes:
   - Draft PRs are best-effort: {"draft": true} is sent only when requested.
   - The diff is Bitbucket's plain unified diff (REST serves text/plain).
   - Issues require the Issue Tracker feature enabled on the repository
-    (documented in ADR-001); when it is disabled the API answers 404 and the
+    (documented in ADR-0001); when it is disabled the API answers 404 and the
     error propagates as ScmProviderError like any other.
   - Errors RAISE ScmProviderError like every provider (http_status 0 = network).
 """
@@ -378,7 +378,7 @@ class BitbucketProvider(ScmProvider):
         self, repo: RepoRef, req: IssueRequest, timeout: int = 15
     ) -> IssueResult:
         # Requires the Issue Tracker enabled on the repository — the API then
-        # answers 404 and the ScmProviderError propagates (ADR-001). No
+        # answers 404 and the ScmProviderError propagates (ADR-0001). No
         # create=True on purpose: the create-network wording is PR-specific.
         response = self._request(
             "post",

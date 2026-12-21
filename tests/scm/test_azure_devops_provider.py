@@ -5,7 +5,7 @@ ScmProviderError (the shared convention): http_status carries the HTTP code,
 0 means no HTTP response. TRANSLATIONS is pinned to {} wherever user-facing
 English text is asserted, so results are locale-independent.
 
-Wire facts asserted throughout (deliberate deviations documented in ADR-001):
+Wire facts asserted throughout (deliberate deviations documented in ADR-0001):
   - org/project come from the provider extras, never from RepoRef
   - auth is Basic with an empty user: auth=("", token)
   - every call carries ?api-version=7.1

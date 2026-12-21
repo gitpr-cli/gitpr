@@ -2,7 +2,7 @@
 
 > Vocabulário canônico da feature de sugestão de revisores para PRs.
 > Mantido junto da [spec](20260904_skill_gitpr_reviewer_suggestion_spec.md); a
-> lista de desvios aprovados vive no [ADR-002](ADR-002-reviewer-suggestion.md).
+> lista de desvios aprovados vive no [ADR-0002](../adr/0002-reviewer-suggestion.md).
 
 ## Termos de domínio
 

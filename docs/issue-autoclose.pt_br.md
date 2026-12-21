@@ -68,7 +68,7 @@ Sem registro, a execução é o fluxo de todas as versões anteriores, byte a by
 
 O registro fica em `.gitpr/conf/github.yml`, ancorado na raiz do repositório. É estado local, não conteúdo do projeto: o arquivo não deve ser commitado, e a primeira escrita acrescenta exatamente uma linha ao `.gitignore` do repositório.
 
-A pasta em si não é ignorada por inteiro. O `gitpr.config.yml` mora no mesmo `.gitpr/conf/` e é versionado de propósito (ADR-015), então a entrada de ignore nomeia especificamente o arquivo de registro.
+A pasta em si não é ignorada por inteiro. O `gitpr.config.yml` mora no mesmo `.gitpr/conf/` e é versionado de propósito (ADR-0016), então a entrada de ignore nomeia especificamente o arquivo de registro.
 
 O registro guarda **uma issue por vez — a última vence.** Um fluxo de Pull Request único não precisa de mais: a issue documentada é a que acabou de ser criada. Criar uma segunda issue substitui a primeira, e não há histórico a consultar. É também por isso que o arquivo não é um cache de issues: ele é um marcador de página.
 
@@ -116,7 +116,7 @@ A ordem faz parte do contrato. Todo gate que não custa nada roda antes de qualq
 | 3 | O forge não é GitHub | `not-github` | Nenhum | Não |
 | 4 | O registro existe mas não pode ser lido | `registry-error` | Uma leitura de arquivo, um aviso | Não |
 | 5 | Não há registro | `no-record` | Uma leitura de arquivo | Não |
-| 6 | O registro pertence a outro repositório | `other-repo` | Uma leitura de arquivo | Não (ADR-007) |
+| 6 | O registro pertence a outro repositório | `other-repo` | Uma leitura de arquivo | Não (ADR-0026) |
 | 7 | `get_issue` responde 404 | `issue-missing` | Uma chamada HTTP | **Sim** |
 | 8 | `get_issue` falha por outro motivo | `verify-failed` | Uma chamada HTTP, um aviso | Não — mantido para a próxima execução |
 | 9 | O número é um Pull Request | `issue-is-pr` | Uma chamada HTTP | **Sim** |
@@ -158,7 +158,7 @@ Uma busca de branch padrão que falha ou volta vazia degrada em silêncio. O for
 | `asked` | Se o usuário realmente viu uma pergunta |
 | `accepted` | Se a linha será inserida |
 
-Uma decisão nunca limpa o registro — limpar é tarefa do chamador, depois que o Pull Request existe (ADR-007), porque uma publicação que falhou precisa manter o registro para a próxima execução. `target_branch_warning` é repetido na decisão apenas para que o chamador o mantenha junto da linha; ele já fez parte da pergunta e não deve ser impresso de novo.
+Uma decisão nunca limpa o registro — limpar é tarefa do chamador, depois que o Pull Request existe (ADR-0026), porque uma publicação que falhou precisa manter o registro para a próxima execução. `target_branch_warning` é repetido na decisão apenas para que o chamador o mantenha junto da linha; ele já fez parte da pergunta e não deve ser impresso de novo.
 
 ---
 
@@ -189,7 +189,7 @@ Três métodos de `ScmProvider` existem para esta funcionalidade:
 | `get_default_branch(repo, timeout=5)` | `GET /repos/{owner}/{repo}` → `default_branch` | Levanta `ScmNotSupportedError` |
 | `closing_line(number)` | `close #N` | Levanta `ScmNotSupportedError` |
 
-Nenhum dos três é abstrato. Isso é deliberado: GitLab, Bitbucket e Azure DevOps continuam compilando e continuam funcionando em todas as outras funcionalidades, e o fechamento automático é exclusivo do GitHub (ADR-003). O chamador lê `ScmNotSupportedError` como "funcionalidade inativa", nunca como falha.
+Nenhum dos três é abstrato. Isso é deliberado: GitLab, Bitbucket e Azure DevOps continuam compilando e continuam funcionando em todas as outras funcionalidades, e o fechamento automático é exclusivo do GitHub (ADR-0022). O chamador lê `ScmNotSupportedError` como "funcionalidade inativa", nunca como falha.
 
 `closing_line` é sintaxe do forge, não uma string genérica. O GitHub lê `close #N`; uma linha construída em qualquer outro lugar poderia estar escrita corretamente e ainda assim não significar nada para o forge. O timeout curto de cinco segundos também faz parte do contrato: a resposta só decide se uma pergunta será feita, e um forge lento não pode segurar o fluxo de Pull Request.
 
@@ -254,5 +254,5 @@ Os campos viajam no payload JSON. A exportação CSV carrega as colunas que o le
 - `docs/scm-multiforge.md` — a abstração de providers e por que só o GitHub implementa o fechamento.
 - `docs/github-pat-integration.md` — o token de que `F3` precisa para criar a issue.
 - `docs/pull-request-publication.md` — o publicador que recebe o corpo montado.
-- `docs/specs/issue-autoclose/adrs/ADR-001` a `ADR-007` — as decisões por trás do registro, dos gates, da inserção e da limpeza.
+- `docs/adr/0020` a `docs/adr/0026` — as decisões por trás do registro, dos gates, da inserção e da limpeza.
 - `CONTEXT.md` — os termos do glossário *Issue registry*, *Closing line* e *Close issue decision*.

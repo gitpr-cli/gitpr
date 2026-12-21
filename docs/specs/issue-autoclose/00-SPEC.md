@@ -1,6 +1,6 @@
 # SPEC — Fechamento automático de issue no PR (`close #N`)
 
-> Para execução no Claude Code. Leia antes: `glossario.md`, `adrs/`, `entrevista.md`.
+> Para execução no Claude Code. Leia antes: `glossario.md`, `docs/adr/0020` a `docs/adr/0026` (ADRs da spec), `entrevista.md`.
 > Decisões estão fechadas nos ADRs. Se o código real divergir, pare e pergunte.
 
 ## 1. Objetivo
@@ -47,7 +47,7 @@ Termine com uma lista de divergências em relação a esta SPEC e perguntas pend
 ### T1 — Registro (`IssueRegistry`)
 - Módulo novo, por exemplo `src/infrastructure/state/issue_registry.py` (adaptar à estrutura real).
 - API: `load()`, `record(issue)`, `clear()`, `matches_repo(owner_repo)`.
-- Formato: ADR-001. Escrita atômica; arquivo corrompido tratado conforme o ADR.
+- Formato: ADR-0020. Escrita atômica; arquivo corrompido tratado conforme o ADR.
 - Garantir `.gitignore` na primeira gravação (`git check-ignore`; só acrescenta se necessário; mensagem de uma linha).
 - Sem dependência de rede.
 
@@ -72,7 +72,7 @@ Termine com uma lista de divergências em relação a esta SPEC e perguntas pend
 
 ### T5 — Inserção no corpo do PR
 - No ponto único de montagem final do corpo: se houver decisão positiva, inserir `\n\nclose #N` imediatamente antes do badge (ou ao fim do corpo, se não houver badge).
-- Idempotência conforme ADR-004: regex insensível a maiúsculas, com limite de palavra, aceitando `owner/repo#N`.
+- Idempotência conforme ADR-0023: regex insensível a maiúsculas, com limite de palavra, aceitando `owner/repo#N`.
 - Não alterar nada quando não houver decisão.
 
 ### T6 — Integração no fluxo `gitpr`
@@ -189,7 +189,7 @@ Com aviso de branch: `Atenção: o PR aponta para "develop" e a branch padrão �
 
 - A premissa P1 (momento da pergunta) pode precisar de ajuste na T6.
 - A API de issues do GitHub também devolve PRs; o campo `pull_request` deve ser checado.
-- Rate limit da API em uso intenso: tratado como falha de rede (ADR-003).
+- Rate limit da API em uso intenso: tratado como falha de rede (ADR-0022).
 - Modificar `.gitignore` do usuário: restrito a uma linha, idempotente e informado.
 
 ## 11. Ordem de execução

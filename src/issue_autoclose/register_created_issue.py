@@ -1,4 +1,4 @@
-"""Record the issue ``gitpr -is`` just created (T3, ADR-001, ADR-010).
+"""Record the issue ``gitpr -is`` just created (T3, ADR-0020, ADR-0027).
 
 The issue number is only known inside ``IssueApp`` right after the forge
 answers; once the TUI closes, it is gone. This module is the single call that

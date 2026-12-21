@@ -36,9 +36,9 @@ def test_scm_multiforge_files_exist_and_have_migration_note_section():
         assert "BITBUCKET_TOKEN_ENCRYPTED" in content, f"{rel_path} section 3.1 must mention BITBUCKET_TOKEN_ENCRYPTED"
         assert "AZURE_DEVOPS_TOKEN_ENCRYPTED" in content, f"{rel_path} section 3.1 must mention AZURE_DEVOPS_TOKEN_ENCRYPTED"
 
-        # Must cross-reference ADR-0020
-        assert "0020-per-repo-scm-provisioning-migration.md" in content, (
-            f"{rel_path} section 3.1 must link to ADR-0020"
+        # Must cross-reference ADR-0033
+        assert "0033-per-repo-scm-provisioning-migration.md" in content, (
+            f"{rel_path} section 3.1 must link to ADR-0033"
         )
 
         # Must document read-only / ephemeral .env fallback behavior
@@ -50,11 +50,11 @@ def test_scm_multiforge_files_exist_and_have_migration_note_section():
         )
 
 
-def test_adr_0020_exists_and_references_docs_and_adr_016():
-    """ADR-0020 must exist and cross-reference scm-multiforge.md and ADR-016."""
+def test_adr_0033_exists_and_references_docs_and_adr_0028():
+    """ADR-0033 must exist and cross-reference scm-multiforge.md and ADR-0028."""
     repo_root = Path(__file__).resolve().parent.parent.parent
-    adr_path = repo_root / "docs/adr/0020-per-repo-scm-provisioning-migration.md"
-    assert adr_path.is_file(), "Missing docs/adr/0020-per-repo-scm-provisioning-migration.md"
+    adr_path = repo_root / "docs/adr/0033-per-repo-scm-provisioning-migration.md"
+    assert adr_path.is_file(), "Missing docs/adr/0033-per-repo-scm-provisioning-migration.md"
 
     content = adr_path.read_text(encoding="utf-8")
     assert "GITPR_SCM_PROVIDER" in content
@@ -64,7 +64,7 @@ def test_adr_0020_exists_and_references_docs_and_adr_016():
     assert "GITLAB_TOKEN_ENCRYPTED" in content
     assert "BITBUCKET_TOKEN_ENCRYPTED" in content
     assert "AZURE_DEVOPS_TOKEN_ENCRYPTED" in content
-    assert "ADR-016" in content
+    assert "ADR-0028" in content
     assert "scm-multiforge.md" in content
     assert "persisted=False" in content
     assert "os.environ" in content

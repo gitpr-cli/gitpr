@@ -15,7 +15,7 @@ Modules:
 - ``policy_checksum`` — the SHA-256 the lockfile records.
 
 See docs/plans/glossary-policy-packs.md for the vocabulary and
-docs/plans/ADR-011-policy-packs.md for the decisions behind the shape.
+docs/adr/0012-policy-packs.md for the decisions behind the shape.
 """
 
 from src.domain.policy.policy_compatibility import (

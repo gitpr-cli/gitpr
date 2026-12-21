@@ -2,7 +2,7 @@
 
 > Vocabulário canônico da feature `metrics` (telemetria local do GitPR).
 > Mantido junto do [plano de execução](develop_natan/20260927_metrics_audit_plansfacts.md);
-> as decisões de arquitetura vivem no [ADR-008](ADR-008-metrics-ledger.md);
+> as decisões de arquitetura vivem no [ADR-0009](../adr/0009-metrics-ledger.md);
 > o levantamento que os originou, no [survey](../../survey/20260927_metrics_audit_surveyfacts.md).
 
 ## As quatro superfícies

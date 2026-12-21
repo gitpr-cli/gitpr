@@ -119,7 +119,7 @@ Cada forge lê apenas o seu slot: um token de GitLab nunca responde por um repos
 > - Bitbucket: `BITBUCKET_TOKEN_ENCRYPTED` (e `GITPR_SCM_USERNAME`)
 > - Azure DevOps: `AZURE_DEVOPS_TOKEN_ENCRYPTED` (e `GITPR_SCM_ORGANIZATION` + `GITPR_SCM_PROJECT`)
 > 
-> Para servidores self-hosted em domínios personalizados, configure o override no ficheiro do projeto em `.gitpr/conf/gitpr.config.yml` (`scm.provider: <forge>`) em vez de tentar fixar um fornecedor global no `.env`. Ambientes CI efémeros devem continuar a utilizar `GITPR_SCM_TOKEN` (token cru não encriptado). Detalhes arquiteturais no [ADR-0020](adr/0020-per-repo-scm-provisioning-migration.md) e [ADR-016](plans/ADR-016-per-provider-scm-settings.md).
+> Para servidores self-hosted em domínios personalizados, configure o override no ficheiro do projeto em `.gitpr/conf/gitpr.config.yml` (`scm.provider: <forge>`) em vez de tentar fixar um fornecedor global no `.env`. Ambientes CI efémeros devem continuar a utilizar `GITPR_SCM_TOKEN` (token cru não encriptado). Detalhes arquiteturais no [ADR-0033](adr/0033-per-repo-scm-provisioning-migration.md) e [ADR-0028](adr/0028-per-provider-scm-settings.md).
 
 > [!NOTE]
 > **`~/.gitpr/.env` só de leitura ou efémero:**  
@@ -214,8 +214,8 @@ class MyForgeProvider(ScmProvider):
         # O forge não devolve corpo? Use `return list(reviewers)`.
 ```
 
-Uma substituição legada que ainda devolve `None` continua a funcionar: o chamador interpreta-a como "não é possível verificar" e salta o aviso de "não associado". É tolerada, não recomendada. Registo da decisão: [ADR-0009](adr/0009-reviewer-attach-returns-read-back.md).
+Uma substituição legada que ainda devolve `None` continua a funcionar: o chamador interpreta-a como "não é possível verificar" e salta o aviso de "não associado". É tolerada, não recomendada. Registo da decisão: [ADR-0018](adr/0018-reviewer-attach-returns-read-back.md).
 
-Registo de decisão de arquitetura e vocabulário canónico: [ADR-001 Abstração SCM](plans/ADR-001-scm-abstraction.md) e [Glossário SCM Multi-Forge](plans/glossary-scm-multiforge.md).
+Registo de decisão de arquitetura e vocabulário canónico: [ADR-0001 Abstração SCM](adr/0001-scm-abstraction.md) e [Glossário SCM Multi-Forge](plans/glossary-scm-multiforge.md).
 
 > **Nota:** Consulte também a [documentação de integração do GitHub PAT](github-pat-integration.md) para criar tokens e compreender a encriptação do GitPR (Fernet).

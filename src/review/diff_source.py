@@ -8,7 +8,7 @@ the *caller* — it carries the provenance the engine cannot express (which PR,
 which branches) and decides the cache scope that keeps a remote review from
 answering a local one.
 
-See docs/plans/ADR-005-review-pr-subcommand.md for why this stayed a contract
+See docs/adr/0006-review-pr-subcommand.md for why this stayed a contract
 instead of becoming an engine parameter.
 """
 

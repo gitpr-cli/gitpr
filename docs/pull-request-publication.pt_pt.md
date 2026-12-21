@@ -327,7 +327,7 @@ Um ficheiro ilegível — YAML inválido, um valor que não é texto — é repo
 
 ### 9.2 O Alvo Não É a Base do Diff
 
-O ficheiro do projeto controla **apenas o ramo para o qual o forge é convidado a fazer o merge**. O conteúdo da IA do PR continua a ser gerado a partir de um diff contra o ramo predefinido detetado (`origin/HEAD`). Um repositório que aponta para `develop` recebe, por isso, uma proposta de PR cuja descrição compara com `main` — uma limitação conhecida, registada na [ADR-015](plans/ADR-015-project-local-pr-base.md). A revisão completa local (`-f`), as ferramentas de diff do MCP e o `check --base` são interruptores separados e mantêm a própria base.
+O ficheiro do projeto controla **apenas o ramo para o qual o forge é convidado a fazer o merge**. O conteúdo da IA do PR continua a ser gerado a partir de um diff contra o ramo predefinido detetado (`origin/HEAD`). Um repositório que aponta para `develop` recebe, por isso, uma proposta de PR cuja descrição compara com `main` — uma limitação conhecida, registada na [ADR-0016](adr/0016-project-local-pr-base.md). A revisão completa local (`-f`), as ferramentas de diff do MCP e o `check --base` são interruptores separados e mantêm a própria base.
 
 ### 9.3 Verificação
 

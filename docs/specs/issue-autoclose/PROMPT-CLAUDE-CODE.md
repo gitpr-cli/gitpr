@@ -1,4 +1,4 @@
-Leia, nesta ordem: `docs/specs/issue-autoclose/glossario.md`, `docs/specs/issue-autoclose/adrs/` (todos os ADRs), `docs/specs/issue-autoclose/entrevista.md` e `docs/specs/issue-autoclose/00-SPEC.md`.
+Leia, nesta ordem: `docs/specs/issue-autoclose/glossario.md`, `docs/adr/0020` a `docs/adr/0026` (todos os ADRs da spec), `docs/specs/issue-autoclose/entrevista.md` e `docs/specs/issue-autoclose/00-SPEC.md`.
 
 Implemente a feature descrita na SPEC seguindo estas regras:
 

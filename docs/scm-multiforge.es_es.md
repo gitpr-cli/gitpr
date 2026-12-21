@@ -119,7 +119,7 @@ Cada forge lee solo su propio slot: un token de GitLab nunca responde por un rep
 > - Bitbucket: `BITBUCKET_TOKEN_ENCRYPTED` (y `GITPR_SCM_USERNAME`)
 > - Azure DevOps: `AZURE_DEVOPS_TOKEN_ENCRYPTED` (y `GITPR_SCM_ORGANIZATION` + `GITPR_SCM_PROJECT`)
 > 
-> Para servidores autohospedados (self-hosted) en dominios personalizados, configure el override en el archivo del proyecto en `.gitpr/conf/gitpr.config.yml` (`scm.provider: <forge>`) en lugar de intentar definir un proveedor global en `.env`. Los entornos CI efímeros deben continuar utilizando `GITPR_SCM_TOKEN` (token plano sin cifrar). Detalles de arquitectura en [ADR-0020](adr/0020-per-repo-scm-provisioning-migration.md) y [ADR-016](plans/ADR-016-per-provider-scm-settings.md).
+> Para servidores autohospedados (self-hosted) en dominios personalizados, configure el override en el archivo del proyecto en `.gitpr/conf/gitpr.config.yml` (`scm.provider: <forge>`) en lugar de intentar definir un proveedor global en `.env`. Los entornos CI efímeros deben continuar utilizando `GITPR_SCM_TOKEN` (token plano sin cifrar). Detalles de arquitectura en [ADR-0033](adr/0033-per-repo-scm-provisioning-migration.md) y [ADR-0028](adr/0028-per-provider-scm-settings.md).
 
 > [!NOTE]
 > **`~/.gitpr/.env` de solo lectura o efímero:**  
@@ -214,8 +214,8 @@ class MyForgeProvider(ScmProvider):
         # ¿El forge no devuelve cuerpo? Use `return list(reviewers)`.
 ```
 
-Una sobrescritura heredada que aún devuelve `None` sigue funcionando: el llamador la interpreta como "no se puede verificar" y omite el aviso de "no asociado". Se tolera, no se recomienda. Registro de la decisión: [ADR-0009](adr/0009-reviewer-attach-returns-read-back.md).
+Una sobrescritura heredada que aún devuelve `None` sigue funcionando: el llamador la interpreta como "no se puede verificar" y omite el aviso de "no asociado". Se tolera, no se recomienda. Registro de la decisión: [ADR-0018](adr/0018-reviewer-attach-returns-read-back.md).
 
-Registro de decisión de arquitectura y vocabulario canónico: [ADR-001 Abstracción SCM](plans/ADR-001-scm-abstraction.md) y [Glosario SCM Multi-Forge](plans/glossary-scm-multiforge.md).
+Registro de decisión de arquitectura y vocabulario canónico: [ADR-0001 Abstracción SCM](adr/0001-scm-abstraction.md) y [Glosario SCM Multi-Forge](plans/glossary-scm-multiforge.md).
 
 > **Nota:** Consulta también la [documentación de integración del GitHub PAT](github-pat-integration.md) para crear tokens y comprender el cifrado de GitPR (Fernet).

@@ -321,7 +321,7 @@ class TestPullRequestListingContract(unittest.TestCase):
 
 class TestIssueReadbackContract(unittest.TestCase):
     """The automatic issue closure reads an issue back before offering to
-    close it (ADR-003). It is a GitHub feature: every other forge inherits the
+    close it (ADR-0022). It is a GitHub feature: every other forge inherits the
     base defaults, which raise ScmNotSupportedError so a caller can degrade to
     "feature inactive" instead of crashing."""
 

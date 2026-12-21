@@ -5,7 +5,7 @@ ScmProviderError (the shared convention): http_status carries the HTTP code,
 0 means no HTTP response. TRANSLATIONS is pinned to {} wherever user-facing
 English text is asserted, so results are locale-independent.
 
-Wire facts asserted throughout (deliberate deviations documented in ADR-001):
+Wire facts asserted throughout (deliberate deviations documented in ADR-0001):
   - auth is Basic with the App Password: auth=(username, token)
   - the username comes from the provider extras (fail-fast at construction)
   - PR bodies nest source/destination as {"branch": {"name": ...}}
@@ -567,7 +567,7 @@ class TestCreateIssue(unittest.TestCase):
     @patch("src.infrastructure.scm.bitbucket_provider.requests.post")
     def test_tracker_disabled_404_raises(self, mock_post):
         # Without the Issue Tracker feature the API answers 404 and the error
-        # must reach the UI as a ScmProviderError (ADR-001 deviation note).
+        # must reach the UI as a ScmProviderError (ADR-0001 deviation note).
         mock_post.return_value = _response(404, {"error": {"message": "not found"}})
 
         with self.assertRaises(ScmProviderError) as ctx:

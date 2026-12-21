@@ -4,7 +4,7 @@ The PR flow builds the description once — after the reviewer guide and before
 the local ``.md`` and ``pr_data`` are produced. :func:`insert_close_line` is
 called from that point: when the close-issue decision produced a line, the body
 gets it as its own paragraph, unless the body already mentions the issue with
-any closing keyword (ADR-004).
+any closing keyword (ADR-0023).
 
 The badge is attached later and always at the end of the body, so appending
 here is what leaves the line immediately before it — this module never has to

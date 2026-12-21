@@ -1,4 +1,4 @@
-"""Tests for the automatic issue-closure decision (T4, ADR-010).
+"""Tests for the automatic issue-closure decision (T4, ADR-0027).
 
 The provider and the registry are plain fakes: the decision never touches the
 network or the checkout by itself, and every edge case of the tree — a corrupt

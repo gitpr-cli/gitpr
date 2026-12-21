@@ -1,7 +1,7 @@
 # Glossário — `gitpr fix`
 
 > Vocabulário canônico da feature `gitpr fix` (transformar apontamentos de review em patches revisáveis).
-> Mantido junto da [spec](20260913_skill_gitpr_fix_command_spec.md) e do [plano](20260913_skill_gitpr_fix_command_plan.md); a lista de desvios aprovados vive no [ADR-004](ADR-004-fix-subcommand-package.md).
+> Mantido junto da [spec](20260913_skill_gitpr_fix_command_spec.md) e do [plano](20260913_skill_gitpr_fix_command_plan.md); a lista de desvios aprovados vive no [ADR-0005](../adr/0005-fix-subcommand-package.md).
 
 ## Termos de domínio
 

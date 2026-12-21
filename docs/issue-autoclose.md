@@ -68,7 +68,7 @@ With no record, the run is the flow of every earlier version, byte for byte. The
 
 The record lives at `.gitpr/conf/github.yml`, anchored at the repository root. It is local state, not project content: the file is not meant to be committed, and the first write adds exactly one line to the repository's `.gitignore`.
 
-The folder itself is not ignored wholesale. `gitpr.config.yml` lives in the same `.gitpr/conf/` and is versioned on purpose (ADR-015), so the ignore entry names the record file specifically.
+The folder itself is not ignored wholesale. `gitpr.config.yml` lives in the same `.gitpr/conf/` and is versioned on purpose (ADR-0016), so the ignore entry names the record file specifically.
 
 The record holds **one issue at a time — the last one wins.** A single pull request workflow needs nothing more: the issue being documented is the one just created. Creating a second issue replaces the first, and there is no history to consult. This is also why the file is not a cache of issues: it is a bookmark.
 
@@ -116,7 +116,7 @@ The order is part of the contract. Every gate that costs nothing runs before any
 | 3 | The forge is not GitHub | `not-github` | None | No |
 | 4 | The record exists but cannot be read | `registry-error` | One file read, one warning | No |
 | 5 | No record at all | `no-record` | One file read | No |
-| 6 | The record belongs to another repository | `other-repo` | One file read | No (ADR-007) |
+| 6 | The record belongs to another repository | `other-repo` | One file read | No (ADR-0026) |
 | 7 | `get_issue` answers 404 | `issue-missing` | One HTTP call | **Yes** |
 | 8 | `get_issue` fails for another reason | `verify-failed` | One HTTP call, one warning | No — kept for the next run |
 | 9 | The number is a pull request | `issue-is-pr` | One HTTP call | **Yes** |
@@ -158,7 +158,7 @@ A failed or empty default-branch lookup degrades in silence. The forge only says
 | `asked` | Whether the user was actually shown a question |
 | `accepted` | Whether the line will be inserted |
 
-A decision never clears the record — clearing belongs to the caller, once the pull request exists (ADR-007), because a failed publish must keep the record for the next run. `target_branch_warning` is repeated on the decision only so the caller can keep it alongside the line; it was already part of the question and must not be printed again.
+A decision never clears the record — clearing belongs to the caller, once the pull request exists (ADR-0026), because a failed publish must keep the record for the next run. `target_branch_warning` is repeated on the decision only so the caller can keep it alongside the line; it was already part of the question and must not be printed again.
 
 ---
 
@@ -189,7 +189,7 @@ Three methods on `ScmProvider` exist for this feature:
 | `get_default_branch(repo, timeout=5)` | `GET /repos/{owner}/{repo}` → `default_branch` | Raises `ScmNotSupportedError` |
 | `closing_line(number)` | `close #N` | Raises `ScmNotSupportedError` |
 
-None of the three is abstract. That is deliberate: GitLab, Bitbucket and Azure DevOps keep compiling and keep working for every other feature, and the automatic closure is GitHub-only (ADR-003). The caller reads `ScmNotSupportedError` as "feature inactive", never as a crash.
+None of the three is abstract. That is deliberate: GitLab, Bitbucket and Azure DevOps keep compiling and keep working for every other feature, and the automatic closure is GitHub-only (ADR-0022). The caller reads `ScmNotSupportedError` as "feature inactive", never as a crash.
 
 `closing_line` is forge syntax rather than a generic string. GitHub reads `close #N`; a line built anywhere else could be spelled correctly and still mean nothing to the forge. The short five-second default timeout is also part of the contract: the answer only decides whether one question is asked, and a slow forge must not hold up the pull request flow.
 
@@ -254,5 +254,5 @@ The fields travel in the JSON payload. The CSV export carries the columns the le
 - `docs/scm-multiforge.md` — the provider abstraction and why only GitHub implements the closure.
 - `docs/github-pat-integration.md` — the token `F3` needs to create the issue.
 - `docs/pull-request-publication.md` — the publisher that receives the assembled body.
-- `docs/specs/issue-autoclose/adrs/ADR-001` through `ADR-007` — the decisions behind the record, the gates, the insertion and the clearing.
+- `docs/adr/0020` through `docs/adr/0026` — the decisions behind the record, the gates, the insertion and the clearing.
 - `CONTEXT.md` — the glossary terms *Issue registry*, *Closing line* and *Close issue decision*.

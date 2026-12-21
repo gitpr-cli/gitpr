@@ -310,4 +310,4 @@ Os dois devolvem `baseline_summary()`, que abre o ficheiro, conta o que está ne
 - `docs/mcp-integration.md` — o servidor MCP, a tool `get_baseline_status` e o resource `baseline://summary`
 - `docs/linter-regras-customizadas.md` — as regras de linter a partir das quais um apontamento é fingerprintado
 - `docs/config-tui.md` — o ecrã de configuração onde as quatro variáveis vivem
-- `docs/plans/ADR-012-baseline-suppressions.md` — porque é que o fingerprint faz hash do conteúdo da linha, porque é que `new` nunca é persistido, e porque é que a camada de um pack fica em memória
+- `docs/adr/0013-baseline-suppressions.md` — porque é que o fingerprint faz hash do conteúdo da linha, porque é que `new` nunca é persistido, e porque é que a camada de um pack fica em memória

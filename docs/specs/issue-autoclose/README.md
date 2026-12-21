@@ -8,7 +8,7 @@ Conteúdo:
 | `PROMPT-CLAUDE-CODE.md` | Prompt pronto para colar no Claude Code. |
 | `entrevista.md` | Perguntas, respostas e premissas que sustentam a spec. |
 | `glossario.md` | Termos usados nos documentos. |
-| `adrs/ADR-001..007` | Decisões de arquitetura, todas com status "Aceito". |
+| `docs/adr/0020..0026` | Decisões de arquitetura, todas com status "Aceito" (consolidadas em `docs/adr/`). |
 
 ## 1. Salvar no projeto
 

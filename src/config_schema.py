@@ -1344,7 +1344,7 @@ FIELDS = (
     ),
     # --------------------------------------------------------------- SCM/Forge
     # The forge belongs to the repository, the credentials belong to the forge
-    # (ADR-016). The provider override is a project-file value; each forge has
+    # (ADR-0028). The provider override is a project-file value; each forge has
     # its own token and its own API base URL in ~/.gitpr/.env. The four token
     # rows are always visible on purpose: every forge may legitimately hold a
     # credential at the same time, and hiding three of four is what made a

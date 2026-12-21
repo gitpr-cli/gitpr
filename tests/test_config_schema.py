@@ -297,7 +297,7 @@ class TestVisibilityGating(unittest.TestCase):
             )
 
     def test_the_scm_token_rows_are_never_gated(self):
-        """Every forge may hold a credential at the same time (ADR-016):
+        """Every forge may hold a credential at the same time (ADR-0028):
         hiding three of four is exactly what made a single global slot look
         like the right design. Only the extras follow the effective forge."""
         for key in (

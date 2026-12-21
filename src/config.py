@@ -965,7 +965,7 @@ def get_github_token():
 
 
 # The forge and its credentials are resolved per repository by
-# src.scm_settings (ADR-016) — they are not a property of this dotenv layer.
+# src.scm_settings (ADR-0028) — they are not a property of this dotenv layer.
 # get_github_token() above survives because the factory and the legacy
 # github_api shim still fall back to it.
 

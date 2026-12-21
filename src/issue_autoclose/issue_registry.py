@@ -1,4 +1,4 @@
-"""The local record of the issue created with ``gitpr -is`` (ADR-001, ADR-010).
+"""The local record of the issue created with ``gitpr -is`` (ADR-0020, ADR-0027).
 
 ``gitpr -is`` creates an issue and the number is otherwise lost; the next pull
 request is the first place that could close it. The record is therefore one
@@ -11,7 +11,7 @@ The file is local state, not project content: ``record()`` makes sure
 ``git check-ignore`` sees it before the first write and adds exactly one line
 to the repository's ``.gitignore`` when it does not. ``.gitpr/conf/`` is not
 ignored wholesale because ``gitpr.config.yml`` in the same folder is versioned
-on purpose (ADR-015).
+on purpose (ADR-0016).
 
 Serialization is YAML with ``schema_version: 1``; a file that cannot be read
 back is reported through ``RegistryLoad.error`` and then overwritten by the

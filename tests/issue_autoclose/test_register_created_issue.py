@@ -1,4 +1,4 @@
-"""Tests for recording the issue ``gitpr -is`` just created (T3, ADR-010).
+"""Tests for recording the issue ``gitpr -is`` just created (T3, ADR-0027).
 
 The unit tests point the registry at a temporary directory; the two
 git-repository tests run ``git init`` there and never touch the checkout. The

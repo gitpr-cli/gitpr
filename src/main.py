@@ -780,7 +780,7 @@ def _resolve_pr_target(base, quiet):
 
 # Native Click configuration to accept -h in addition to --help. The root is a
 
-# group so `gitpr release` (ADR-002) exists as a subcommand: without one, the
+# group so `gitpr release` (ADR-0003) exists as a subcommand: without one, the
 
 # callback below routes to the legacy ~29-flag dispatch unchanged.
 
@@ -1505,7 +1505,7 @@ def cli(
 
     # first, so everything below runs only when NO subcommand was requested —
 
-    # the legacy flag surface stays byte-for-byte intact (ADR-002).
+    # the legacy flag surface stays byte-for-byte intact (ADR-0003).
 
     if ctx.invoked_subcommand is not None:
 
@@ -3463,7 +3463,7 @@ def cli(
 
         action_type = "pr"
 
-        # ADR-005: the close-issue decision is made before the stage TUI, and
+        # ADR-0024: the close-issue decision is made before the stage TUI, and
 
         # only a local record can make it cost anything. `scm_context` lets the
 
@@ -3853,7 +3853,7 @@ def cli(
 
 
 
-    # ADR-004: the closing line joins the body here, after the reviewer guide
+    # ADR-0023: the closing line joins the body here, after the reviewer guide
 
     # and before the .md and pr_data — so every publisher receives it, and the
 
@@ -4243,7 +4243,7 @@ def cli(
 
 # ============================================================
 
-# gitpr release — changelog / release notes (first subcommand, ADR-002)
+# gitpr release — changelog / release notes (first subcommand, ADR-0003)
 
 # ============================================================
 
@@ -5177,7 +5177,7 @@ def badge(readme, style):
 
 # ============================================================
 
-# gitpr fix — review findings applied as reviewable diffs (ADR-004)
+# gitpr fix — review findings applied as reviewable diffs (ADR-0005)
 
 # ============================================================
 
@@ -11881,7 +11881,7 @@ def _reviewer_suggestion_view(result, provider, repo=None):
 
     local-only view — suggestions are displayed, never submitted, because
 
-    those forges have no reviewer-request API (see ADR-002). Returns None when
+    those forges have no reviewer-request API (see ADR-0002). Returns None when
 
     there is nothing to show.
 
@@ -11993,7 +11993,7 @@ def _scm_access_canceled_message(provider):
 
 def _prepare_close_issue(flags, base, may_ask):
 
-    """Reads the local record early and decides the closing line (ADR-005).
+    """Reads the local record early and decides the closing line (ADR-0024).
 
 
 
@@ -12251,7 +12251,7 @@ def _clear_close_issue_record(registry, decision):
 
 
 
-    ADR-007: only a publication that actually sent the body clears it. A
+    ADR-0026: only a publication that actually sent the body clears it. A
 
     bookkeeping failure must never break the flow — the file is local state
 
@@ -12283,7 +12283,7 @@ def _publish_pr_directly(pr_data, provider, repo_ref, target_base, output_filena
 
     Returns True only when the forge created the pull request, so the caller
 
-    can clear the issue record (ADR-007).
+    can clear the issue record (ADR-0026).
 
     """
 

@@ -3,13 +3,13 @@
 Two settings live here. ``pull_request.base_branch`` is the branch the forge is
 asked to merge into; the AI diff baseline is a different concept and stays in
 ``core.get_git_full_diff()``, which always compares against ``origin/HEAD``
-(ADR-015). A project may therefore target ``develop`` while its description and
+(ADR-0016). A project may therefore target ``develop`` while its description and
 review are still built against the detected default branch. That divergence is
 known and deliberate for now.
 
 ``scm.provider`` is the forge override for hosts the remote detection cannot
 recognise — a self-hosted GitLab at a domain that does not contain "gitlab",
-for instance (ADR-016). It is written only when the resolved forge differs from
+for instance (ADR-0028). It is written only when the resolved forge differs from
 the detected one; a repository that relies on detection keeps the file clean.
 
 Why a separate module instead of ``src/config.py``: the project file has its own

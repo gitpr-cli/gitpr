@@ -1,4 +1,4 @@
-"""Tests for src.scm_settings — the repository-scoped forge resolver (ADR-016).
+"""Tests for src.scm_settings — the repository-scoped forge resolver (ADR-0028).
 
 Everything that talks to the machine is doubled: the dotenv layer
 (src.config), the project file (read_project_config), the origin remote

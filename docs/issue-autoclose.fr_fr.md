@@ -68,7 +68,7 @@ Sans registre, l'exécution est le flux de toutes les versions précédentes, oc
 
 Le registre se trouve dans `.gitpr/conf/github.yml`, ancré à la racine du dépôt. C'est un état local, pas un contenu du projet : le fichier n'est pas destiné à être commité, et la première écriture ajoute exactement une ligne au `.gitignore` du dépôt.
 
-Le dossier lui-même n'est pas ignoré en bloc. `gitpr.config.yml` vit dans le même `.gitpr/conf/` et est versionné à dessein (ADR-015), donc l'entrée d'ignore nomme spécifiquement le fichier de registre.
+Le dossier lui-même n'est pas ignoré en bloc. `gitpr.config.yml` vit dans le même `.gitpr/conf/` et est versionné à dessein (ADR-0016), donc l'entrée d'ignore nomme spécifiquement le fichier de registre.
 
 Le registre conserve **une issue à la fois — la dernière gagne.** Un flux de Pull Request unique n'a pas besoin de plus : l'issue documentée est celle qui vient d'être créée. Créer une seconde issue remplace la première, et il n'y a aucun historique à consulter. C'est aussi pourquoi le fichier n'est pas un cache d'issues : c'est un marque-page.
 
@@ -116,7 +116,7 @@ L'ordre fait partie du contrat. Toute porte qui ne coûte rien s'exécute avant 
 | 3 | Le forge n'est pas GitHub | `not-github` | Aucun | Non |
 | 4 | Le registre existe mais ne peut pas être lu | `registry-error` | Une lecture de fichier, un avertissement | Non |
 | 5 | Aucun registre | `no-record` | Une lecture de fichier | Non |
-| 6 | Le registre appartient à un autre dépôt | `other-repo` | Une lecture de fichier | Non (ADR-007) |
+| 6 | Le registre appartient à un autre dépôt | `other-repo` | Une lecture de fichier | Non (ADR-0026) |
 | 7 | `get_issue` répond 404 | `issue-missing` | Un appel HTTP | **Oui** |
 | 8 | `get_issue` échoue pour une autre raison | `verify-failed` | Un appel HTTP, un avertissement | Non — conservé pour l'exécution suivante |
 | 9 | Le numéro est une Pull Request | `issue-is-pr` | Un appel HTTP | **Oui** |
@@ -158,7 +158,7 @@ Une recherche de branche par défaut qui échoue ou revient vide dégrade en sil
 | `asked` | Si l'utilisateur a réellement vu une question |
 | `accepted` | Si la ligne sera insérée |
 
-Une décision n'efface jamais le registre — l'effacement appartient à l'appelant, une fois la Pull Request existante (ADR-007), car une publication en échec doit conserver le registre pour l'exécution suivante. `target_branch_warning` est répété sur la décision uniquement pour que l'appelant le garde à côté de la ligne ; il faisait déjà partie de la question et ne doit pas être imprimé de nouveau.
+Une décision n'efface jamais le registre — l'effacement appartient à l'appelant, une fois la Pull Request existante (ADR-0026), car une publication en échec doit conserver le registre pour l'exécution suivante. `target_branch_warning` est répété sur la décision uniquement pour que l'appelant le garde à côté de la ligne ; il faisait déjà partie de la question et ne doit pas être imprimé de nouveau.
 
 ---
 
@@ -189,7 +189,7 @@ Trois méthodes de `ScmProvider` existent pour cette fonctionnalité :
 | `get_default_branch(repo, timeout=5)` | `GET /repos/{owner}/{repo}` → `default_branch` | Lève `ScmNotSupportedError` |
 | `closing_line(number)` | `close #N` | Lève `ScmNotSupportedError` |
 
-Aucune des trois n'est abstraite. C'est délibéré : GitLab, Bitbucket et Azure DevOps continuent de compiler et de fonctionner pour toutes les autres fonctionnalités, et la fermeture automatique est réservée à GitHub (ADR-003). L'appelant lit `ScmNotSupportedError` comme « fonctionnalité inactive », jamais comme un plantage.
+Aucune des trois n'est abstraite. C'est délibéré : GitLab, Bitbucket et Azure DevOps continuent de compiler et de fonctionner pour toutes les autres fonctionnalités, et la fermeture automatique est réservée à GitHub (ADR-0022). L'appelant lit `ScmNotSupportedError` comme « fonctionnalité inactive », jamais comme un plantage.
 
 `closing_line` est la syntaxe du forge, pas une chaîne générique. GitHub lit `close #N` ; une ligne construite ailleurs pourrait être correctement orthographiée et ne rien signifier pour le forge. Le délai court de cinq secondes fait aussi partie du contrat : la réponse ne décide que si une question sera posée, et un forge lent ne doit pas retenir le flux de Pull Request.
 
@@ -254,5 +254,5 @@ Les champs voyagent dans le payload JSON. L'export CSV porte les colonnes que le
 - `docs/scm-multiforge.md` — l'abstraction des providers et pourquoi seul GitHub implémente la fermeture.
 - `docs/github-pat-integration.md` — le token dont `F3` a besoin pour créer l'issue.
 - `docs/pull-request-publication.md` — le publieur qui reçoit le corps assemblé.
-- `docs/specs/issue-autoclose/adrs/ADR-001` à `ADR-007` — les décisions derrière le registre, les portes, l'insertion et l'effacement.
+- `docs/adr/0020` à `docs/adr/0026` — les décisions derrière le registre, les portes, l'insertion et l'effacement.
 - `CONTEXT.md` — les termes du glossaire *Issue registry*, *Closing line* et *Close issue decision*.

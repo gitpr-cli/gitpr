@@ -48,11 +48,11 @@ def test_context_md_defines_legacy_ci_action_contract():
     assert "CI Check" in content
 
 
-def test_action_yml_and_adr_0011_reference_migration_guide():
-    """ADR-0011 and action.yml must reference the unified check migration."""
+def test_action_yml_and_adr_0029_reference_migration_guide():
+    """ADR-0029 and action.yml must reference the unified check migration."""
     repo_root = Path(__file__).resolve().parent.parent.parent
-    adr_path = repo_root / "docs/adr/0011-action-unified-check-migration.md"
-    assert adr_path.is_file(), "Missing docs/adr/0011-action-unified-check-migration.md"
+    adr_path = repo_root / "docs/adr/0029-action-unified-check-migration.md"
+    assert adr_path.is_file(), "Missing docs/adr/0029-action-unified-check-migration.md"
 
     adr_content = adr_path.read_text(encoding="utf-8")
     assert "action.yml" in adr_content
