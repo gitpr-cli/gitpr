@@ -327,7 +327,7 @@ Um arquivo ilegível — YAML quebrado, um valor que não é texto — é report
 
 ### 9.2 O Alvo Não É a Base do Diff
 
-O arquivo do projeto controla **apenas a branch em que o forge é convidado a fazer o merge**. O conteúdo da IA do PR continua sendo gerado a partir de um diff contra a branch padrão detectada (`origin/HEAD`). Um repositório que aponta para `develop` recebe, portanto, uma proposta de PR cuja descrição compara com `main` — uma limitação conhecida, registrada na [ADR-015](plans/ADR-015-project-local-pr-base.md). A revisão completa local (`-f`), as ferramentas de diff do MCP e o `check --base` são interruptores separados e mantêm a própria base.
+O arquivo do projeto controla **apenas a branch em que o forge é convidado a fazer o merge**. O conteúdo da IA do PR continua sendo gerado a partir de um diff contra a branch padrão detectada (`origin/HEAD`). Um repositório que aponta para `develop` recebe, portanto, uma proposta de PR cuja descrição compara com `main` — uma limitação conhecida, registrada na [ADR-0016](adr/0016-project-local-pr-base.md). A revisão completa local (`-f`), as ferramentas de diff do MCP e o `check --base` são interruptores separados e mantêm a própria base.
 
 ### 9.3 Verificação
 

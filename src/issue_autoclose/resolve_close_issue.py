@@ -1,4 +1,4 @@
-"""The decision behind the automatic issue closure (ADR-003, ADR-005, ADR-010).
+"""The decision behind the automatic issue closure (ADR-0022, ADR-0024, ADR-0027).
 
 The PR flow calls :func:`resolve_close_issue` before the stage TUI: the local
 record is read, the forge is asked whether the issue is still open, and the
@@ -18,7 +18,7 @@ What the caller must do with the result:
 * ``CloseIssueOutcome.skipped_reason`` is the vocabulary the ``issue_autoclose``
   metric reports; an empty string means a decision was made.
 * A decision never clears the record — clearing once the pull request exists
-  is the caller's job (ADR-007), because a failed publish must keep the record
+  is the caller's job (ADR-0026), because a failed publish must keep the record
   for the next run.
 
 ``ask`` is deliberately called outside every ``try`` block: ``click``'s Abort
@@ -113,7 +113,7 @@ def resolve_close_issue(
     is_transferred_from_here = bool(repo and origin_repo and repo == origin_repo and not is_same_repo)
     if not is_same_repo and not is_transferred_from_here:
         # A record from another repository is none of this flow's business;
-        # it is never cleared (ADR-007).
+        # it is never cleared (ADR-0026).
         return CloseIssueOutcome(skipped_reason="other-repo")
 
     lookup_repo = (

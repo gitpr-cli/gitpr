@@ -9,7 +9,7 @@ invariant is enforced in policy_manifest.py, never here.
 These are plain value types. Nothing in this module reads a file, touches the
 network or knows about YAML; that keeps the domain testable without fixtures on
 disk. See docs/plans/glossary-policy-packs.md for the vocabulary and
-docs/plans/ADR-011-policy-packs.md for why the shape is what it is.
+docs/adr/0012-policy-packs.md for why the shape is what it is.
 """
 
 from dataclasses import dataclass, field
@@ -18,7 +18,7 @@ from typing import Any
 
 # The two levels the linter engine actually implements: anything that is not
 # "warning" blocks (src/linter_engine.py). A third level between them would add
-# a word without adding behaviour — the same reason ADR-007 rejected one for the
+# a word without adding behaviour — the same reason ADR-0008 rejected one for the
 # secret ruleset. Policy packs inherit that ceiling here.
 RULE_LEVELS = ("error", "warning")
 

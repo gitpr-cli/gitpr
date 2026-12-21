@@ -325,7 +325,7 @@ Un archivo ilegible — YAML roto, un valor que no es texto — se informa como 
 
 ### 9.2 El Destino No Es la Base del Diff
 
-El archivo del proyecto controla **solo la rama a la que se pide al forge que fusione**. El contenido de IA del PR sigue generándose a partir de un diff contra la rama predeterminada detectada (`origin/HEAD`). Un repositorio que apunta a `develop` recibe, por tanto, una propuesta de PR cuya descripción compara con `main` — una limitación conocida, registrada en la [ADR-015](plans/ADR-015-project-local-pr-base.md). La revisión completa local (`-f`), las herramientas de diff del MCP y `check --base` son interruptores separados y mantienen su propia base.
+El archivo del proyecto controla **solo la rama a la que se pide al forge que fusione**. El contenido de IA del PR sigue generándose a partir de un diff contra la rama predeterminada detectada (`origin/HEAD`). Un repositorio que apunta a `develop` recibe, por tanto, una propuesta de PR cuya descripción compara con `main` — una limitación conocida, registrada en la [ADR-0016](adr/0016-project-local-pr-base.md). La revisión completa local (`-f`), las herramientas de diff del MCP y `check --base` son interruptores separados y mantienen su propia base.
 
 ### 9.3 Verificación
 

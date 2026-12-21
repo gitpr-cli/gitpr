@@ -327,7 +327,7 @@ An unreadable file — broken YAML, a value that is not text — is reported as 
 
 ### 9.2 The Target Is Not the Diff Base
 
-The project file controls **only the branch the forge is asked to merge into**. The AI content of the PR is still generated from a diff against the detected default branch (`origin/HEAD`). A repository that targets `develop` therefore gets a PR proposal whose description compares against `main` — a known limitation, recorded in [ADR-015](plans/ADR-015-project-local-pr-base.md). The local full review (`-f`), the MCP diff tools and `check --base` are separate switches and keep their own base.
+The project file controls **only the branch the forge is asked to merge into**. The AI content of the PR is still generated from a diff against the detected default branch (`origin/HEAD`). A repository that targets `develop` therefore gets a PR proposal whose description compares against `main` — a known limitation, recorded in [ADR-0016](adr/0016-project-local-pr-base.md). The local full review (`-f`), the MCP diff tools and `check --base` are separate switches and keep their own base.
 
 ### 9.3 Verification
 

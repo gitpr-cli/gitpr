@@ -1,4 +1,4 @@
-"""Tests verifying documentation parity and ADR-0019 contract for project config seeding."""
+"""Tests verifying documentation parity and ADR-0032 contract for project config seeding."""
 
 from pathlib import Path
 import re
@@ -68,11 +68,11 @@ def test_config_tui_files_exist_and_reference_seed_opt_out():
         )
 
 
-def test_adr_0019_exists_and_references_docs():
-    """ADR-0019 must exist and cross-reference pull-request-publication.md and config-tui.md."""
+def test_adr_0032_exists_and_references_docs():
+    """ADR-0032 must exist and cross-reference pull-request-publication.md and config-tui.md."""
     repo_root = Path(__file__).resolve().parent.parent.parent
-    adr_path = repo_root / "docs/adr/0019-project-configuration-seed-segregation.md"
-    assert adr_path.is_file(), "Missing docs/adr/0019-project-configuration-seed-segregation.md"
+    adr_path = repo_root / "docs/adr/0032-project-configuration-seed-segregation.md"
+    assert adr_path.is_file(), "Missing docs/adr/0032-project-configuration-seed-segregation.md"
 
     content = adr_path.read_text(encoding="utf-8", errors="replace")
     assert "GITPR_SKIP_PROJECT_CONFIG_SEED" in content

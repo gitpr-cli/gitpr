@@ -11,7 +11,7 @@ Behavioral notes:
   - Branches are addressed as refs/heads/{branch} (sourceRefName/targetRefName).
   - The pull request diff is a textual SUMMARY of the last iteration's
     changeEntries ("{path} (+additions -deletions)") — Azure REST does not
-    serve unified diffs (deliberate deviation, documented in ADR-001).
+    serve unified diffs (deliberate deviation, documented in ADR-0001).
   - Merges PATCH {"status": "completed", "completionOptions":
     {"mergeStrategy": ...}}; the generic "merge" strategy maps to Azure's
     "noFastForward" (merge commit).

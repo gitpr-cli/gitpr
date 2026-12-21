@@ -1,4 +1,4 @@
-"""Tests for the local issue record (T1, ADR-010).
+"""Tests for the local issue record (T1, ADR-0027).
 
 Everything runs against a temporary directory; the two git-repository tests
 run ``git init`` there and never touch the checkout.

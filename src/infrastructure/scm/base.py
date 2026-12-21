@@ -304,7 +304,7 @@ class ScmProvider(ABC):
         """Read back a single issue by its user-visible number.
 
         Deliberately NOT abstract: the automatic issue closure reads the issue
-        it created (ADR-003), and the feature is GitHub-only — the other three
+        it created (ADR-0022), and the feature is GitHub-only — the other three
         forges raise ScmNotSupportedError, which the caller reads as "feature
         inactive", never as a crash. The short 5 s default keeps a slow forge
         from delaying the pull request flow that only wants one yes/no.
@@ -408,7 +408,7 @@ class ScmProvider(ABC):
         sends no body back, return the list that was requested. A legacy
         override that still returns None is tolerated by the caller, which
         reads it as "cannot verify" and skips the not-attached warning, but
-        it is not recommended (see docs/scm-multiforge.md and ADR-0009).
+        it is not recommended (see docs/scm-multiforge.md and ADR-0018).
 
         Deliberately NOT abstract: only forges with a reviewer API support it
         (GitHub's requested_reviewers). The default raises

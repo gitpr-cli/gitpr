@@ -9,7 +9,7 @@ the change under review introduced.
 These are plain value types. Nothing here reads a file, touches the network or
 knows about JSON: that keeps the domain testable without fixtures on disk. See
 docs/plans/glossary-baseline.md for the vocabulary and
-docs/plans/ADR-012-baseline-suppressions.md for why the shape is what it is.
+docs/adr/0013-baseline-suppressions.md for why the shape is what it is.
 """
 
 from dataclasses import dataclass, field

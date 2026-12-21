@@ -3,7 +3,7 @@
 The schema is **closed**: a key this module does not know is an error, never a
 silently ignored line. That is a deliberate inversion of the plugin linter's
 precedent, where a third-party YAML enters through ``load_linter_rules()`` with
-no validation at all (and where, as ADR-007 recorded, ``severity`` was quietly
+no validation at all (and where, as ADR-0008 recorded, ``severity`` was quietly
 accepted and ignored). A pack that wants to change behaviour has to say so in a
 key that is understood.
 

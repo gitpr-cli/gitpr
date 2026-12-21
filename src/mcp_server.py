@@ -1085,7 +1085,7 @@ def _resolve_scm_target():
         return None, None, str(error)
 
     if not provider.token:
-        # An MCP tool call cannot stop and ask (ADR-016), so an unauthenticated
+        # An MCP tool call cannot stop and ask (ADR-0028), so an unauthenticated
         # forge is answered with the command that fixes it.
         return (
             None,

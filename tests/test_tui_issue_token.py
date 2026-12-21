@@ -1,4 +1,4 @@
-"""Tests for the forge token dialogue in src/tui_issue.py (ADR-016).
+"""Tests for the forge token dialogue in src/tui_issue.py (ADR-0028).
 
 Two contracts are covered:
   - the credential is saved in the slot of its own forge, never in a shared

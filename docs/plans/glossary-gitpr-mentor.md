@@ -1,7 +1,7 @@
 # Glossário — `gitpr mentor` (Junior Mentor Mode)
 
 > Vocabulário canônico da feature `gitpr mentor` (explicações didáticas e pedagógicas para findings de code review).
-> Mantido junto da [spec](20260926_skill_gitpr_junior_mentor_spec.md) e do plano de implementação; a decisão arquitetural vive no [ADR-009](ADR-009-mentor-domain-package.md).
+> Mantido junto da [spec](20260926_skill_gitpr_junior_mentor_spec.md) e do plano de implementação; a decisão arquitetural vive no [ADR-0010](../adr/0010-mentor-domain-package.md).
 
 ## Termos de domínio
 

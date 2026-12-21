@@ -1,7 +1,7 @@
 # Glossário — SCM Multi-Forge
 
 > Vocabulário canônico da abstração `ScmProvider` (GitPR Multi-Forge).
-> Mantido junto da [spec](2026-09-02_multi_skill_gitpr_multiforge_spec.md); a lista de desvios aprovados vive no [ADR-001](ADR-001-scm-abstraction.md).
+> Mantido junto da [spec](2026-09-02_multi_skill_gitpr_multiforge_spec.md); a lista de desvios aprovados vive no [ADR-0001](../adr/0001-scm-abstraction.md).
 
 ## Termos de domínio
 

@@ -1,4 +1,4 @@
-"""Tests for the closing-line insertion (T5, ADR-004).
+"""Tests for the closing-line insertion (T5, ADR-0023).
 
 The helper is pure: a body in, a body out. The decision is the real
 ``CloseIssueDecision`` from T4 — the forge line is data, not something this

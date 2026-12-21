@@ -4,7 +4,7 @@
 > engenharia, aplicável por repositório).
 > Mantido junto da [spec](20261009_skill_gitpr_policy_packs_spec.md) e do
 > [plano de implementação](develop_natan/20261009_policy_packs_plansfacts.md); a decisão
-> arquitetural vive no [ADR-011](ADR-011-policy-packs.md).
+> arquitetural vive no [ADR-0012](../adr/0012-policy-packs.md).
 
 ## Termos de domínio
 
@@ -18,7 +18,7 @@
 | **root pack** | O único pack principal ativo num repositório. `gitpr policy use` o substitui; dependências vêm por `extends`. |
 | **skill policy** | `SkillPolicy` — a ativação de uma skill fixa e o `additional_context` que ela recebe. O `skill_name` tem de estar em `config.SKILL_TYPES` (11 entradas); qualquer outro nome é erro de validação. |
 | **additional context** | Texto declarativo anexado ao `instrucao_sistema` de uma skill. **Não** entra no `prompt` — o que significa que sozinho ele não muda a chave de cache (ver *cache scope*). |
-| **severity override** | `SeverityOverride` — a mudança do `level` de uma regra de linter, nomeando a regra por `rule_name` (a chave real é `name`). Os níveis válidos são `error` e `warning`, **os dois únicos que o motor tem**; não existe terceiro nível (ADR-007). |
+| **severity override** | `SeverityOverride` — a mudança do `level` de uma regra de linter, nomeando a regra por `rule_name` (a chave real é `name`). Os níveis válidos são `error` e `warning`, **os dois únicos que o motor tem**; não existe terceiro nível (ADR-0008). |
 | **downgrade** | Um severity override que **rebaixa**: `error` → `warning`. Exige `reason`, porque enfraquece o gate. Um override que mantém ou endurece (`warning` → `error`) tem `reason` opcional. |
 | **rules file** | `linter.rules_file` — o YAML de regras que o pack traz, relativo ao diretório do pack e sem poder escapar dele. **Não** se chama "preset": no GitPR, *preset* já significa o binário externo configurado pelo wizard (PHPCS, ESLint, Stylelint). |
 | **effective policy** | `EffectivePolicy` — o resultado da resolução: skills, linter, overrides de severidade, risco, PR, commit, caminhos protegidos, `provenance` e `warnings` já compostos, prontos para injeção. |

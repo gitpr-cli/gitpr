@@ -1,7 +1,7 @@
 # Glossário — `gitpr split`
 
 > Vocabulário canônico da feature `gitpr split` (transformar uma árvore de trabalho mista em commits atômicos).
-> Mantido junto da [spec](20260918_skill_gitpr_split_command_spec.md); os desvios aprovados vivem no [ADR-006](ADR-006-split-apply-safety.md).
+> Mantido junto da [spec](20260918_skill_gitpr_split_command_spec.md); os desvios aprovados vivem no [ADR-0007](../adr/0007-split-apply-safety.md).
 
 ## Termos de domínio
 
@@ -17,7 +17,7 @@
 | **grupo (`HunkGroup`)** | Um commit atômico proposto: as unidades que ele estagia, o rótulo de intenção e a justificativa. O `group_id` (`G1`, `G2`, …) é atribuído **pelo gitpr**, na ordem em que o modelo devolveu os grupos — nunca pelo modelo. |
 | **plano (`SplitPlan`)** | A proposta inteira: os grupos em ordem, a lista explícita do que ficou de fora (`ungrouped_units`) e os avisos. É o entregável do modo padrão. |
 | **ungrouped units** | O resto explícito: unidades que o modelo não classificou, unidades cujo grupo teve de ser abandonado, unidades cortadas por orçamento. Nunca são descartadas em silêncio e nunca são commitadas — ao fim de um `--apply` continuam não commitadas na árvore de trabalho. |
-| **split diff** | O diff da feature: `git diff --binary -M -U3 HEAD`. **Não** é o `get_git_diff()` dos outros fluxos (ver ADR-006). |
+| **split diff** | O diff da feature: `git diff --binary -M -U3 HEAD`. **Não** é o `get_git_diff()` dos outros fluxos (ver ADR-0007). |
 | **capturar primeiro, desestagiar depois** | A ordem fixa do `--apply`. O diff é lido **com** o índice no estado em que estiver, porque um arquivo novo estagiado só aparece em `git diff HEAD` porque o índice o rastreia — desestagiar antes o tornaria não rastreado, fora de escopo, e o tiraria do plano. Tudo é desestagiado imediatamente antes do primeiro `git apply --cached`. É sólido porque todo hunk de um `git diff HEAD` carrega pré-imagem tirada de HEAD, qualquer que seja o estado do índice; depois da desestagiação o índice **é** HEAD. |
 | **índice em HEAD** | O índice após `git read-tree HEAD`, usado na pré-validação. A pré-validação roda contra um índice limpo em arquivo temporário (`GIT_INDEX_FILE`), para que construir um plano não toque no índice do usuário — é isso que faz o critério "construir um plano não escreve nada" ser verificável. |
 | **staging seletivo** | Escrever no índice menos do que um arquivo: `git apply --cached` de um patch reconstruído. Capacidade **nova** — antes desta feature a única escrita de índice no projeto era `git add` em nível de arquivo. Passa pelo mesmo `patch_applier` do `gitpr fix`, herdando a defesa de CRLF que entrega o patch como **bytes na entrada padrão**. |
@@ -27,7 +27,7 @@
 | **orçamento (budget)** | `GITPR_SPLIT_MAX_HUNKS` — quantas unidades vão à chamada de agrupamento. O excedente vai para as ungrouped com um aviso nomeando os ids. O corte é **maiores primeiro**, não os N primeiros: cortar na ordem dos arquivos deixaria sistematicamente os últimos arquivos do diff sem análise. |
 | **chamada de agrupamento** | A única chamada de IA que decide o plano, **sem lotes**. Lotes são a forma óbvia de cobrir um diff grande e são errados aqui: hunks de uma preocupação em lados opostos de uma fronteira de lote nunca se reúnem, porque nenhum lote vê os hunks do outro — e o modelo então responde com confiança sobre a metade que enxerga. |
 | **commit atômico** | Um commit que contém toda alteração de que uma preocupação precisa e nenhuma alteração de outra. |
-| **garantia byte a byte** | A promessa central do comando: os arquivos em disco ao fim são idênticos aos arquivos em disco no início. O split redistribui o trabalho entre commits; nunca o altera. É essa garantia que proíbe o `-w` (ver ADR-006). |
+| **garantia byte a byte** | A promessa central do comando: os arquivos em disco ao fim são idênticos aos arquivos em disco no início. O split redistribui o trabalho entre commits; nunca o altera. É essa garantia que proíbe o `-w` (ver ADR-0007). |
 
 ## Chaves de configuração (dotenv plano, `~/.gitpr/.env`)
 

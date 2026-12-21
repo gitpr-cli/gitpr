@@ -1,7 +1,7 @@
 """Data contracts and pure Markdown assembly for the gitpr release flow.
 
 This module holds the canonical data shapes of the feature (spec section 3,
-ADR-003): ``ChangeCategory``, ``ClassifiedCommit`` and ``ReleaseNotesResult``.
+ADR-0004): ``ChangeCategory``, ``ClassifiedCommit`` and ``ReleaseNotesResult``.
 It performs no I/O: classification and version bumping live in their own pure
 modules (``commit_classifier.py``, ``version_bump.py``) and only import the
 contracts from here.

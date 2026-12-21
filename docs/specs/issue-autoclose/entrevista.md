@@ -26,5 +26,5 @@ Ao criar uma issue com `gitpr -is`, registrar o número em `.gitpr/conf/github.y
 - **P2.** A branch de destino do PR já é conhecida no início do fluxo, pois vem da configuração do usuário.
 - **P3.** Resposta padrão do prompt: **Sim** (Enter confirma), porque esse é o seu fluxo habitual.
 - **P4.** "Não perguntar mais para esta issue" não foi pedido e fica fora do escopo.
-- **P5.** O `.gitignore` recebe a entrada `.gitpr/conf/` automaticamente na primeira gravação, com aviso de uma linha (ADR-001).
+- **P5.** O `.gitignore` recebe a entrada `.gitpr/conf/` automaticamente na primeira gravação, com aviso de uma linha (ADR-0020).
 - **P6.** O selo (badge) já pode existir ou não no corpo do PR. Se não existir, a linha de fechamento vai ao fim do corpo.

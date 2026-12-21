@@ -35,7 +35,7 @@ def _remove_expired_token(env_var):
 def _token_env_var(provider):
     """.env key that stores the token of *provider*'s forge.
 
-    Each forge owns one slot (ADR-016). A provider without a known name falls
+    Each forge owns one slot (ADR-0028). A provider without a known name falls
     back to the GitHub slot, which is the historical default.
     """
     name = getattr(provider, "name", "") or "github"

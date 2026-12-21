@@ -161,7 +161,7 @@ pull_request:
 * **Validation** — `verify_remote_base()` refuses a target that is missing from `origin` (with the `git fetch` command to run) and, before that, a target equal to the checked-out branch, raising `CurrentBranchError` — a narrower `BaseBranchError`, so the CLI and the MCP error mapping keep working unchanged.
 * **Repair** — an interactive publish (no `--base`, stdin a tty, not `--quiet`) whose project target is the current branch opens `src/ui/pr_base_app.py::BaseBranchPromptApp`, writes the chosen branch to the project file and resolves again. `--quiet`, a non-interactive stdin and an explicit `--base` keep the error instead of rewriting the repository.
 * **Configuration TUI** — `gitpr config` gained a **Project** category backed by `ConfigField.store` (`STORE_ENV` / `STORE_PROJECT`). The branch row is a picker over `list_branches()` (local branches plus `origin/*`, `origin/HEAD` excluded) that never offers the current branch, labels a stored current value as **(current branch)** and refuses an edit that would write it.
-* The project file controls the **PR target only**: the AI diff base is still the detected default branch. That split is known debt, recorded in [ADR-015](plans/ADR-015-project-local-pr-base.md).
+* The project file controls the **PR target only**: the AI diff base is still the detected default branch. That split is known debt, recorded in [ADR-0016](adr/0016-project-local-pr-base.md).
 
 ---
 

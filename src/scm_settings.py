@@ -1,7 +1,7 @@
 """Resolve which forge a repository uses, and which credential belongs to it.
 
 This module answers one question — "for this repository, which forge and which
-token?" — and is the only place that answers it. ADR-016.
+token?" — and is the only place that answers it. ADR-0028.
 
 Resolution order (a project override always wins):
 

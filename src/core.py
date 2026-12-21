@@ -2468,7 +2468,7 @@ def run_scm_init_wizard():
     """
     Interactive SCM forge configuration wizard (gitpr --init).
 
-    Configures the forge of *this repository* (ADR-016). Detects it from the
+    Configures the forge of *this repository* (ADR-0028). Detects it from the
     origin remote URL, lets the user confirm or override the provider, prompts
     for the provider extras (organization / project for Azure DevOps, username
     for Bitbucket, optional API base URL), collects the access token and

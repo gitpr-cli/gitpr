@@ -11,7 +11,7 @@ Modules:
   they arrive in.
 
 See docs/plans/glossary-baseline.md for the vocabulary and
-docs/plans/ADR-012-baseline-suppressions.md for the decisions behind the shape.
+docs/adr/0013-baseline-suppressions.md for the decisions behind the shape.
 """
 
 from src.domain.baseline.baseline_comparator import (

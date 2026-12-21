@@ -3,7 +3,7 @@ name: github-api-shared-module
 description: src/github_api.py agora é shim deprecado; chamadas de PR/issue vivem nos providers ScmProvider (src/infrastructure/scm/)
 metadata:
   type: reference
-  source: docs/plans/ADR-001-scm-abstraction.md
+  source: docs/adr/0001-scm-abstraction.md
   date: 2026-09-05
   branch: develop_natan
 ---

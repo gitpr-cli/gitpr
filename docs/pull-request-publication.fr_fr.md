@@ -327,7 +327,7 @@ Un fichier illisible — YAML cassé, une valeur qui n'est pas du texte — est 
 
 ### 9.2 La Cible N'Est Pas la Base du Diff
 
-Le fichier du projet contrôle **uniquement la branche dans laquelle le forge est invité à fusionner**. Le contenu IA de la PR est toujours généré à partir d'un diff contre la branche par défaut détectée (`origin/HEAD`). Un dépôt qui cible `develop` reçoit donc une proposition de PR dont la description se compare à `main` — une limite connue, consignée dans l'[ADR-015](plans/ADR-015-project-local-pr-base.md). La revue complète locale (`-f`), les outils de diff du MCP et `check --base` sont des interrupteurs distincts et gardent leur propre base.
+Le fichier du projet contrôle **uniquement la branche dans laquelle le forge est invité à fusionner**. Le contenu IA de la PR est toujours généré à partir d'un diff contre la branche par défaut détectée (`origin/HEAD`). Un dépôt qui cible `develop` reçoit donc une proposition de PR dont la description se compare à `main` — une limite connue, consignée dans l'[ADR-0016](adr/0016-project-local-pr-base.md). La revue complète locale (`-f`), les outils de diff du MCP et `check --base` sont des interrupteurs distincts et gardent leur propre base.
 
 ### 9.3 Vérification
 

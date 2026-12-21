@@ -2,7 +2,7 @@
 
 > Vocabulário canônico da feature `baseline` (adoção do GitPR em repositórios legados).
 > Mantido junto do [plano de execução](develop_natan/20261010_baseline_suppressions_plansfacts.md);
-> as decisões de arquitetura vivem no [ADR-012](ADR-012-baseline-suppressions.md);
+> as decisões de arquitetura vivem no [ADR-0013](../adr/0013-baseline-suppressions.md);
 > o levantamento que as originou, no [survey](../../survey/20261010_baseline_suppressions_surveyfacts.md).
 
 ## Termos de domínio

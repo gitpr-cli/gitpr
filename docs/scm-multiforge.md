@@ -119,7 +119,7 @@ Each forge reads only its own slot: a GitLab token never answers for a GitHub re
 > - Bitbucket: `BITBUCKET_TOKEN_ENCRYPTED` (and `GITPR_SCM_USERNAME`)
 > - Azure DevOps: `AZURE_DEVOPS_TOKEN_ENCRYPTED` (and `GITPR_SCM_ORGANIZATION` + `GITPR_SCM_PROJECT`)
 > 
-> For self-managed hosts with custom domains, configure the project override in `.gitpr/conf/gitpr.config.yml` (`scm.provider: <forge>`) instead of attempting to define a global provider in `.env`. Ephemeral CI environments should continue using the single unencrypted `GITPR_SCM_TOKEN`. For architectural details, see [ADR-0020](adr/0020-per-repo-scm-provisioning-migration.md) and [ADR-016](plans/ADR-016-per-provider-scm-settings.md).
+> For self-managed hosts with custom domains, configure the project override in `.gitpr/conf/gitpr.config.yml` (`scm.provider: <forge>`) instead of attempting to define a global provider in `.env`. Ephemeral CI environments should continue using the single unencrypted `GITPR_SCM_TOKEN`. For architectural details, see [ADR-0033](adr/0033-per-repo-scm-provisioning-migration.md) and [ADR-0028](adr/0028-per-provider-scm-settings.md).
 
 > [!NOTE]
 > **Read-only or ephemeral `~/.gitpr/.env`:**  
@@ -214,8 +214,8 @@ class MyForgeProvider(ScmProvider):
         # No body from the forge? `return list(reviewers)` instead.
 ```
 
-A legacy override that still returns `None` keeps working: the caller reads it as "cannot verify" and skips the "not attached" warning. It is tolerated, not recommended. Decision record: [ADR-0009](adr/0009-reviewer-attach-returns-read-back.md).
+A legacy override that still returns `None` keeps working: the caller reads it as "cannot verify" and skips the "not attached" warning. It is tolerated, not recommended. Decision record: [ADR-0018](adr/0018-reviewer-attach-returns-read-back.md).
 
-Architecture decision record and canonical vocabulary: [ADR-001 SCM abstraction](plans/ADR-001-scm-abstraction.md) and [SCM Multi-Forge glossary](plans/glossary-scm-multiforge.md).
+Architecture decision record and canonical vocabulary: [ADR-0001 SCM abstraction](adr/0001-scm-abstraction.md) and [SCM Multi-Forge glossary](plans/glossary-scm-multiforge.md).
 
 > **Note:** See also the [GitHub PAT integration documentation](github-pat-integration.md) for creating tokens and understanding GitPR's encryption (Fernet).

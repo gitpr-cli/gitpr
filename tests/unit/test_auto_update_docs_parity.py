@@ -44,9 +44,9 @@ def test_auto_update_files_exist_and_have_migration_note():
         assert "`false`" in content or "false" in content
         assert "`0`" in content or "0" in content
 
-        # Must cross-reference ADR-0021
-        assert "0021-strict-boolean-update-check-migration.md" in content, (
-            f"{rel_path} must link to ADR-0021"
+        # Must cross-reference ADR-0034
+        assert "0034-strict-boolean-update-check-migration.md" in content, (
+            f"{rel_path} must link to ADR-0034"
         )
 
 
@@ -68,24 +68,24 @@ def test_install_from_source_files_exist_and_have_migration_note():
             f"{rel_path} must mention GITPR_SKIP_UPDATE_CHECK"
         )
 
-        # Must cross-reference ADR-0021
-        assert "0021-strict-boolean-update-check-migration.md" in content, (
-            f"{rel_path} must link to ADR-0021"
+        # Must cross-reference ADR-0034
+        assert "0034-strict-boolean-update-check-migration.md" in content, (
+            f"{rel_path} must link to ADR-0034"
         )
 
 
-def test_adr_0021_exists_and_references_docs_and_updater():
-    """ADR-0021 must exist and document the strict boolean evaluation and remediation."""
+def test_adr_0034_exists_and_references_docs_and_updater():
+    """ADR-0034 must exist and document the strict boolean evaluation and remediation."""
     repo_root = Path(__file__).resolve().parent.parent.parent
-    adr_path = repo_root / "docs/adr/0021-strict-boolean-update-check-migration.md"
-    assert adr_path.is_file(), "Missing docs/adr/0021-strict-boolean-update-check-migration.md"
+    adr_path = repo_root / "docs/adr/0034-strict-boolean-update-check-migration.md"
+    assert adr_path.is_file(), "Missing docs/adr/0034-strict-boolean-update-check-migration.md"
 
     content = adr_path.read_text(encoding="utf-8")
     assert "GITPR_SKIP_UPDATE_CHECK" in content
     assert "_SKIP_TRUTHY_VALUES" in content
     assert "auto-update.md" in content
     assert "install-from-source.md" in content
-    assert "0014-canonical-package-version-ssot.md" in content
+    assert "0019-canonical-package-version-ssot.md" in content
 
 
 def test_context_md_defines_update_check_switch():

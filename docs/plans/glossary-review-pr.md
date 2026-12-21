@@ -1,7 +1,7 @@
 # Glossário — `gitpr review-pr`
 
 > Vocabulário canônico da feature `gitpr review-pr` (revisar um pull request já aberto na forge, sem checkout da branch).
-> Mantido junto da [spec](20260917_skill_gitpr_review_pr_spec.md), do [plano](20260917_skill_gitpr_review_pr_spec_plan.md) e do [levantamento](../survey/20260917_skill_gitpr_review_pr_surveyfacts.md); a lista de desvios aprovados vive no [ADR-005](ADR-005-review-pr-subcommand.md).
+> Mantido junto da [spec](20260917_skill_gitpr_review_pr_spec.md), do [plano](20260917_skill_gitpr_review_pr_spec_plan.md) e do [levantamento](../survey/20260917_skill_gitpr_review_pr_surveyfacts.md); a lista de desvios aprovados vive no [ADR-0006](../adr/0006-review-pr-subcommand.md).
 
 ## Termos de domínio
 
@@ -31,4 +31,4 @@
 - **`provider` no código é o do AI; o da forge chama-se `scm_provider`.** Dois conceitos diferentes que responderiam ao mesmo nome na mesma assinatura — só o da IA ficou abreviado (`ai_provider`).
 - **O `get_pull_request` é concreto na ABC, não `@abstractmethod`.** Todos os quatro providers o implementam, mas o default que levanta `ScmNotSupportedError` mantém subclasses de terceiros e o teste de contrato compilando — mesmo padrão do `create_release`.
 - **`list_open_pull_requests` continua sem paginar** nos quatro providers. É por isso que o review remoto resolve o número **direto** (`get_pull_request`): filtrar uma página só por número erra os PRs mais antigos e não distingue mesclado de inexistente. O defeito de paginação em si é pré-existente e ficou fora do escopo.
-- **ADR-002 está duplicado** em `docs/plans/` (`ADR-002-gitpr-release-subcommand.md` e `ADR-002-reviewer-suggestion.md`); por isso este é o **ADR-005**.
+- **ADR-0006** — na numeração antiga de `docs/plans/` o `ADR-002` estava duplicado (`ADR-002-gitpr-release-subcommand.md` e `ADR-002-reviewer-suggestion.md`); a consolidação em `docs/adr/` resolveu a colisão.

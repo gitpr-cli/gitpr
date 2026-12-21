@@ -2,7 +2,7 @@
 
 > Vocabulário canônico da feature `gitpr release`.
 > Spec: [20260904_skill_gitpr_release_notes_spec.md](20260904_skill_gitpr_release_notes_spec.md) (anotada em 2026-09-07).
-> Decisões de implementação: [ADR-002](ADR-002-gitpr-release-subcommand.md), [ADR-003](ADR-003-gitpr-release-flat-modules.md).
+> Decisões de implementação: [ADR-0003](../adr/0003-gitpr-release-subcommand.md), [ADR-0004](../adr/0004-gitpr-release-flat-modules.md).
 
 ## Termos de domínio
 

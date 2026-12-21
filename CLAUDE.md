@@ -5,7 +5,7 @@
 **GitPR** is a Python CLI for automating Pull Requests, commits, code review, and issue creation using AI (Google Gemini and DeepSeek). Distributed exclusively via PyPI (`pip install gitpr-cli`) — there is no standalone binary.
 
 - **Author:** Natan Fiuza (contato@natanfiuza.dev.br)
-- **Current version:** 1.8.0 (Canonical SSOT in `src/updater.py`)
+- **Current version:** 1.10.0 (Canonical SSOT in `src/updater.py`)
 - **Python:** >= 3.10
 - **Main branch:** `main`
 - **Development branch:** `develop_natan`
@@ -26,7 +26,7 @@ src/
 ├── linter_engine.py  # Static analysis with regex (YAML rules)
 ├── blame_engine.py   # Code archaeology with git blame + AI
 ├── issue_engine.py   # AI-powered issue draft creation
-├── fix/              # Sub-package: review findings as reviewable patches (ADR-004)
+├── fix/              # Sub-package: review findings as reviewable patches (ADR-0005)
 │   ├── __init__.py       # Package marker (required for setuptools discovery)
 │   ├── patch_provenance.py       # Data contract (safety classes, candidates, results)
 │   ├── patch_extractor.py        # Fenced code blocks → validated unified diffs
@@ -41,7 +41,7 @@ src/
 │   ├── diff_normalizer.py        # newline normalization, diff validation, Python-side smart excludes
 │   ├── render.py                 # compose/write the review artefact — shared with the local flows
 │   └── remote_pr.py              # forge → diff → engine → linter → optional comment
-├── split/            # Sub-package: atomic commits by hunk (gitpr split, ADR-006)
+├── split/            # Sub-package: atomic commits by hunk (gitpr split, ADR-0007)
 │   ├── __init__.py       # Package marker (required for setuptools discovery)
 │   ├── split_plan.py             # Data contract: SplitError, Hunk, OpaqueSection, ChangeUnit, HunkGroup, SplitPlan
 │   ├── hunk_parser.py            # parse_units() / build_patch() — pure text↔model, never runs git
@@ -320,7 +320,7 @@ It must be placed in `docs/claude-code/reports/{branch}/{current_date}_{taskname
 ### User configuration
 - Global directory: `~/.gitpr/`
 - Config file: `~/.gitpr/.env` (dotenv format)
-- Project configuration file: `.gitpr/conf/gitpr.config.yml` at the repository root — versioned, seeded on the first invocation and by `--install` (never overwritten), holds the PR target base branch. Resolved by `src/project_config.py`: `--base` → project file → `PR_DEFAULT_BASE` → `origin/HEAD` → `main`, and the target must exist on `origin` and differ from the branch checked out before publishing — an interactive publish with no `--base` offers the replacement in `src/ui/pr_base_app.py`, which writes the project file ([ADR-015](docs/plans/ADR-015-project-local-pr-base.md)). It controls the PR target only — the AI diff base is still `origin/HEAD`
+- Project configuration file: `.gitpr/conf/gitpr.config.yml` at the repository root — versioned, seeded on the first invocation and by `--install` (never overwritten), holds the PR target base branch. Resolved by `src/project_config.py`: `--base` → project file → `PR_DEFAULT_BASE` → `origin/HEAD` → `main`, and the target must exist on `origin` and differ from the branch checked out before publishing — an interactive publish with no `--base` offers the replacement in `src/ui/pr_base_app.py`, which writes the project file ([ADR-0016](docs/adr/0016-project-local-pr-base.md)). It controls the PR target only — the AI diff base is still `origin/HEAD`
 - Fernet key: `~/.gitpr/secret.key` (auto-generated on first run)
 - Response cache: `~/.gitpr/cache/prompts/<action_folder>/<md5>.json`
 - Update cache: `~/.gitpr/update_cache.json` (daily)
@@ -372,7 +372,7 @@ It must be placed in `docs/claude-code/reports/{branch}/{current_date}_{taskname
 
 ### Multi-Forge SCM (ScmProvider)
 - `src/infrastructure/scm/` — single abstraction over Git hosting forges: `base.py` (ABC `ScmProvider`, dataclasses, `ScmProviderError`), one concrete provider per forge, `factory.py`
-- Registry: `github`, `gitlab`, `bitbucket`, `azure_devops`; `resolve_scm_provider(config)` selects by the `provider` key — it reads no environment at all. The config dict per repository comes from `src/scm_settings.py` (ADR-016)
+- Registry: `github`, `gitlab`, `bitbucket`, `azure_devops`; `resolve_scm_provider(config)` selects by the `provider` key — it reads no environment at all. The config dict per repository comes from `src/scm_settings.py` (ADR-0028)
 - **The forge belongs to the repository** (`src/scm_settings.py`): `scm.provider` in `.gitpr/conf/gitpr.config.yml` → `detect_provider_from_remote(remote, default=None)` → `github`. An explicit override always wins; a value that is not a forge key is ignored with a warning, never fatal. `origin_remote_url()` runs its own `git remote get-url origin` (never imports `core`, which would pull the AI stack)
 - **Detection is a name heuristic over the whole URL**: `gitlab`, `bitbucket`, `dev.azure.com`/`visualstudio.com` or `github` (case-insensitive, anywhere — a path naming another forge wins). The GitHub check runs **before** the `default=None` return, so `github.com` is recognised: the wizard shows "Detected forge: GitHub" and writes no spurious `scm.provider`. A host that names no forge (`git.acme.com`) falls back to `github` and `resolve_scm_settings` appends a yellow warning on **every run** until `gitpr --init` records the override; the absent-remote case stays silent (it has its own error). GitHub Enterprise hosts are still unsupported — `GITHUB_BASE_URL` retargets API calls, but `parse_repo_ref` requires the literal `github.com` (documented in `docs/scm-multiforge.md` §1.2)
 - **One credential slot per forge** in `~/.gitpr/.env`: `GITHUB_TOKEN_ENCRYPTED`, `GITLAB_TOKEN_ENCRYPTED`, `BITBUCKET_TOKEN_ENCRYPTED`, `AZURE_DEVOPS_TOKEN_ENCRYPTED`, plus `*_BASE_URL` each; a GitLab token never answers for a GitHub repository. The raw `GITPR_SCM_TOKEN` stays single and global and is tried first for every forge (CI/CD override). `GITPR_SCM_ORGANIZATION`/`PROJECT`/`USERNAME` stay global — each is read by exactly one provider
@@ -388,7 +388,7 @@ It must be placed in `docs/claude-code/reports/{branch}/{current_date}_{taskname
 - `supports_reviewable_diff` (class attribute, `False` on Azure DevOps) gates the remote PR review before any network call: Azure's API returns a file list, not a unified diff
 - GitLab's `get_pull_request_diff` synthesizes the `diff --git a/… / --- / +++` headers (`changes[].diff` is a bare hunk) and raises on `overflow: true` (truncated diff)
 - `src/github_api.py` is a **DEPRECATED shim** — legacy `(ok, data, status)` tuples + `DeprecationWarning`, delegating to `github_provider.py`; no new code may import it
-- Glossário + desvios aprovados: `docs/plans/glossary-scm-multiforge.md` e `docs/plans/ADR-001-scm-abstraction.md`
+- Glossário + desvios aprovados: `docs/plans/glossary-scm-multiforge.md` e `docs/adr/0001-scm-abstraction.md`
 
 ### Metrics & Telemetry (local ledger)
 - `src/ledger.py` is the ledger: SQLite at `~/.gitpr/metrics/telemetry.db` (WAL, UUID primary key, `PRAGMA user_version`), one row per executed command. Rows are written **synchronously** — `log_command_metric()` resolves the git context once per process instead of handing the row to a daemon thread that a hook process may outlive
@@ -400,13 +400,13 @@ It must be placed in `docs/claude-code/reports/{branch}/{current_date}_{taskname
 - `bundle` writes the window as a standalone `.db` (schema and `user_version` travel with it); `merge` attaches it and inserts by UUID, migrating an older bundle up and **refusing a newer one before the `ATTACH`** (`LedgerVersionError`), so the local ledger is never left half-imported
 - `cache_backfill` rows are reconstructed from the AI cache and stay out of the execution aggregates: the cache keys an answer by its prompt, so it counts distinct prompts, not runs
 - The cycle section is the one metric the ledger cannot answer: it lists merged pull requests through `ScmProvider.list_pull_requests` and measures `created_at → merged_at`. Every failure degrades to one line — `Not read: <reason>`, no merge date on Bitbucket, nothing merged in the window — never a stack trace and never a guessed number
-- The four surfaces are named in `docs/plans/glossary-metrics-telemetry.md`, the ledger decision is `docs/plans/ADR-008-metrics-ledger.md`, and the user-facing doc is `docs/metricas-telemetria.md` (+4 translations)
+- The four surfaces are named in `docs/plans/glossary-metrics-telemetry.md`, the ledger decision is `docs/adr/0009-metrics-ledger.md`, and the user-facing doc is `docs/metricas-telemetria.md` (+4 translations)
 
 ### Issues TUI (Textual)
 - Main app: `src/ui/issue_app.py` → class `IssueApp(App)`
 - Help modal: `src/ui/help_screen.py` → class `HelpScreen(ModalScreen)`
 - Bindings: F1 (Help), F2 (Save local .md), F3 (Create issue — `provider.create_issue` on the configured forge), Esc (Exit)
-- SCM token validated in `src/tui_issue.py` → `validate_or_request_scm_token(provider, repo_display, allow_prompt=True)` — saved in the slot of the provider's own forge (`_token_env_var`, ADR-016), 401 → reauth loop. `allow_prompt=False` (hooks, MCP, CI) never asks and never deletes the stored token; it points at `gitpr --init`
+- SCM token validated in `src/tui_issue.py` → `validate_or_request_scm_token(provider, repo_display, allow_prompt=True)` — saved in the slot of the provider's own forge (`_token_env_var`, ADR-0028), 401 → reauth loop. `allow_prompt=False` (hooks, MCP, CI) never asks and never deletes the stored token; it points at `gitpr --init`
 - Issue draft follows the pattern: What / Why / Where / How
 - 3 context engines: diff (default), history (`-ht`), blame (`-b`)
 

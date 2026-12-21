@@ -251,7 +251,7 @@ def execute_check(
                         ]
                     raw_findings.extend(ai_findings)
             except Exception as exc:
-                # Per ADR-013 Decision 5: AI provider failure mid-run -> exit 2
+                # Per ADR-0014 Decision 5: AI provider failure mid-run -> exit 2
                 return CheckResult(
                     findings=[],
                     exit_code=2,
@@ -273,7 +273,7 @@ def execute_check(
     snapshot = read_baseline(repo_path, b_path, require_checksum=True)
 
     if snapshot.exists and snapshot.manifest is None:
-        # Corrupted / tampered baseline -> exit 2 per ADR-013 Decision 3
+        # Corrupted / tampered baseline -> exit 2 per ADR-0014 Decision 3
         return CheckResult(
             findings=[],
             exit_code=2,

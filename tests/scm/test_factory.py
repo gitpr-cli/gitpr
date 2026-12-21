@@ -112,7 +112,7 @@ class TestDetectProviderFromRemote(unittest.TestCase):
         self.assertEqual(detect_provider_from_remote("HTTPS://GITLAB.COM/G/P.GIT"), "gitlab")
 
     def test_an_unknown_host_reports_none_when_asked_to(self):
-        # ADR-016: the resolver has to tell "the remote names no forge" apart
+        # ADR-0028: the resolver has to tell "the remote names no forge" apart
         # from "the remote names GitHub", so the wizard can ask instead of
         # silently configuring the wrong host.
         for url in ("https://example.com/junk/repo.git", "", None):

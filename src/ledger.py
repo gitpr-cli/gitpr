@@ -24,7 +24,7 @@ Three properties the old JSON event files did not have:
   hook events from other forges were written but never counted.
 
 The ``.db`` is an implementation detail. The CSV/JSON export stays the public,
-human-readable surface (see ``ADR-008``); only ``gitpr metrics bundle`` writes a
+human-readable surface (see ``ADR-0009``); only ``gitpr metrics bundle`` writes a
 binary, and only to move rows to another machine.
 """
 

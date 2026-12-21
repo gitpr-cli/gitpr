@@ -310,4 +310,4 @@ Both return `baseline_summary()`, which opens the file, counts what is in it and
 - `docs/mcp-integration.md` — the MCP server, the `get_baseline_status` tool and the `baseline://summary` resource
 - `docs/linter-regras-customizadas.md` — the linter rules a finding is fingerprinted from
 - `docs/config-tui.md` — the configuration screen the four variables live in
-- `docs/plans/ADR-012-baseline-suppressions.md` — why the fingerprint hashes the line's content, why `new` is never persisted, and why a pack's layer is in memory
+- `docs/adr/0013-baseline-suppressions.md` — why the fingerprint hashes the line's content, why `new` is never persisted, and why a pack's layer is in memory

@@ -1,7 +1,7 @@
 # Glossário — `gitpr risk` (Local Risk Scoring)
 
 > Vocabulário canônico da feature `gitpr risk` (cálculo de risco determinístico e explicável por arquivo e por diff/PR).
-> Mantido junto da [spec](20261007_skill_gitpr_risk_scoring_spec.md) e do plano de implementação; a decisão arquitetural vive no [ADR-010](ADR-010-risk-scoring-domain-structure.md).
+> Mantido junto da [spec](20261007_skill_gitpr_risk_scoring_spec.md) e do plano de implementação; a decisão arquitetural vive no [ADR-0011](../adr/0011-risk-scoring-domain-structure.md).
 
 ## Termos de domínio
 
