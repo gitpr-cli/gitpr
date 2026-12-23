@@ -51,6 +51,8 @@ class IssueApp(App):
         repo_ref=None,
         record_in_registry: bool = True,
         learn_more_doc: str | None = None,
+        parent_issue: int | None = None,
+        remove_from_projects: bool = False,
         **kwargs,
     ):
         super().__init__(**kwargs)
@@ -59,6 +61,8 @@ class IssueApp(App):
         self.github_token = github_token
         self.record_in_registry = record_in_registry
         self.learn_more_doc = learn_more_doc
+        self.parent_issue = parent_issue if parent_issue and parent_issue > 0 else None
+        self.remove_from_projects = bool(remove_from_projects)
         # Multi-forge SCM client (same fallback contract as PrPublishApp).
         if provider is None:
             provider = resolve_scm_provider({"token": github_token or ""})
@@ -80,6 +84,7 @@ class IssueApp(App):
         self.needs_new_token = False
         self._pending_issue_result = None
         self._pending_issue_title = ""
+        self._pending_parent_issue = self.parent_issue
 
         branch = get_current_branch()
         self.branch = branch
@@ -92,6 +97,13 @@ class IssueApp(App):
         with Vertical():
             yield Label(__("📌 Issue Title"))
             yield Input(value=self.issue_data.get("titulo", ""), id="issue_title")
+
+            yield Label(__("🔗 Parent Issue # (optional Sub-issue)"))
+            yield Input(
+                value=str(self.parent_issue) if self.parent_issue else "",
+                placeholder=__("Optional: parent issue number (e.g. 123)"),
+                id="parent_issue",
+            )
 
             yield Label(__("📝 Issue Body"))
             yield TextArea(text=self.issue_data.get("corpo", ""), id="issue_body")
@@ -138,6 +150,7 @@ class IssueApp(App):
 
         title_input = self.query_one("#issue_title", Input)
         body_input = self.query_one("#issue_body", TextArea)
+        self._pending_parent_issue = self._parse_parent_input()
         provider_name = getattr(self.provider, "name", "github") if self.provider else "github"
         metric_cmd = f"issue:{provider_name}_create"
 
@@ -282,13 +295,61 @@ class IssueApp(App):
 
         self.exit()
 
+    def _parse_parent_input(self) -> int | None:
+        """Read and validate the optional #parent_issue widget value."""
+        try:
+            raw = self.query_one("#parent_issue", Input).value.strip().lstrip("#")
+        except Exception:
+            return self.parent_issue
+        if not raw:
+            return None
+        try:
+            num = int(raw)
+            return num if num > 0 else None
+        except ValueError:
+            return None
+
+    def _link_sub_issue_if_requested(self, result, dest_ref: RepoRef) -> None:
+        """Link the created issue to a parent issue and optionally clear Project items."""
+        parent_num = self._pending_parent_issue
+        if not parent_num or self.provider is None:
+            return
+        try:
+            self.provider.add_sub_issue(dest_ref, parent_num, result.number)
+            self.final_message += "\n" + __(
+                "🔗 Linked as sub-issue of #{parent_number}",
+                parent_number=parent_num,
+            )
+            if self.remove_from_projects:
+                removed = self.provider.remove_issue_from_projects(
+                    dest_ref, result.number
+                )
+                if removed:
+                    self.final_message += "\n" + __(
+                        "🧹 Removed from {count} Project board(s).",
+                        count=removed,
+                    )
+        except ScmNotSupportedError as exc:
+            self.final_message += "\n\n" + __(
+                "⚠️ Issue created, but sub-issue linking is not supported: {error}",
+                error=exc.message,
+            )
+        except ScmProviderError as exc:
+            self.final_message += "\n\n" + __(
+                "⚠️ Issue created, but failed to link as sub-issue of #{parent_number}: {error}",
+                parent_number=parent_num,
+                error=exc.message,
+            )
+
     def _finalize_created_issue(self, result, title, target_ref=None, origin_repo=None):
         """Record the created (or transferred) issue for PR auto-close."""
+        dest_ref = target_ref or self.repo_ref
+        self._link_sub_issue_if_requested(result, dest_ref)
         if not self.record_in_registry:
             return
         outcome = register_created_issue(
             self.provider,
-            target_ref or self.repo_ref,
+            dest_ref,
             result,
             title,
             self.branch,
