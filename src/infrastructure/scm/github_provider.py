@@ -473,12 +473,15 @@ class GitHubProvider(ScmProvider):
     def create_issue(
         self, repo: RepoRef, req: IssueRequest, timeout: int = 15
     ) -> IssueResult:
+        payload: dict = {"title": req.title, "body": req.description}
+        if req.labels:
+            payload["labels"] = list(req.labels)
         response = self._request(
             "post",
             self._repo_url(repo, "issues"),
             {201},
             timeout,
-            json={"title": req.title, "body": req.description},
+            json=payload,
         )
         j = response.json()
         return IssueResult(
@@ -596,14 +599,10 @@ class GitHubProvider(ScmProvider):
         candidates.sort(key=lambda r: r.full_name.casefold())
         return candidates[:limit]
 
-    def transfer_issue(
-        self,
-        source_repo: RepoRef,
-        number: int,
-        target_repo: TransferTargetRepo,
-        timeout: int = 15,
-    ) -> IssueResult:
-        """Transfer an issue to another repository using GitHub GraphQL transferIssue."""
+    def _resolve_issue_node_id(
+        self, repo: RepoRef, number: int, timeout: int = 15
+    ) -> str:
+        """Resolve the GitHub GraphQL node ID for issue *number*."""
         lookup = self._graphql(
             """
             query($owner: String!, $name: String!, $number: Int!) {
@@ -615,13 +614,13 @@ class GitHubProvider(ScmProvider):
             }
             """,
             {
-                "owner": source_repo.workspace,
-                "name": source_repo.name,
+                "owner": repo.workspace,
+                "name": repo.name,
                 "number": int(number),
             },
             timeout=timeout,
         )
-        issue_node = ((lookup.get("repository") or {}).get("issue") or {})
+        issue_node = (lookup.get("repository") or {}).get("issue") or {}
         issue_id = issue_node.get("id")
         if not issue_id:
             raise ScmProviderError(
@@ -629,6 +628,129 @@ class GitHubProvider(ScmProvider):
                 404,
                 f"Could not resolve GraphQL node ID for issue #{number}.",
             )
+        return str(issue_id)
+
+    def add_sub_issue(
+        self,
+        repo: RepoRef,
+        parent_number: int,
+        child_number: int,
+        timeout: int = 15,
+    ) -> None:
+        """Link *child_number* as a native sub-issue of *parent_number* via GraphQL."""
+        parent_id = self._resolve_issue_node_id(repo, parent_number, timeout=timeout)
+        child_id = self._resolve_issue_node_id(repo, child_number, timeout=timeout)
+        self._graphql(
+            """
+            mutation($issueId: ID!, $subIssueId: ID!) {
+              addSubIssue(input: { issueId: $issueId, subIssueId: $subIssueId }) {
+                subIssue {
+                  number
+                }
+              }
+            }
+            """,
+            {"issueId": parent_id, "subIssueId": child_id},
+            timeout=timeout,
+        )
+
+    def remove_issue_from_projects(
+        self,
+        repo: RepoRef,
+        number: int,
+        timeout: int = 15,
+    ) -> int:
+        """Remove *number* from all attached GitHub Projects v2 items."""
+        lookup = self._graphql(
+            """
+            query($owner: String!, $name: String!, $number: Int!) {
+              repository(owner: $owner, name: $name) {
+                issue(number: $number) {
+                  projectItems(first: 20) {
+                    nodes {
+                      id
+                      project {
+                        id
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """,
+            {
+                "owner": repo.workspace,
+                "name": repo.name,
+                "number": int(number),
+            },
+            timeout=timeout,
+        )
+        issue_node = (lookup.get("repository") or {}).get("issue") or {}
+        nodes = (issue_node.get("projectItems") or {}).get("nodes") or []
+        removed = 0
+        for item in nodes:
+            if not isinstance(item, dict):
+                continue
+            item_id = item.get("id")
+            project_id = (item.get("project") or {}).get("id")
+            if not item_id or not project_id:
+                continue
+            self._graphql(
+                """
+                mutation($projectId: ID!, $itemId: ID!) {
+                  deleteProjectV2Item(input: { projectId: $projectId, itemId: $itemId }) {
+                    deletedItemId
+                  }
+                }
+                """,
+                {"projectId": project_id, "itemId": item_id},
+                timeout=timeout,
+            )
+            removed += 1
+        return removed
+
+    def list_open_issues(
+        self,
+        repo: RepoRef,
+        limit: int = 50,
+        timeout: int = 15,
+    ) -> list[IssueInfo]:
+        """List open issues (excluding pull requests) in *repo*."""
+        response = self._request(
+            "get",
+            self._repo_url(repo, "issues"),
+            {200},
+            timeout,
+            params={
+                "state": "open",
+                "per_page": min(max(int(limit), 1), 100),
+            },
+        )
+        issues: list[IssueInfo] = []
+        for item in response.json() or []:
+            if not isinstance(item, dict) or item.get("pull_request") is not None:
+                continue
+            issues.append(
+                IssueInfo(
+                    number=int(item.get("number") or 0),
+                    title=str(item.get("title") or ""),
+                    url=str(item.get("html_url") or ""),
+                    state=str(item.get("state") or "open"),
+                    is_pull_request=False,
+                    is_open=True,
+                )
+            )
+        return issues
+
+    def transfer_issue(
+        self,
+        source_repo: RepoRef,
+        number: int,
+        target_repo: TransferTargetRepo,
+        timeout: int = 15,
+    ) -> IssueResult:
+        """Transfer an issue to another repository using GitHub GraphQL transferIssue."""
+        issue_id = self._resolve_issue_node_id(source_repo, number, timeout=timeout)
 
         data = self._graphql(
             """

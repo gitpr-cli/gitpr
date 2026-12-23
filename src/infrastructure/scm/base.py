@@ -114,6 +114,7 @@ class IssueRequest:
 
     title: str
     description: str
+    labels: tuple[str, ...] = ()
 
 
 @dataclass
@@ -377,6 +378,43 @@ class ScmProvider(ABC):
         raise ScmNotSupportedError(
             self.name,
             "This forge does not support transferring issues between repositories.",
+        )
+
+    def add_sub_issue(
+        self,
+        repo: RepoRef,
+        parent_number: int,
+        child_number: int,
+        timeout: int = 15,
+    ) -> None:
+        """Link *child_number* as a native sub-issue of *parent_number*."""
+        raise ScmNotSupportedError(
+            self.name,
+            "This forge does not support native sub-issues.",
+        )
+
+    def remove_issue_from_projects(
+        self,
+        repo: RepoRef,
+        number: int,
+        timeout: int = 15,
+    ) -> int:
+        """Remove *number* from any attached project boards and return count removed."""
+        raise ScmNotSupportedError(
+            self.name,
+            "This forge does not support removing issues from project boards.",
+        )
+
+    def list_open_issues(
+        self,
+        repo: RepoRef,
+        limit: int = 50,
+        timeout: int = 15,
+    ) -> list[IssueInfo]:
+        """List open issues (excluding pull requests) in *repo*."""
+        raise ScmNotSupportedError(
+            self.name,
+            "This forge does not support listing open issues.",
         )
 
     def create_release(

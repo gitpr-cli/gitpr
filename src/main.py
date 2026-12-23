@@ -1023,23 +1023,26 @@ def _resolve_pr_target(base, quiet):
 )
 
 @click.option(
-
     "--pr",
-
     type=int,
-
     is_flag=False,
-
     flag_value=0,
-
     default=None,
-
     help=__(
-
         "Modifier for --issue (-is): creates a retroactive Issue from an existing PR number, or opens a PR picker if omitted."
-
     ),
-
+)
+@click.option(
+    "--parent",
+    type=int,
+    default=None,
+    help=__("Modifier for --issue (-is): parent issue number to link as a GitHub sub-issue."),
+)
+@click.option(
+    "--remove-from-projects",
+    is_flag=True,
+    default=False,
+    help=__("Modifier for --issue (-is): remove the created sub-issue from GitHub Projects v2 boards."),
 )
 
 @click.option(
@@ -1309,6 +1312,10 @@ def cli(
     issue,
 
     pr,
+
+    parent,
+
+    remove_from_projects,
 
     chat,
 
@@ -2709,6 +2716,10 @@ def cli(
 
                     learn_more_doc="issue-by-pr.md",
 
+                    parent_issue=parent,
+
+                    remove_from_projects=remove_from_projects,
+
                 )
 
                 app.run()
@@ -3042,6 +3053,10 @@ def cli(
                 provider=provider,
 
                 repo_ref=repo_ref,
+
+                parent_issue=parent,
+
+                remove_from_projects=remove_from_projects,
 
             )
 
