@@ -626,7 +626,10 @@ class GitHubProvider(ScmProvider):
             raise ScmProviderError(
                 self.name,
                 404,
-                f"Could not resolve GraphQL node ID for issue #{number}.",
+                __(
+                    "Could not resolve GraphQL node ID for issue #{number}.",
+                    number=number,
+                ),
             )
         return str(issue_id)
 
@@ -661,32 +664,47 @@ class GitHubProvider(ScmProvider):
         timeout: int = 15,
     ) -> int:
         """Remove *number* from all attached GitHub Projects v2 items."""
-        lookup = self._graphql(
-            """
-            query($owner: String!, $name: String!, $number: Int!) {
-              repository(owner: $owner, name: $name) {
-                issue(number: $number) {
-                  projectItems(first: 20) {
-                    nodes {
-                      id
-                      project {
-                        id
+        nodes: list[dict] = []
+        cursor: str | None = None
+        while True:
+            lookup = self._graphql(
+                """
+                query($owner: String!, $name: String!, $number: Int!, $after: String) {
+                  repository(owner: $owner, name: $name) {
+                    issue(number: $number) {
+                      projectItems(first: 100, after: $after) {
+                        nodes {
+                          id
+                          project {
+                            id
+                          }
+                        }
+                        pageInfo {
+                          hasNextPage
+                          endCursor
+                        }
                       }
                     }
                   }
                 }
-              }
-            }
-            """,
-            {
-                "owner": repo.workspace,
-                "name": repo.name,
-                "number": int(number),
-            },
-            timeout=timeout,
-        )
-        issue_node = (lookup.get("repository") or {}).get("issue") or {}
-        nodes = (issue_node.get("projectItems") or {}).get("nodes") or []
+                """,
+                {
+                    "owner": repo.workspace,
+                    "name": repo.name,
+                    "number": int(number),
+                    "after": cursor,
+                },
+                timeout=timeout,
+            )
+            issue_node = (lookup.get("repository") or {}).get("issue") or {}
+            project_items = issue_node.get("projectItems") or {}
+            nodes.extend(
+                item for item in (project_items.get("nodes") or []) if isinstance(item, dict)
+            )
+            page_info = project_items.get("pageInfo") or {}
+            if not page_info.get("hasNextPage") or not page_info.get("endCursor"):
+                break
+            cursor = page_info.get("endCursor")
         removed = 0
         for item in nodes:
             if not isinstance(item, dict):

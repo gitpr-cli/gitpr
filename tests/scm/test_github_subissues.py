@@ -114,6 +114,58 @@ class TestGitHubSubIssues(unittest.TestCase):
             {"projectId": "PVT_35", "itemId": "PVTI_2"},
         )
 
+    def test_remove_issue_from_projects_paginates_all_items(self):
+        with patch.object(self.provider, "_request") as req:
+            req.side_effect = [
+                _response(
+                    200,
+                    {
+                        "data": {
+                            "repository": {
+                                "issue": {
+                                    "projectItems": {
+                                        "nodes": [
+                                            {"id": "PVTI_1", "project": {"id": "PVT_1"}}
+                                        ],
+                                        "pageInfo": {
+                                            "hasNextPage": True,
+                                            "endCursor": "CUR1",
+                                        },
+                                    }
+                                }
+                            }
+                        }
+                    },
+                ),
+                _response(
+                    200,
+                    {
+                        "data": {
+                            "repository": {
+                                "issue": {
+                                    "projectItems": {
+                                        "nodes": [
+                                            {"id": "PVTI_2", "project": {"id": "PVT_2"}}
+                                        ],
+                                        "pageInfo": {
+                                            "hasNextPage": False,
+                                            "endCursor": None,
+                                        },
+                                    }
+                                }
+                            }
+                        }
+                    },
+                ),
+                _response(200, {"data": {"deleteProjectV2Item": {"deletedItemId": "PVTI_1"}}}),
+                _response(200, {"data": {"deleteProjectV2Item": {"deletedItemId": "PVTI_2"}}}),
+            ]
+            removed = self.provider.remove_issue_from_projects(REPO_REF, number=102)
+
+        self.assertEqual(removed, 2)
+        self.assertEqual(req.call_count, 4)
+        self.assertEqual(req.call_args_list[1].kwargs["json"]["variables"]["after"], "CUR1")
+
     def test_remove_issue_from_projects_returns_zero_when_empty(self):
         with patch.object(self.provider, "_request") as req:
             req.return_value = _response(
@@ -196,6 +248,83 @@ class TestIssueAppSubIssues(unittest.TestCase):
 
         self.assertIn("⚠️", app.final_message)
         self.assertIn("#999", app.final_message)
+
+    def test_cleanup_runs_even_when_linking_fails(self):
+        provider = MagicMock()
+        provider.add_sub_issue.side_effect = ScmProviderError("github", 404, "Not found")
+        provider.remove_issue_from_projects.return_value = 1
+        app = IssueApp(
+            issue_data={"titulo": "Sub", "corpo": "Body"},
+            repo_info="natanfiuza/gitpr",
+            github_token=TOKEN,
+            provider=provider,
+            repo_ref=REPO_REF,
+            record_in_registry=False,
+            parent_issue=999,
+            remove_from_projects=True,
+        )
+        app.final_message = "Created"
+        result = IssueResult(id=10, url="https://github.com/natanfiuza/gitpr/issues/10", number=10, provider="github")
+
+        app._finalize_created_issue(result, "Sub")
+
+        provider.remove_issue_from_projects.assert_called_once_with(REPO_REF, 10)
+        self.assertIn("failed to link as sub-issue of #999", app.final_message)
+        self.assertIn("Removed from 1 Project board(s).", app.final_message)
+
+    def test_cleanup_failure_reports_its_own_warning(self):
+        provider = MagicMock()
+        provider.remove_issue_from_projects.side_effect = ScmProviderError("github", 500, "Boom")
+        app = IssueApp(
+            issue_data={"titulo": "Sub", "corpo": "Body"},
+            repo_info="natanfiuza/gitpr",
+            github_token=TOKEN,
+            provider=provider,
+            repo_ref=REPO_REF,
+            record_in_registry=False,
+            parent_issue=14387,
+            remove_from_projects=True,
+        )
+        app.final_message = "Created"
+        result = IssueResult(id=10, url="https://github.com/natanfiuza/gitpr/issues/10", number=10, provider="github")
+
+        app._finalize_created_issue(result, "Sub")
+
+        self.assertIn("Linked as sub-issue of #14387", app.final_message)
+        self.assertIn("failed to remove from Project boards", app.final_message)
+        self.assertNotIn("failed to link", app.final_message)
+
+
+class TestSubIssueCliValidation(unittest.TestCase):
+    def test_parent_without_issue_is_usage_error(self):
+        from click.testing import CliRunner
+
+        from src.main import cli
+
+        with patch("src.main.log_usage"):
+            result = CliRunner().invoke(cli, ["--parent", "123"])
+        self.assertEqual(result.exit_code, 2)
+        self.assertIn("modifiers of --issue", result.output)
+
+    def test_remove_from_projects_without_issue_is_usage_error(self):
+        from click.testing import CliRunner
+
+        from src.main import cli
+
+        with patch("src.main.log_usage"):
+            result = CliRunner().invoke(cli, ["--remove-from-projects"])
+        self.assertEqual(result.exit_code, 2)
+        self.assertIn("modifiers of --issue", result.output)
+
+    def test_contextual_help_for_parent_flag(self):
+        from click.testing import CliRunner
+
+        from src.main import cli
+
+        with patch("src.main.log_usage"):
+            result = CliRunner().invoke(cli, ["-h", "--parent", "123"])
+        self.assertEqual(result.exit_code, 0)
+        self.assertIn("Link as a GitHub Sub-issue (--parent)", result.output)
 
 
 if __name__ == "__main__":

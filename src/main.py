@@ -359,6 +359,20 @@ HELP_MAP: dict[str, dict[str, str]] = {
             "Modifier for --issue (-is): generates a retroactive Issue from an existing Pull Request (metadata, description, and diff). Pass a PR number (gitpr -is --pr 42) or omit it (gitpr -is --pr) to open an interactive picker with the latest Pull Requests."
         ),
     },
+    "parent": {
+        "url": get_doc_url("sub-issues.md"),
+        "title": __("Link as a GitHub Sub-issue (--parent)"),
+        "description": __(
+            "Modifier for --issue (-is): links the created issue as a native GitHub sub-issue of the given parent issue number. Can be typed in the TUI's Parent Issue # field or preset via gitpr -is --parent 123."
+        ),
+    },
+    "remove-from-projects": {
+        "url": get_doc_url("sub-issues.md"),
+        "title": __("Remove from Project Boards (--remove-from-projects)"),
+        "description": __(
+            "Modifier for --issue (-is): removes the created issue from any GitHub Projects v2 board it was automatically added to. Runs independently of the sub-issue linking."
+        ),
+    },
     "history": {
         "url": get_doc_url("issue-tui-help.md"),
         "title": __("History Context for Issues (--history)"),
@@ -500,6 +514,8 @@ HELP_PRIORITY: dict[str, int] = {
     "no-unstaged-check": 20,
     "no-suggest-reviewers": 21,
     "linter-setup": 22,
+    "parent": 23,
+    "remove-from-projects": 24,
 }
 
 
@@ -1440,6 +1456,14 @@ def cli(
             )
 
             raise click.exceptions.Exit(1)
+
+
+
+    if (parent or remove_from_projects) and not issue and not help_flag:
+
+        raise click.UsageError(
+            __("--parent and --remove-from-projects are modifiers of --issue (-is) and cannot be used alone.")
+        )
 
 
 

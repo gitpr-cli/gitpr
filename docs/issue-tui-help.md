@@ -97,7 +97,11 @@ The interface was designed to be fast and not require constant mouse use. You ca
 | **`F3`** | Create on GitHub | Connects to the GitHub REST API and automatically creates the issue in the remote repository. The direct link to the newly created issue will be displayed in the terminal |
 | **`F4`** | Help (alternative) | Alternative shortcut to open the TUI instructions |
 | **`Esc`** | Exit | Aborts the operation and closes the interface without saving any changes |
-| **`Tab`** | Navigate | Toggles focus between the issue title and body fields |
+| **`Tab`** | Navigate | Toggles focus between the issue title, parent issue and body fields |
+
+### 4.1 Parent Issue Field (Sub-issue Linking)
+
+The form includes an optional **Parent Issue #** field below the title. Type a parent issue number (e.g. `14387` or `#14387`) to link the created issue as a native GitHub sub-issue — `gitpr -is --parent 14387` pre-fills it. Pass `--remove-from-projects` to also remove the created issue from GitHub Projects v2 boards. See [sub-issues.md](sub-issues.md).
 
 ---
 

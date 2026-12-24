@@ -97,7 +97,11 @@ A interface foi desenhada para ser rápida e dispensar o uso constante do mouse.
 | **`F3`** | Criar no GitHub | Conecta-se à API REST do GitHub e cria a issue automaticamente no repositório remoto. O link direto para a issue recém-criada será exibido no terminal |
 | **`F4`** | Ajuda (alternativo) | Atalho alternativo para abrir as instruções da TUI |
 | **`Esc`** | Sair | Aborta a operação e fecha a interface sem salvar nenhuma alteração |
-| **`Tab`** | Navegar | Alterna o foco entre os campos de título e corpo da issue |
+| **`Tab`** | Navegar | Alterna o foco entre os campos de título, issue pai e corpo da issue |
+
+### 4.1 Campo Issue Pai (Vínculo como Sub-issue)
+
+O formulário inclui um campo opcional **Parent Issue #** abaixo do título. Digite o número da issue pai (ex.: `14387` ou `#14387`) para vincular a issue criada como sub-issue nativa do GitHub — `gitpr -is --parent 14387` já o preenche. Informe `--remove-from-projects` para também remover a issue criada dos quadros do GitHub Projects v2. Veja [sub-issues.pt_br.md](sub-issues.pt_br.md).
 
 ---
 

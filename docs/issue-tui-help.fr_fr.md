@@ -97,7 +97,11 @@ L'interface a été conçue pour être rapide et éviter l'utilisation constante
 | **`F3`** | Créer sur GitHub | Se connecte à l'API REST de GitHub et crée automatiquement l'issue dans le dépôt distant. Le lien direct vers l'issue nouvellement créée sera affiché dans le terminal |
 | **`F4`** | Aide (alternatif) | Raccourci alternatif pour ouvrir les instructions de la TUI |
 | **`Esc`** | Quitter | Interrompt l'opération et ferme l'interface sans enregistrer aucune modification |
-| **`Tab`** | Naviguer | Alterne le focus entre les champs de titre et de corps de l'issue |
+| **`Tab`** | Naviguer | Alterne le focus entre les champs de titre, d'issue parente et de corps de l'issue |
+
+### 4.1 Champ Issue Parente (Liaison en Sous-issue)
+
+Le formulaire inclut un champ facultatif **Parent Issue #** sous le titre. Saisissez le numéro de l'issue parente (ex. : `14387` ou `#14387`) pour lier l'issue créée comme sous-issue GitHub native — `gitpr -is --parent 14387` le pré-remplit. Ajoutez `--remove-from-projects` pour retirer aussi l'issue créée des tableaux GitHub Projects v2. Voir [sub-issues.fr_fr.md](sub-issues.fr_fr.md).
 
 ---
 

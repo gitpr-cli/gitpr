@@ -28,6 +28,10 @@ La IA de GitPR puede leer tres "idiomas" diferentes según la combinación de fl
 * **Cómo funciona:** GitPR obtiene los metadatos, la descripción y el diff de un pull request existente (indica el número directamente u omítelo para elegir entre los últimos 30 PRs en una TUI interactiva).
 * **Por qué usarlo:** Ideal para documentar retroactivamente pull requests existentes sin escribir en el registro local de cierre automático. Consulta [issue-by-pr.es_es.md](issue-by-pr.es_es.md) y [gitpr.natanfiuza.dev.br/docs/issue-by-pr?lang=es](https://gitpr.natanfiuza.dev.br/docs/issue-by-pr?lang=es).
 
+### 🔗 Vinculación como Sub-issue Nativa de GitHub
+**Comando:** `gitpr -is --parent 123 [--remove-from-projects]`
+* **Cómo funciona:** Vincula la issue creada (o transferida) como sub-issue nativa de GitHub de `#123` mediante GraphQL (`addSubIssue`) y, opcionalmente, la elimina de los tableros de Proyecto añadidos por automatizaciones del repositorio. Consulta [sub-issues.es_es.md](sub-issues.es_es.md).
+
 ---
 
 ## 2. Autenticación y el Token PAT

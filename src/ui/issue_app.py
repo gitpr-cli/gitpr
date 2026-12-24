@@ -311,16 +311,29 @@ class IssueApp(App):
 
     def _link_sub_issue_if_requested(self, result, dest_ref: RepoRef) -> None:
         """Link the created issue to a parent issue and optionally clear Project items."""
-        parent_num = self._pending_parent_issue
-        if not parent_num or self.provider is None:
+        if self.provider is None:
             return
-        try:
-            self.provider.add_sub_issue(dest_ref, parent_num, result.number)
-            self.final_message += "\n" + __(
-                "🔗 Linked as sub-issue of #{parent_number}",
-                parent_number=parent_num,
-            )
-            if self.remove_from_projects:
+        parent_num = self._pending_parent_issue
+        if parent_num:
+            try:
+                self.provider.add_sub_issue(dest_ref, parent_num, result.number)
+                self.final_message += "\n" + __(
+                    "🔗 Linked as sub-issue of #{parent_number}",
+                    parent_number=parent_num,
+                )
+            except ScmNotSupportedError as exc:
+                self.final_message += "\n\n" + __(
+                    "⚠️ Issue created, but sub-issue linking is not supported: {error}",
+                    error=exc.message,
+                )
+            except ScmProviderError as exc:
+                self.final_message += "\n\n" + __(
+                    "⚠️ Issue created, but failed to link as sub-issue of #{parent_number}: {error}",
+                    parent_number=parent_num,
+                    error=exc.message,
+                )
+        if self.remove_from_projects:
+            try:
                 removed = self.provider.remove_issue_from_projects(
                     dest_ref, result.number
                 )
@@ -329,17 +342,11 @@ class IssueApp(App):
                         "🧹 Removed from {count} Project board(s).",
                         count=removed,
                     )
-        except ScmNotSupportedError as exc:
-            self.final_message += "\n\n" + __(
-                "⚠️ Issue created, but sub-issue linking is not supported: {error}",
-                error=exc.message,
-            )
-        except ScmProviderError as exc:
-            self.final_message += "\n\n" + __(
-                "⚠️ Issue created, but failed to link as sub-issue of #{parent_number}: {error}",
-                parent_number=parent_num,
-                error=exc.message,
-            )
+            except (ScmNotSupportedError, ScmProviderError) as exc:
+                self.final_message += "\n\n" + __(
+                    "⚠️ Issue created, but failed to remove from Project boards: {error}",
+                    error=exc.message,
+                )
 
     def _finalize_created_issue(self, result, title, target_ref=None, origin_repo=None):
         """Record the created (or transferred) issue for PR auto-close."""
