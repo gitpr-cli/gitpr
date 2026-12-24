@@ -156,7 +156,7 @@ class TestGitHubSubIssues(unittest.TestCase):
 class TestIssueAppSubIssues(unittest.TestCase):
     def test_link_sub_issue_and_remove_from_projects(self):
         provider = MagicMock()
-        provider.remove_issue_from_projects.return_value = 2
+        provider.remove_issue_from_projects.side_effect = [2, 0]
         app = IssueApp(
             issue_data={"titulo": "Sub", "corpo": "Body"},
             repo_info="natanfiuza/gitpr",
@@ -166,6 +166,7 @@ class TestIssueAppSubIssues(unittest.TestCase):
             record_in_registry=False,
             parent_issue=14387,
             remove_from_projects=True,
+            project_cleanup_delay=0.0,
         )
         app.final_message = "Created"
         result = IssueResult(id=10, url="https://github.com/natanfiuza/gitpr/issues/10", number=10, provider="github")
@@ -173,7 +174,7 @@ class TestIssueAppSubIssues(unittest.TestCase):
         app._finalize_created_issue(result, "Sub")
 
         provider.add_sub_issue.assert_called_once_with(REPO_REF, 14387, 10)
-        provider.remove_issue_from_projects.assert_called_once_with(REPO_REF, 10)
+        self.assertEqual(provider.remove_issue_from_projects.call_count, 2)
         self.assertIn("#14387", app.final_message)
         self.assertIn("2", app.final_message)
 
