@@ -1,4 +1,5 @@
 from datetime import datetime
+import time
 from textual.app import App, ComposeResult
 from textual.widgets import Header, Footer, Input, TextArea, Label
 from textual.containers import Vertical
@@ -53,6 +54,7 @@ class IssueApp(App):
         learn_more_doc: str | None = None,
         parent_issue: int | None = None,
         remove_from_projects: bool = False,
+        project_cleanup_delay: float = 2.5,
         **kwargs,
     ):
         super().__init__(**kwargs)
@@ -63,6 +65,7 @@ class IssueApp(App):
         self.learn_more_doc = learn_more_doc
         self.parent_issue = parent_issue if parent_issue and parent_issue > 0 else None
         self.remove_from_projects = bool(remove_from_projects)
+        self.project_cleanup_delay = max(0.0, float(project_cleanup_delay))
         # Multi-forge SCM client (same fallback contract as PrPublishApp).
         if provider is None:
             provider = resolve_scm_provider({"token": github_token or ""})
@@ -334,9 +337,16 @@ class IssueApp(App):
                 )
         if self.remove_from_projects:
             try:
-                removed = self.provider.remove_issue_from_projects(
-                    dest_ref, result.number
-                )
+                removed = 0
+                for _ in range(2):
+                    if self.project_cleanup_delay > 0:
+                        time.sleep(self.project_cleanup_delay)
+                    batch = self.provider.remove_issue_from_projects(
+                        dest_ref, result.number
+                    )
+                    removed += batch
+                    if batch == 0 and removed > 0:
+                        break
                 if removed:
                     self.final_message += "\n" + __(
                         "🧹 Removed from {count} Project board(s).",
