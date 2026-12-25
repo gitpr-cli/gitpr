@@ -45,7 +45,7 @@ Le menu latéral reflète les commandes et les flags de la CLI, donc le réglage
 | **Pull Request** | `OUTPUT_FILE_NAME`, branche de base, auto commit/stage/merge, ignorer le linter, journal de publication, suggestion de relecteurs |
 | **Projet** | Le fichier versionné du projet : son chemin, la branche de base cible de la PR et la branche qui sera réellement utilisée (§1.8) |
 | **Révision de Code** | `OUTPUT_FILE_NAME_REVIEW`, `_FULLREVIEW`, `_FILEREVIEW` |
-| **Issue** | `OUTPUT_FILE_NAME_ISSUE`, `GITPR_ISSUE_AUTOCLOSE`, `GITPR_ISSUE_AUTOCLOSE_TIMEOUT` |
+| **Issue** | `OUTPUT_FILE_NAME_ISSUE`, `GITPR_ISSUE_AUTOCLOSE`, `GITPR_ISSUE_AUTOCLOSE_TIMEOUT`, `GITPR_ISSUE_TRANSFER`, `GITPR_ISSUE_SUBISSUE` |
 | **Blame** | `OUTPUT_FILE_NAME_BLAME` |
 | **Linter** | `OUTPUT_FILE_NAME_LINTER`, `GITPR_LINTER_TIMEOUT` |
 | **Release** | Chemin du changelog, résumé par IA, incrément automatique, brouillon par défaut, `OUTPUT_FILE_NAME_RELEASE` |
@@ -99,6 +99,8 @@ Le verdict vient d'une relecture de `~/.gitpr/.env` après le téléchargement, 
 ### 1.5 Lien vers la Documentation
 
 **📚 Documentation** en haut du panneau de droite ouvre la documentation technique de la catégorie que vous regardez, et l'URL est imprimée à côté du bouton pour que vous puissiez la lire ou la copier d'abord.
+
+Les champs qui ont leur propre page technique — **Transférer l'Issue vers un Autre Dépôt** et **Demander de créer comme sous-issue** dans l'onglet Issue — affichent le même bouton **📚 Documentation** et l'URL juste sous la description.
 
 | Catégorie | Document |
 | --- | --- |

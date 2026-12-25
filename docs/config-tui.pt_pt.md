@@ -45,7 +45,7 @@ O menu lateral espelha os comandos e flags da CLI, pelo que a definição que qu
 | **Pull Request** | `OUTPUT_FILE_NAME`, branch base, auto commit/stage/merge, ignorar linter, log de publicação, sugestão de revisores |
 | **Projeto** | O ficheiro versionado do projeto: o caminho, o ramo base de destino do PR e o ramo que realmente será usado (§1.8) |
 | **Revisão de Código** | `OUTPUT_FILE_NAME_REVIEW`, `_FULLREVIEW`, `_FILEREVIEW` |
-| **Issue** | `OUTPUT_FILE_NAME_ISSUE`, `GITPR_ISSUE_AUTOCLOSE`, `GITPR_ISSUE_AUTOCLOSE_TIMEOUT` |
+| **Issue** | `OUTPUT_FILE_NAME_ISSUE`, `GITPR_ISSUE_AUTOCLOSE`, `GITPR_ISSUE_AUTOCLOSE_TIMEOUT`, `GITPR_ISSUE_TRANSFER`, `GITPR_ISSUE_SUBISSUE` |
 | **Blame** | `OUTPUT_FILE_NAME_BLAME` |
 | **Linter** | `OUTPUT_FILE_NAME_LINTER`, `GITPR_LINTER_TIMEOUT` |
 | **Release** | Caminho do changelog, resumo por IA, bump automático, rascunho por omissão, `OUTPUT_FILE_NAME_RELEASE` |
@@ -99,6 +99,8 @@ O veredicto vem de uma nova leitura do `~/.gitpr/.env` depois do descarregamento
 ### 1.5 Ligação para a Documentação
 
 **📚 Documentação** no topo do painel direito abre a documentação técnica da categoria que está a ver, e o URL é impresso ao lado do botão para que o possa ler ou copiar primeiro.
+
+Campos que têm uma página técnica própria — **Transferir Issue para Outro Repositório** e **Perguntar se Cria como Sub-issue** na aba Issue — mostram o mesmo botão **📚 Documentação** e o URL logo abaixo da descrição.
 
 | Categoria | Documento |
 | --- | --- |

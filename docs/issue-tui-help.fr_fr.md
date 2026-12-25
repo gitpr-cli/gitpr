@@ -97,7 +97,11 @@ L'interface a été conçue pour être rapide et éviter l'utilisation constante
 | **`F3`** | Créer sur GitHub | Se connecte à l'API REST de GitHub et crée automatiquement l'issue dans le dépôt distant. Le lien direct vers l'issue nouvellement créée sera affiché dans le terminal |
 | **`F4`** | Aide (alternatif) | Raccourci alternatif pour ouvrir les instructions de la TUI |
 | **`Esc`** | Quitter | Interrompt l'opération et ferme l'interface sans enregistrer aucune modification |
-| **`Tab`** | Naviguer | Alterne le focus entre les champs de titre et de corps de l'issue |
+| **`Tab`** | Naviguer | Alterne le focus entre les champs de titre, d'issue parente et de corps de l'issue |
+
+### 4.1 Champ Issue Parente (Liaison en Sous-issue)
+
+Le formulaire inclut un interrupteur facultatif **Créer comme sous-issue ?** sous le titre quand **Demander de créer comme sous-issue** est activé dans `gitpr config` → **Issue** (`issue.sub_issue_enabled: true` dans `.gitpr/conf/gitpr.config.yml`, ou le repli global `GITPR_ISSUE_SUBISSUE`). Activer l'interrupteur révèle le champ facultatif **Parent Issue #** ; saisissez le numéro de l'issue parente (`14387`, `#14387`) ou l'URL GitHub d'une issue d'un autre dépôt (ex. : `https://github.com/owner/repo/issues/14387`) pour lier l'issue créée comme sous-issue GitHub native. Quand l'URL de l'issue parente pointe vers un autre dépôt, la question de transfert est ignorée et l'issue reste dans le dépôt actuel. `gitpr -is --parent 14387` (ou `--parent <URL de l'issue>`) pré-remplit le champ et active l'interrupteur. Interrupteur désactivé, le formulaire n'affiche que le titre et le corps. Ajoutez `--remove-from-projects` pour retirer aussi l'issue créée des tableaux GitHub Projects v2. Voir [sub-issues.fr_fr.md](sub-issues.fr_fr.md).
 
 ---
 

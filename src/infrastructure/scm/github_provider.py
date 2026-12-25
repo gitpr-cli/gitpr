@@ -77,6 +77,40 @@ _REMOTE_RE = re.compile(
     r"^(?:[^/@]+@)?(?P<host>[^/:]+(?::\d+)?)[:/](?P<path>.+?)(?:\.git)?/?$"
 )
 
+# GitHub issue web URL: https://github.com/owner/repo/issues/123
+_ISSUE_URL_RE = re.compile(
+    r"^https?://(?:www\.)?github\.com/"
+    r"(?P<owner>[^/]+)/(?P<name>[^/]+)/issues/(?P<number>\d+)/?$"
+)
+
+
+def parse_issue_url(url: str) -> tuple[RepoRef, int] | None:
+    """RepoRef + number for a GitHub issue web URL, or None when not one.
+
+    Query strings and fragments (e.g. ``#issuecomment-1``) are ignored, and
+    the host must be ``github.com`` — the same restriction ``parse_repo_ref``
+    places on GitHub remotes.
+    """
+    raw = (url or "").strip()
+    if not raw:
+        return None
+    for separator in ("#", "?"):
+        if separator in raw:
+            raw = raw.split(separator, 1)[0]
+    match = _ISSUE_URL_RE.match(raw)
+    if not match:
+        return None
+    number = int(match.group("number"))
+    if number <= 0:
+        return None
+    repo = RepoRef(
+        raw=url.strip(),
+        workspace=match.group("owner"),
+        name=match.group("name"),
+        provider="github",
+    )
+    return repo, number
+
 
 class GitHubProvider(ScmProvider):
     """GitHub (github.com SaaS and GitHub Enterprise base_urls)."""
@@ -626,7 +660,10 @@ class GitHubProvider(ScmProvider):
             raise ScmProviderError(
                 self.name,
                 404,
-                f"Could not resolve GraphQL node ID for issue #{number}.",
+                __(
+                    "Could not resolve GraphQL node ID for issue #{number}.",
+                    number=number,
+                ),
             )
         return str(issue_id)
 
@@ -636,9 +673,16 @@ class GitHubProvider(ScmProvider):
         parent_number: int,
         child_number: int,
         timeout: int = 15,
+        parent_repo: RepoRef | None = None,
     ) -> None:
-        """Link *child_number* as a native sub-issue of *parent_number* via GraphQL."""
-        parent_id = self._resolve_issue_node_id(repo, parent_number, timeout=timeout)
+        """Link *child_number* as a native sub-issue of *parent_number* via GraphQL.
+
+        *parent_repo* (default *repo*) lets the parent live in another
+        repository on the same GitHub host.
+        """
+        parent_id = self._resolve_issue_node_id(
+            parent_repo or repo, parent_number, timeout=timeout
+        )
         child_id = self._resolve_issue_node_id(repo, child_number, timeout=timeout)
         self._graphql(
             """
@@ -661,32 +705,47 @@ class GitHubProvider(ScmProvider):
         timeout: int = 15,
     ) -> int:
         """Remove *number* from all attached GitHub Projects v2 items."""
-        lookup = self._graphql(
-            """
-            query($owner: String!, $name: String!, $number: Int!) {
-              repository(owner: $owner, name: $name) {
-                issue(number: $number) {
-                  projectItems(first: 20) {
-                    nodes {
-                      id
-                      project {
-                        id
+        nodes: list[dict] = []
+        cursor: str | None = None
+        while True:
+            lookup = self._graphql(
+                """
+                query($owner: String!, $name: String!, $number: Int!, $after: String) {
+                  repository(owner: $owner, name: $name) {
+                    issue(number: $number) {
+                      projectItems(first: 100, after: $after) {
+                        nodes {
+                          id
+                          project {
+                            id
+                          }
+                        }
+                        pageInfo {
+                          hasNextPage
+                          endCursor
+                        }
                       }
                     }
                   }
                 }
-              }
-            }
-            """,
-            {
-                "owner": repo.workspace,
-                "name": repo.name,
-                "number": int(number),
-            },
-            timeout=timeout,
-        )
-        issue_node = (lookup.get("repository") or {}).get("issue") or {}
-        nodes = (issue_node.get("projectItems") or {}).get("nodes") or []
+                """,
+                {
+                    "owner": repo.workspace,
+                    "name": repo.name,
+                    "number": int(number),
+                    "after": cursor,
+                },
+                timeout=timeout,
+            )
+            issue_node = (lookup.get("repository") or {}).get("issue") or {}
+            project_items = issue_node.get("projectItems") or {}
+            nodes.extend(
+                item for item in (project_items.get("nodes") or []) if isinstance(item, dict)
+            )
+            page_info = project_items.get("pageInfo") or {}
+            if not page_info.get("hasNextPage") or not page_info.get("endCursor"):
+                break
+            cursor = page_info.get("endCursor")
         removed = 0
         for item in nodes:
             if not isinstance(item, dict):

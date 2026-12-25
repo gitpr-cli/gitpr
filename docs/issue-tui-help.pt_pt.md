@@ -97,7 +97,11 @@ A interface foi desenhada para ser rápida e dispensar o uso constante do rato. 
 | **`F3`** | Criar no GitHub | Liga-se à API REST do GitHub e cria a issue automaticamente no repositório remoto. A ligação direta para a issue recém-criada será apresentada no terminal |
 | **`F4`** | Ajuda (alternativo) | Atalho alternativo para abrir as instruções da TUI |
 | **`Esc`** | Sair | Aborta a operação e fecha a interface sem guardar qualquer alteração |
-| **`Tab`** | Navegar | Alterna o foco entre os campos de título e corpo da issue |
+| **`Tab`** | Navegar | Alterna o foco entre os campos de título, issue mãe e corpo da issue |
+
+### 4.1 Campo Issue Mãe (Associação como Sub-issue)
+
+O formulário inclui um switch opcional **Criar como Sub-issue?** por baixo do título quando **Perguntar se Cria como Sub-issue** está ativado em `gitpr config` → **Issue** (`issue.sub_issue_enabled: true` em `.gitpr/conf/gitpr.config.yml`, ou o fallback global `GITPR_ISSUE_SUBISSUE`). Ligar o switch revela o campo opcional **Parent Issue #**; introduza o número da issue mãe (`14387`, `#14387`) ou o URL do GitHub de uma issue noutro repositório (ex.: `https://github.com/owner/repo/issues/14387`) para associar a issue criada como sub-issue nativa do GitHub. Quando o URL da issue mãe aponta para outro repositório, a pergunta de transferência é ignorada e a issue permanece no repositório atual. `gitpr -is --parent 14387` (ou `--parent <URL da issue>`) preenche o campo e liga o switch. Com o switch desligado, o formulário mostra apenas o título e o corpo. Indique `--remove-from-projects` para também remover a issue criada dos quadros do GitHub Projects v2. Veja [sub-issues.pt_pt.md](sub-issues.pt_pt.md).
 
 ---
 

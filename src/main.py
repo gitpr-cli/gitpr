@@ -359,6 +359,20 @@ HELP_MAP: dict[str, dict[str, str]] = {
             "Modifier for --issue (-is): generates a retroactive Issue from an existing Pull Request (metadata, description, and diff). Pass a PR number (gitpr -is --pr 42) or omit it (gitpr -is --pr) to open an interactive picker with the latest Pull Requests."
         ),
     },
+    "parent": {
+        "url": get_doc_url("sub-issues.md"),
+        "title": __("Link as a GitHub Sub-issue (--parent)"),
+        "description": __(
+            "Modifier for --issue (-is): links the created issue as a native GitHub sub-issue of the given parent issue number or GitHub issue URL (including an issue in another repository). Can be typed in the TUI's Parent Issue # field or preset via gitpr -is --parent 123 or --parent https://github.com/owner/repo/issues/123."
+        ),
+    },
+    "remove-from-projects": {
+        "url": get_doc_url("sub-issues.md"),
+        "title": __("Remove from Project Boards (--remove-from-projects)"),
+        "description": __(
+            "Modifier for --issue (-is): removes the created issue from any GitHub Projects v2 board it was automatically added to. Runs independently of the sub-issue linking."
+        ),
+    },
     "history": {
         "url": get_doc_url("issue-tui-help.md"),
         "title": __("History Context for Issues (--history)"),
@@ -500,6 +514,8 @@ HELP_PRIORITY: dict[str, int] = {
     "no-unstaged-check": 20,
     "no-suggest-reviewers": 21,
     "linter-setup": 22,
+    "parent": 23,
+    "remove-from-projects": 24,
 }
 
 
@@ -1034,9 +1050,11 @@ def _resolve_pr_target(base, quiet):
 )
 @click.option(
     "--parent",
-    type=int,
+    type=str,
     default=None,
-    help=__("Modifier for --issue (-is): parent issue number to link as a GitHub sub-issue."),
+    help=__(
+        "Modifier for --issue (-is): parent issue number or GitHub issue URL to link as a GitHub sub-issue."
+    ),
 )
 @click.option(
     "--remove-from-projects",
@@ -1440,6 +1458,14 @@ def cli(
             )
 
             raise click.exceptions.Exit(1)
+
+
+
+    if (parent or remove_from_projects) and not issue and not help_flag:
+
+        raise click.UsageError(
+            __("--parent and --remove-from-projects are modifiers of --issue (-is) and cannot be used alone.")
+        )
 
 
 

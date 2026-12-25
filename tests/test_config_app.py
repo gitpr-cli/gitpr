@@ -16,6 +16,7 @@ from textual.widgets import Button, Input, ListView, Select, Static, Switch, Tex
 
 import yaml
 
+from src import i18n
 from src.config import (
     SKILL_TYPES,
     VALIDATION_AUTH,
@@ -1766,6 +1767,143 @@ class TestDocumentationLink(SectionedAppTestCase):
                 app.query_one("#search", Input).value = "timeout"
                 await pilot.pause()
                 self.assertFalse(app.query_one("#category_doc").display)
+
+        run(scenario())
+
+
+class TestFieldDocumentationLinks(SectionedAppTestCase):
+    """Issue switches that own a page show a Documentation button and URL."""
+
+    FIELDS = {
+        "GITPR_ISSUE_TRANSFER": "issue-transfer",
+        "GITPR_ISSUE_SUBISSUE": "sub-issues",
+    }
+
+    def test_issue_tab_rows_show_their_own_page(self):
+        async def scenario():
+            app = self.make_app()
+            async with app.run_test() as pilot:
+                await pilot.pause()
+                self.goto(app, "issue")
+                await pilot.pause()
+                for key, page in self.FIELDS.items():
+                    url = str(app.query_one("#docurl_{}".format(key), Static).render())
+                    self.assertIn("/docs/{}".format(page), url)
+                    self.assertTrue(
+                        app.query_one("#docopen_{}".format(key), Button).display
+                    )
+
+        run(scenario())
+
+    def test_field_button_opens_the_field_page(self):
+        async def scenario():
+            app = self.make_app()
+            async with app.run_test() as pilot:
+                await pilot.pause()
+                self.goto(app, "issue")
+                await pilot.pause()
+                for key in self.FIELDS:
+                    url = str(
+                        app.query_one("#docurl_{}".format(key), Static).render()
+                    )
+                    with patch("webbrowser.open") as open_url:
+                        app.query_one("#docopen_{}".format(key), Button).press()
+                        await pilot.pause()
+                    open_url.assert_called_once_with(url)
+
+        run(scenario())
+
+    def test_the_search_hides_the_field_docs_row_with_its_row(self):
+        async def scenario():
+            app = self.make_app()
+            async with app.run_test() as pilot:
+                await pilot.pause()
+                self.goto(app, "issue")
+                await pilot.pause()
+                row = app.query_one("#row_GITPR_ISSUE_TRANSFER")
+                self.assertTrue(row.display)
+                app.query_one("#search", Input).value = "timeout"
+                await pilot.pause()
+                self.assertFalse(row.display)
+
+        run(scenario())
+
+    def test_the_url_follows_the_interface_language(self):
+        async def scenario():
+            with patch.object(i18n, "CURRENT_LANG", "es_es"):
+                app = self.make_app()
+                async with app.run_test() as pilot:
+                    await pilot.pause()
+                    self.goto(app, "issue")
+                    await pilot.pause()
+                    transfer = str(
+                        app.query_one("#docurl_GITPR_ISSUE_TRANSFER", Static).render()
+                    )
+                    subissue = str(
+                        app.query_one("#docurl_GITPR_ISSUE_SUBISSUE", Static).render()
+                    )
+            self.assertTrue(
+                transfer.endswith("/docs/issue-transfer?lang=es"), transfer
+            )
+            self.assertTrue(subissue.endswith("/docs/sub-issues?lang=es"), subissue)
+
+        run(scenario())
+
+
+class TestIssueProjectSwitches(SectionedAppTestCase):
+    """Issue opt-in switches live in the project file, not in .env."""
+
+    def write_project(self, text):
+        os.makedirs(os.path.dirname(self.project_path), exist_ok=True)
+        with open(self.project_path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+
+    def read_project(self):
+        with open(self.project_path, encoding="utf-8", errors="replace") as handle:
+            return yaml.safe_load(handle) or {}
+
+    def test_saving_the_subissue_switch_writes_only_the_project_file(self):
+        self.write_project("pull_request:\n  base_branch: main\n")
+
+        async def scenario():
+            app = self.make_app()
+            async with app.run_test() as pilot:
+                await pilot.pause()
+                with open(self.env_path, "rb") as handle:
+                    env_before = handle.read()
+                self.goto(app, "issue")
+                await pilot.pause()
+                switch = app.query_one("#value_GITPR_ISSUE_SUBISSUE", Switch)
+                self.assertFalse(switch.value)
+                switch.value = True
+                await pilot.pause()
+                await pilot.press("f2")
+                await pilot.pause()
+                self.assertIs(
+                    self.read_project()["issue"]["sub_issue_enabled"], True
+                )
+                with open(self.env_path, "rb") as handle:
+                    self.assertEqual(handle.read(), env_before)
+
+        run(scenario())
+
+    def test_project_values_reach_the_switches_on_open(self):
+        self.write_project(
+            "issue:\n  transfer_enabled: true\n  sub_issue_enabled: true\n"
+        )
+
+        async def scenario():
+            app = self.make_app()
+            async with app.run_test() as pilot:
+                await pilot.pause()
+                self.goto(app, "issue")
+                await pilot.pause()
+                self.assertTrue(
+                    app.query_one("#value_GITPR_ISSUE_TRANSFER", Switch).value
+                )
+                self.assertTrue(
+                    app.query_one("#value_GITPR_ISSUE_SUBISSUE", Switch).value
+                )
 
         run(scenario())
 

@@ -16,7 +16,6 @@ _EN_ONLY = {}
 # Known drift, recorded as debt: repair the translation, then delete the line. The entry is a
 # snapshot of the divergence so the reason survives without re-running the comparison.
 _PARITY_EXCEPTIONS = {
-    "ARCHITECTURE": "headings 27 vs 26, bullets 77 vs 69, fences 4 vs 2",
     "check-ci": "fences 12 vs 10",
     "git-hooks-locais": "headings 10 vs 10 (pt_br) / 9, fences 10 vs 8 (pt_br) / 4",
     "git-status": "fences 14 vs 14 (pt_br) / 8",

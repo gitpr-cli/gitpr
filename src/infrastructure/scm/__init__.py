@@ -36,7 +36,7 @@ from src.infrastructure.scm.web_links import (
 )
 from src.infrastructure.scm.azure_devops_provider import AzureDevOpsProvider
 from src.infrastructure.scm.bitbucket_provider import BitbucketProvider
-from src.infrastructure.scm.github_provider import GitHubProvider
+from src.infrastructure.scm.github_provider import GitHubProvider, parse_issue_url
 from src.infrastructure.scm.gitlab_provider import GitLabProvider
 
 __all__ = [
@@ -52,6 +52,7 @@ __all__ = [
     "detect_provider_from_remote",
     "provider_display_name",
     "provider_is_github",
+    "parse_issue_url",
     "resolve_scm_provider",
     "commit_url",
     "pull_request_url",

@@ -45,7 +45,7 @@ The sidebar mirrors the commands and flags of the CLI, so the setting you want i
 | **Pull Request** | `OUTPUT_FILE_NAME`, base branch, auto commit/stage/merge, linter skip, publish log, reviewer suggestions |
 | **Project** | The versioned project file: its path, the PR target base branch, and the branch that will actually be used (§1.8) |
 | **Code Review** | `OUTPUT_FILE_NAME_REVIEW`, `_FULLREVIEW`, `_FILEREVIEW` |
-| **Issue** | `OUTPUT_FILE_NAME_ISSUE`, `GITPR_ISSUE_AUTOCLOSE`, `GITPR_ISSUE_AUTOCLOSE_TIMEOUT` |
+| **Issue** | `OUTPUT_FILE_NAME_ISSUE`, `GITPR_ISSUE_AUTOCLOSE`, `GITPR_ISSUE_AUTOCLOSE_TIMEOUT`, `GITPR_ISSUE_TRANSFER`, `GITPR_ISSUE_SUBISSUE` |
 | **Blame** | `OUTPUT_FILE_NAME_BLAME` |
 | **Linter** | `OUTPUT_FILE_NAME_LINTER`, `GITPR_LINTER_TIMEOUT` |
 | **Release** | Changelog path, AI summary, auto bump, draft by default, `OUTPUT_FILE_NAME_RELEASE` |
@@ -99,6 +99,8 @@ The verdict comes from re-reading `~/.gitpr/.env` after the download, never from
 ### 1.5 Documentation Link
 
 **📚 Documentation** at the top of the right pane opens the technical documentation of the category you are looking at, and the URL is printed next to the button so you can read or copy it first.
+
+Fields that have a technical page of their own — **Transfer Issue to Another Repository** and **Ask to Create as Sub-issue** in the Issue tab — show the same **📚 Documentation** button and URL right below their description.
 
 | Category | Document |
 | --- | --- |

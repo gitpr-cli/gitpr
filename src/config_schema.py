@@ -144,6 +144,9 @@ class ConfigField:
     # Whether this field is automatically written to ~/.gitpr/.env on first run
     # with its default value if absent from the environment.
     seeded: bool = False
+    # File name of this field's page under docs/, linked from the row. "" means
+    # the field has no page of its own.
+    doc: str = ""
 
 
 @dataclass(frozen=True)
@@ -924,13 +927,27 @@ FIELDS = (
             "Stored in .gitpr/conf/gitpr.config.yml for this repository. "
             "After creating an issue with gitpr -is, opens a selector to "
             "transfer it to another repository on the same provider (GitHub "
-            "and GitLab). Disabled by default. "
-            "Docs: https://gitpr.natanfiuza.dev.br/docs/issue-transfer"
+            "and GitLab). Disabled by default."
         ),
         category="issue",
         kind=KIND_BOOL,
         default="false",
         store=STORE_PROJECT,
+        doc="issue-transfer.md",
+    ),
+    ConfigField(
+        key="GITPR_ISSUE_SUBISSUE",
+        label=__("Ask to Create as Sub-issue"),
+        description=__(
+            "Stored in .gitpr/conf/gitpr.config.yml for this repository. "
+            "When enabled, the gitpr -is form asks whether to create the "
+            "issue as a sub-issue of another issue. Disabled by default."
+        ),
+        category="issue",
+        kind=KIND_BOOL,
+        default="false",
+        store=STORE_PROJECT,
+        doc="sub-issues.md",
     ),
     # ------------------------------------------------------------------- Blame
     ConfigField(
