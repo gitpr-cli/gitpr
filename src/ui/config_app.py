@@ -140,6 +140,8 @@ _WORDS_PREFIX = "words_"
 _ROW_PREFIX = "row_"
 _ACTION_PREFIX = "act_"
 _STATUS_PREFIX = "status_"
+_DOC_OPEN_PREFIX = "docopen_"
+_DOC_URL_PREFIX = "docurl_"
 
 # --- Skills section. The prefix differs from the plain "skill_" the other
 # widgets use on purpose: a skill item's id carries the skill type, and
@@ -371,6 +373,14 @@ def _status_id(key):
     return f"{_STATUS_PREFIX}{key}"
 
 
+def _doc_open_id(key):
+    return f"{_DOC_OPEN_PREFIX}{key}"
+
+
+def _doc_url_id(key):
+    return f"{_DOC_URL_PREFIX}{key}"
+
+
 def unknown_field(key):
     """A read-only pseudo field for a key the schema does not declare."""
     return ConfigField(
@@ -511,6 +521,18 @@ class FieldRow(Vertical):
                     "", id=_status_id(self.field.key), classes="action-status"
                 )
         yield Static(self.field.description, classes="field-help")
+        if self.field.doc:
+            with Horizontal(classes="field-doc"):
+                yield Button(
+                    __("📚 Documentation"),
+                    compact=True,
+                    id=_doc_open_id(self.field.key),
+                )
+                yield Static(
+                    doc_url(self.field.doc),
+                    id=_doc_url_id(self.field.key),
+                    classes="doc-url",
+                )
         yield Static("", id=_error_id(self.field.key), classes="field-error")
 
     def _annotation(self):
@@ -710,6 +732,7 @@ class ConfigApp(App):
         padding: 0 1;
     }
     .field-actions { height: auto; margin-top: 1; }
+    .field-doc { height: auto; margin-top: 1; }
     .action-status { margin-left: 2; color: $text-muted; }
     #category_doc { height: auto; margin-bottom: 1; }
     .doc-url { margin-left: 2; color: $text-muted; }
@@ -1711,6 +1734,13 @@ class ConfigApp(App):
         widget_id = event.button.id or ""
         if widget_id == "doc_open":
             self.action_open_doc()
+            return
+        if widget_id.startswith(_DOC_OPEN_PREFIX):
+            field = FIELDS_BY_KEY.get(widget_id[len(_DOC_OPEN_PREFIX) :])
+            if field is not None and field.doc:
+                import webbrowser
+
+                webbrowser.open(doc_url(field.doc))
             return
         if widget_id == _SKILL_DOWNLOAD_ID:
             self._start_skill_download()

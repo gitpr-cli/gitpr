@@ -101,7 +101,7 @@ A interface foi desenhada para ser rápida e dispensar o uso constante do rato. 
 
 ### 4.1 Campo Issue Mãe (Associação como Sub-issue)
 
-O formulário inclui um campo opcional **Parent Issue #** por baixo do título. Introduza o número da issue mãe (ex.: `14387` ou `#14387`) para associar a issue criada como sub-issue nativa do GitHub — `gitpr -is --parent 14387` já o preenche. Indique `--remove-from-projects` para também remover a issue criada dos quadros do GitHub Projects v2. Veja [sub-issues.pt_pt.md](sub-issues.pt_pt.md).
+O formulário inclui um switch opcional **Criar como Sub-issue?** por baixo do título quando **Perguntar se Cria como Sub-issue** está ativado em `gitpr config` → **Issue** (`issue.sub_issue_enabled: true` em `.gitpr/conf/gitpr.config.yml`, ou o fallback global `GITPR_ISSUE_SUBISSUE`). Ligar o switch revela o campo opcional **Parent Issue #**; introduza o número da issue mãe (`14387`, `#14387`) ou o URL do GitHub de uma issue noutro repositório (ex.: `https://github.com/owner/repo/issues/14387`) para associar a issue criada como sub-issue nativa do GitHub. Quando o URL da issue mãe aponta para outro repositório, a pergunta de transferência é ignorada e a issue permanece no repositório atual. `gitpr -is --parent 14387` (ou `--parent <URL da issue>`) preenche o campo e liga o switch. Com o switch desligado, o formulário mostra apenas o título e o corpo. Indique `--remove-from-projects` para também remover a issue criada dos quadros do GitHub Projects v2. Veja [sub-issues.pt_pt.md](sub-issues.pt_pt.md).
 
 ---
 

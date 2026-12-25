@@ -18,6 +18,7 @@ from src.config_schema import (
     FIELDS,
     FIELDS_BY_KEY,
     GROUPS_BY_ID,
+    KIND_BOOL,
     KINDS,
     PROJECT_EFFECTIVE_PROVIDER,
     PROJECT_SCM_PROVIDER,
@@ -466,8 +467,21 @@ class TestProjectSection(unittest.TestCase):
             PROJECT_EFFECTIVE_PROVIDER, project_config.EFFECTIVE_PROVIDER_FIELD
         )
 
+    # Issue switches outside the Project category that still live in the
+    # repository file: they mirror PROJECT_* in the project store.
+    PROJECT_BACKED_ISSUE_KEYS = ("GITPR_ISSUE_TRANSFER", "GITPR_ISSUE_SUBISSUE")
+
+    def test_issue_switches_use_the_project_store(self):
+        for key in self.PROJECT_BACKED_ISSUE_KEYS:
+            self.assertEqual(FIELDS_BY_KEY[key].store, STORE_PROJECT)
+
     def test_every_other_field_stays_in_the_env_store(self):
-        others = [field.key for field in FIELDS if not field.key.startswith("PROJECT_")]
+        others = [
+            field.key
+            for field in FIELDS
+            if not field.key.startswith("PROJECT_")
+            and field.key not in self.PROJECT_BACKED_ISSUE_KEYS
+        ]
         self.assertTrue(others)
         for key in others:
             self.assertEqual(FIELDS_BY_KEY[key].store, STORE_ENV)
@@ -480,6 +494,32 @@ class TestProjectSection(unittest.TestCase):
         self.assertEqual(
             [key for key in DEFAULT_CONFIG if key.startswith("PROJECT_")], []
         )
+
+
+class TestFieldDocumentationLinks(unittest.TestCase):
+    """Fields that own a technical page link to it instead of pasting the URL."""
+
+    def test_fields_with_a_page_carry_its_file_name(self):
+        self.assertEqual(
+            FIELDS_BY_KEY["GITPR_ISSUE_TRANSFER"].doc, "issue-transfer.md"
+        )
+        self.assertEqual(FIELDS_BY_KEY["GITPR_ISSUE_SUBISSUE"].doc, "sub-issues.md")
+
+    def test_doc_carrying_fields_have_no_inline_url_in_the_description(self):
+        for field in FIELDS:
+            if field.doc:
+                self.assertNotIn(
+                    "https://",
+                    field.description,
+                    "{} embeds its docs URL in the description".format(field.key),
+                )
+
+    def test_subissue_field_sits_at_the_end_of_the_issue_tab(self):
+        issue_keys = [field.key for field in fields_of("issue")]
+        self.assertEqual(issue_keys[-1], "GITPR_ISSUE_SUBISSUE")
+        field = FIELDS_BY_KEY["GITPR_ISSUE_SUBISSUE"]
+        self.assertEqual(field.kind, KIND_BOOL)
+        self.assertEqual(field.default, "false")
 
 
 class TestSkillsSection(unittest.TestCase):

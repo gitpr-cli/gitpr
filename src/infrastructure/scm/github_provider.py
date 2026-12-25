@@ -77,6 +77,40 @@ _REMOTE_RE = re.compile(
     r"^(?:[^/@]+@)?(?P<host>[^/:]+(?::\d+)?)[:/](?P<path>.+?)(?:\.git)?/?$"
 )
 
+# GitHub issue web URL: https://github.com/owner/repo/issues/123
+_ISSUE_URL_RE = re.compile(
+    r"^https?://(?:www\.)?github\.com/"
+    r"(?P<owner>[^/]+)/(?P<name>[^/]+)/issues/(?P<number>\d+)/?$"
+)
+
+
+def parse_issue_url(url: str) -> tuple[RepoRef, int] | None:
+    """RepoRef + number for a GitHub issue web URL, or None when not one.
+
+    Query strings and fragments (e.g. ``#issuecomment-1``) are ignored, and
+    the host must be ``github.com`` — the same restriction ``parse_repo_ref``
+    places on GitHub remotes.
+    """
+    raw = (url or "").strip()
+    if not raw:
+        return None
+    for separator in ("#", "?"):
+        if separator in raw:
+            raw = raw.split(separator, 1)[0]
+    match = _ISSUE_URL_RE.match(raw)
+    if not match:
+        return None
+    number = int(match.group("number"))
+    if number <= 0:
+        return None
+    repo = RepoRef(
+        raw=url.strip(),
+        workspace=match.group("owner"),
+        name=match.group("name"),
+        provider="github",
+    )
+    return repo, number
+
 
 class GitHubProvider(ScmProvider):
     """GitHub (github.com SaaS and GitHub Enterprise base_urls)."""
@@ -639,9 +673,16 @@ class GitHubProvider(ScmProvider):
         parent_number: int,
         child_number: int,
         timeout: int = 15,
+        parent_repo: RepoRef | None = None,
     ) -> None:
-        """Link *child_number* as a native sub-issue of *parent_number* via GraphQL."""
-        parent_id = self._resolve_issue_node_id(repo, parent_number, timeout=timeout)
+        """Link *child_number* as a native sub-issue of *parent_number* via GraphQL.
+
+        *parent_repo* (default *repo*) lets the parent live in another
+        repository on the same GitHub host.
+        """
+        parent_id = self._resolve_issue_node_id(
+            parent_repo or repo, parent_number, timeout=timeout
+        )
         child_id = self._resolve_issue_node_id(repo, child_number, timeout=timeout)
         self._graphql(
             """

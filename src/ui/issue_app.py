@@ -1,12 +1,15 @@
 from datetime import datetime
 import time
 from textual.app import App, ComposeResult
-from textual.widgets import Header, Footer, Input, TextArea, Label
+from textual.widgets import Header, Footer, Input, TextArea, Label, Switch
 from textual.containers import Vertical
 from textual.binding import Binding
 
 from src.core import get_current_branch, get_doc_url, resolve_output_path
-from src.project_config import resolve_issue_transfer_enabled
+from src.project_config import (
+    resolve_issue_subissue_enabled,
+    resolve_issue_transfer_enabled,
+)
 from src.infrastructure.scm import (
     IssueRequest,
     RepoRef,
@@ -15,6 +18,7 @@ from src.infrastructure.scm import (
     TransferTargetRepo,
     provider_display_name,
     provider_is_github,
+    parse_issue_url,
     resolve_scm_provider,
 )
 from src.issue_autoclose.issue_registry import GITIGNORE_ENTRY
@@ -52,7 +56,7 @@ class IssueApp(App):
         repo_ref=None,
         record_in_registry: bool = True,
         learn_more_doc: str | None = None,
-        parent_issue: int | None = None,
+        parent_issue: int | str | None = None,
         remove_from_projects: bool = False,
         project_cleanup_delay: float = 2.5,
         **kwargs,
@@ -63,7 +67,11 @@ class IssueApp(App):
         self.github_token = github_token
         self.record_in_registry = record_in_registry
         self.learn_more_doc = learn_more_doc
-        self.parent_issue = parent_issue if parent_issue and parent_issue > 0 else None
+        self._parent_prefill = (
+            str(parent_issue) if parent_issue not in (None, "") else ""
+        )
+        parsed_parent, parsed_parent_repo = self._parse_parent_value(parent_issue)
+        self.parent_issue = parsed_parent
         self.remove_from_projects = bool(remove_from_projects)
         self.project_cleanup_delay = max(0.0, float(project_cleanup_delay))
         # Multi-forge SCM client (same fallback contract as PrPublishApp).
@@ -82,12 +90,16 @@ class IssueApp(App):
             )
         self.provider = provider
         self.repo_ref = repo_ref
+        self._initial_parent_repo = self._normalize_parent_repo(parsed_parent_repo)
         self.final_action = None
         self.final_message = ""
         self.needs_new_token = False
         self._pending_issue_result = None
         self._pending_issue_title = ""
         self._pending_parent_issue = self.parent_issue
+        self._pending_parent_repo = self._initial_parent_repo
+        self._subissue_switch_enabled = resolve_issue_subissue_enabled()
+        self._subissue_parent_invalid = False
 
         branch = get_current_branch()
         self.branch = branch
@@ -101,16 +113,47 @@ class IssueApp(App):
             yield Label(__("📌 Issue Title"))
             yield Input(value=self.issue_data.get("titulo", ""), id="issue_title")
 
-            yield Label(__("🔗 Parent Issue # (optional Sub-issue)"))
-            yield Input(
-                value=str(self.parent_issue) if self.parent_issue else "",
-                placeholder=__("Optional: parent issue number (e.g. 123)"),
-                id="parent_issue",
-            )
+            show_switch = self._subissue_switch_enabled
+            show_parent = show_switch or self.parent_issue is not None
+            if show_switch:
+                yield Label(__("🔗 Create as Sub-issue?"))
+                yield Switch(
+                    value=self.parent_issue is not None, id="create_sub_issue"
+                )
+            if show_parent:
+                parent_box = Vertical(id="parent_issue_box")
+                parent_box.display = not show_switch or self.parent_issue is not None
+                with parent_box:
+                    yield Label(__("🔗 Parent Issue # (optional Sub-issue)"))
+                    yield Input(
+                        value=self._parent_prefill,
+                        placeholder=__(
+                            "Optional: parent issue number or URL (e.g. 123 or https://github.com/owner/repo/issues/123)"
+                        ),
+                        id="parent_issue",
+                    )
 
             yield Label(__("📝 Issue Body"))
             yield TextArea(text=self.issue_data.get("corpo", ""), id="issue_body")
         yield Footer()
+
+    def on_switch_changed(self, event: Switch.Changed) -> None:
+        """Reveals or hides the parent issue field with the sub-issue switch."""
+        if event.switch.id == "create_sub_issue":
+            self._set_parent_box_visible(event.value)
+
+    def _set_parent_box_visible(self, visible: bool) -> None:
+        try:
+            self.query_one("#parent_issue_box", Vertical).display = visible
+        except Exception:
+            pass
+
+    def _subissue_switch_on(self) -> bool:
+        """True when the form's sub-issue switch asks for a parent link."""
+        try:
+            return bool(self.query_one("#create_sub_issue", Switch).value)
+        except Exception:
+            return False
 
     def action_show_help(self):
         """F1 button action: Displays the help modal."""
@@ -153,7 +196,9 @@ class IssueApp(App):
 
         title_input = self.query_one("#issue_title", Input)
         body_input = self.query_one("#issue_body", TextArea)
-        self._pending_parent_issue = self._parse_parent_input()
+        self._pending_parent_issue, self._pending_parent_repo = (
+            self._requested_parent_issue()
+        )
         provider_name = getattr(self.provider, "name", "github") if self.provider else "github"
         metric_cmd = f"issue:{provider_name}_create"
 
@@ -195,7 +240,15 @@ class IssueApp(App):
                 command=metric_cmd, status="success", provider=provider_name
             )
 
-            if resolve_issue_transfer_enabled() and self.provider is not None:
+            cross_repo_parent = (
+                self._pending_parent_issue is not None
+                and self._pending_parent_repo is not None
+            )
+            if (
+                not cross_repo_parent
+                and resolve_issue_transfer_enabled()
+                and self.provider is not None
+            ):
                 try:
                     repos = self.provider.list_transferable_repos(self.repo_ref)
                 except ScmNotSupportedError:
@@ -298,31 +351,82 @@ class IssueApp(App):
 
         self.exit()
 
-    def _parse_parent_input(self) -> int | None:
+    @staticmethod
+    def _parse_parent_value(raw) -> tuple[int | None, RepoRef | None]:
+        """Parse a parent issue number, #number, or GitHub issue URL."""
+        if isinstance(raw, int):
+            return (raw, None) if raw > 0 else (None, None)
+        text = str(raw or "").strip()
+        if not text:
+            return None, None
+        if "://" in text:
+            parsed = parse_issue_url(text)
+            if parsed is None:
+                return None, None
+            repo, number = parsed
+            return number, repo
+        try:
+            num = int(text.lstrip("#"))
+        except ValueError:
+            return None, None
+        return (num, None) if num > 0 else (None, None)
+
+    def _normalize_parent_repo(self, repo: RepoRef | None) -> RepoRef | None:
+        """Treat a parent URL pointing at the current repository as same-repo."""
+        if repo is None:
+            return None
+        if (
+            self.repo_ref is not None
+            and repo.display.lower() == self.repo_ref.display.lower()
+        ):
+            return None
+        return repo
+
+    def _parse_parent_input(self) -> tuple[int | None, RepoRef | None]:
         """Read and validate the optional #parent_issue widget value."""
         try:
-            raw = self.query_one("#parent_issue", Input).value.strip().lstrip("#")
+            raw = self.query_one("#parent_issue", Input).value
         except Exception:
-            return self.parent_issue
-        if not raw:
-            return None
-        try:
-            num = int(raw)
-            return num if num > 0 else None
-        except ValueError:
-            return None
+            return self.parent_issue, self._initial_parent_repo
+        return self._parse_parent_value(raw)
+
+    def _requested_parent_issue(self) -> tuple[int | None, RepoRef | None]:
+        """Parent number and repo the form asks to link, or (None, None)."""
+        if self._subissue_switch_enabled and not self._subissue_switch_on():
+            self._subissue_parent_invalid = False
+            return None, None
+        parent, parent_repo = self._parse_parent_input()
+        parent_repo = self._normalize_parent_repo(parent_repo)
+        self._subissue_parent_invalid = (
+            self._subissue_switch_enabled and parent is None
+        )
+        return parent, parent_repo
 
     def _link_sub_issue_if_requested(self, result, dest_ref: RepoRef) -> None:
         """Link the created issue to a parent issue and optionally clear Project items."""
         if self.provider is None:
             return
         parent_num = self._pending_parent_issue
+        parent_repo = self._pending_parent_repo
         if parent_num:
+            parent_ref = (
+                f"{parent_repo.display}#{parent_num}"
+                if parent_repo is not None
+                else f"#{parent_num}"
+            )
             try:
-                self.provider.add_sub_issue(dest_ref, parent_num, result.number)
+                if parent_repo is not None:
+                    self.provider.add_sub_issue(
+                        dest_ref,
+                        parent_num,
+                        result.number,
+                        parent_repo=parent_repo,
+                    )
+                else:
+                    self.provider.add_sub_issue(dest_ref, parent_num, result.number)
                 self.final_message += "\n" + __(
-                    "🔗 Linked as sub-issue of #{parent_number}",
-                    parent_number=parent_num,
+                    "🔗 Linked as sub-issue of {parent_ref}",
+                    parent_ref=parent_ref,
                 )
             except ScmNotSupportedError as exc:
                 self.final_message += "\n\n" + __(
@@ -331,10 +435,14 @@ class IssueApp(App):
                 )
             except ScmProviderError as exc:
                 self.final_message += "\n\n" + __(
-                    "⚠️ Issue created, but failed to link as sub-issue of #{parent_number}: {error}",
-                    parent_number=parent_num,
+                    "⚠️ Issue created, but failed to link as sub-issue of {parent_ref}: {error}",
+                    parent_ref=parent_ref,
                     error=exc.message,
                 )
+        elif self._subissue_parent_invalid:
+            self.final_message += "\n\n" + __(
+                "⚠️ Sub-issue requested, but the parent issue number or URL is missing or invalid; the issue was created without the link."
+            )
         if self.remove_from_projects:
             try:
                 removed = 0

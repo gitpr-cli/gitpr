@@ -499,6 +499,17 @@ def issue_transfer_enabled():
     return raw in ("true", "1", "yes", "on", "y")
 
 
+def issue_subissue_enabled():
+    """Returns True when gitpr -is may ask for a parent sub-issue.
+
+    Opt-in: disabled by default so the issue form keeps only title and body
+    unless GITPR_ISSUE_SUBISSUE=true (or the project file enables it).
+    """
+    load_dotenv(ENV_FILE)
+    raw = (os.getenv("GITPR_ISSUE_SUBISSUE") or "").strip().lower()
+    return raw in ("true", "1", "yes", "on", "y")
+
+
 def get_issue_autoclose_timeout():
     """Returns the forge read timeout in seconds (default 5)."""
     return _env_positive_int("GITPR_ISSUE_AUTOCLOSE_TIMEOUT", 5)

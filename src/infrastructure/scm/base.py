@@ -388,8 +388,13 @@ class ScmProvider(ABC):
         parent_number: int,
         child_number: int,
         timeout: int = 15,
+        parent_repo: RepoRef | None = None,
     ) -> None:
-        """Link *child_number* as a native sub-issue of *parent_number*."""
+        """Link *child_number* of *repo* as a sub-issue of *parent_number*.
+
+        *parent_repo* (default *repo*) lets the parent live in another
+        repository.
+        """
         raise ScmNotSupportedError(
             self.name,
             __("This forge does not support native sub-issues."),

@@ -363,7 +363,7 @@ HELP_MAP: dict[str, dict[str, str]] = {
         "url": get_doc_url("sub-issues.md"),
         "title": __("Link as a GitHub Sub-issue (--parent)"),
         "description": __(
-            "Modifier for --issue (-is): links the created issue as a native GitHub sub-issue of the given parent issue number. Can be typed in the TUI's Parent Issue # field or preset via gitpr -is --parent 123."
+            "Modifier for --issue (-is): links the created issue as a native GitHub sub-issue of the given parent issue number or GitHub issue URL (including an issue in another repository). Can be typed in the TUI's Parent Issue # field or preset via gitpr -is --parent 123 or --parent https://github.com/owner/repo/issues/123."
         ),
     },
     "remove-from-projects": {
@@ -1050,9 +1050,11 @@ def _resolve_pr_target(base, quiet):
 )
 @click.option(
     "--parent",
-    type=int,
+    type=str,
     default=None,
-    help=__("Modifier for --issue (-is): parent issue number to link as a GitHub sub-issue."),
+    help=__(
+        "Modifier for --issue (-is): parent issue number or GitHub issue URL to link as a GitHub sub-issue."
+    ),
 )
 @click.option(
     "--remove-from-projects",
