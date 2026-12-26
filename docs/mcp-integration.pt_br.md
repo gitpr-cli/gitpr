@@ -91,7 +91,12 @@ de API funcionam sem prompts interativos.
 | `run_linter` | Linter estático baseado nas regras do `.gitpr.linter.yml` |
 | `analyze_blame` | Git blame + classificação IA (ORIGIN vs REFACTORING) |
 | `generate_issue` | Issue estruturada a partir de diff, histórico ou contexto de blame |
+| `list_fix_candidates` | Candidatos de correção da última revisão de código: cada achado com o patch que o corrige, sua classificação de segurança e seu id (somente leitura — nenhum patch é aplicado) |
+| `review_remote_pr` | Revisão com IA de um pull request já aberto na forge, buscado pelo número sem fazer checkout da branch (somente leitura — nada é publicado) |
 | `get_baseline_status` | Resumo do baseline técnico: entradas por status, regras mais ruidosas, dívida aceita e vencida, estado do checksum (somente leitura — nunca roda o linter, nunca grava) |
+| `get_usage_metrics` | Ledger local de uso em uma janela: execuções, custo por modelo, módulos tocados, provedores e taxas de qualidade (somente leitura) |
+| `run_check` | Pipeline unificado `gitpr check` (linter, bridges externos, varredura de segredos, pontuação de risco, baseline, revisão de IA opcional) em JSON estruturado |
+| `publish_pull_request` | Publica um Pull Request na forge SCM configurada com título e corpo explícitos (nunca faz commit ou push automaticamente) |
 
 ## Recursos Disponíveis
 
@@ -104,6 +109,8 @@ de API funcionam sem prompts interativos.
 | `skill://filereview` | Instruções de IA personalizadas para auditorias de arquivos |
 | `skill://issue` | Instruções de IA personalizadas para geração de issues |
 | `skill://blame` | Instruções de IA personalizadas para análise de blame |
+| `skill://release` | Instruções de IA personalizadas para notas de release |
+| `skill://fix` | Instruções de IA personalizadas para patches de correção |
 | `linter://config` | Regras YAML do linter (`.gitpr.linter.yml`) |
 | `baseline://summary` | O resumo do baseline em JSON — a mesma resposta que a tool `get_baseline_status` devolve |
 

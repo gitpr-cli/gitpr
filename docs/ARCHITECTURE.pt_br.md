@@ -23,8 +23,8 @@ O objetivo principal do GitPR é eliminar trabalho repetitivo e garantir um padr
 * **⚡ Linter Estático Local (`-l` / `--linter`):** Motor ultra-rápido de Expressões Regulares (Regex) que roda localmente para detectar erros óbvios (ex.: console.log, chaves hardcoded) sem gastar tokens de IA. Inclui o ruleset embutido de varredura de segredos (`security_ruleset.py`) e suporta **linters externos** (ESLint, PHPCS, Stylelint como bridges Checkstyle, além de Semgrep, Gitleaks e Bandit) — configurados por um assistente interativo (`--linter-setup`).
 * **🪝 Integração com Git Hooks (`-ih` / `--installhooks`):** Injeta o GitPR no ciclo natural do Git, executando o Linter no pre-commit ou sugerindo mensagens no prepare-commit-msg. Instala **5 hooks** (pre-commit, prepare-commit-msg, pre-push, post-checkout, post-merge) com **auto-sync versionado e localizado** (EN, PT-BR, PT-PT, ES, FR).
 * **🗿 Arqueologia de Código (`-b` / `--blame`):** Rastreia a origem de uma regra de negócio com `git blame` + IA (profundidade máxima de 4 commits pais), classificando cada commit como **ORIGIN** ou **REFACTORING** e gerando uma linha do tempo com resumo executivo.
-* **📋 Issues Padronizadas (`-is` / `--issue`):** Gera um rascunho de Issue no formato **What / Why / Where / How** e abre uma TUI para edição ou publicação via API da forge configurada (GitHub, GitLab, Bitbucket; Azure DevOps não tem endpoint universal de issues — salva localmente). Possui **4 motores de contexto**: diff (padrão), histórico da branch (`-ht`), blame (`-b arquivo:linhas`) e Pull Requests existentes (`--pr`).
-* **🔗 Sub-issues Nativas do GitHub e Limpeza de Projetos (`-is --parent N --remove-from-projects`):** Vincula a issue criada como sub-issue nativa do GitHub (mutation GraphQL `addSubIssue`) e opcionalmente a remove de todos os quadros GitHub Projects v2 em que foi adicionada automaticamente. Ambas as etapas são operações independentes com degradação graciosa em forges não suportadas.
+* **📋 Issues Padronizadas (`-is` / `--issue`):** Gera um rascunho de Issue no formato **What / Why / Where / How** e abre uma TUI para edição ou publicação via API da forge configurada (GitHub, GitLab, Bitbucket; Azure DevOps não tem endpoint universal de issues — salva localmente). Possui **4 motores de contexto**: diff (padrão), histórico da branch (`-ht`), blame (`-b file:lines`) e Pull Requests existentes (`--pr`).
+* **🔗 Sub-issues Nativas do GitHub e Limpeza de Projetos (`-is --parent N|#N|URL --remove-from-projects`):** Vincula a issue criada como sub-issue nativa do GitHub (mutation GraphQL `addSubIssue`) de uma issue pai informada como número, `#number` ou URL de issue do GitHub (inclusive uma issue de outro repositório), e opcionalmente a remove de todos os quadros GitHub Projects v2 em que foi adicionada automaticamente (após aguardar a automação do GitHub Projects). A pergunta de sub-issue no formulário é opt-in (`issue.sub_issue_enabled` / `GITPR_ISSUE_SUBISSUE`; `--parent` a força ativada); ambas as etapas são operações independentes com degradação graciosa em forges não suportadas.
 * **🔁 Issue Retroativa de um Pull Request (`-is --pr [number]`):** Documenta um Pull Request existente como Issue retroativa padronizada (metadados, descrição e diff), com um seletor interativo de PR quando o número é omitido.
 * **📦 Transferência de Issue entre Repositórios:** Após criar uma issue com `gitpr -is`, abre opcionalmente um seletor para transferi-la para outro repositório do mesmo provedor (GitHub e GitLab), habilitado via `.gitpr/conf/gitpr.config.yml`.
 * **📌 Fechamento Automático de Issue (`--close-issue` / `--no-close-issue`):** Lembra a issue criada por `gitpr -is` e oferece adicionar `close #N` na descrição do próximo Pull Request, multi-forge, com registro auditável por repositório.
@@ -45,7 +45,8 @@ O objetivo principal do GitPR é eliminar trabalho repetitivo e garantir um padr
 * **💬 Chat de Pair-Programming (`-ch` / `--chat`):** TUI interativa onde a IA vê o diff atual e mantém uma conversa contextual, com memória por branch, comandos slash (`/explain`, `/tests`, `/optimize`, `/clear`), auto-patch e exportação de sessão.
 * **🔌 Servidor MCP (`--mcp` / `gitpr-mcp`):** Expõe todas as capacidades de IA como **18 ferramentas**, **19 recursos** e **7 prompts** para editores compatíveis com MCP (VS Code, Cursor, Claude Desktop, Zed, Claude Code). Instalação automática via `gitpr-mcp --install <editor|auto>`. Invocação direta sem servidor persistente: `gitpr-mcp --tool <name> --tool-args '{...}'` — JSON em stdout, diagnósticos em stderr (seguro para pipes, scripts e CI).
 * **📊 Métricas e Telemetria Local (`gitpr metrics`):** Ledger offline de uso — uma linha SQLite por comando executado (comando, status, provedor, modelo, tokens, duração, autor, módulos) — com exportação CSV/JSON, merge de bundles, dashboard TUI com gráficos ASCII e janelas de tempo configuráveis, tudo com escopo por repositório.
-* **🧙 Assistente de Setup (`--install`):** Configuração guiada em 4 passos — templates de skill, git hooks, configuração MCP nos editores detectados e verificação da API key do provedor de IA.
+* **🧙 Assistente de Setup (`--install`):** Configuração guiada em 5 passos — configuração local do projeto, templates de skill e linter, git hooks, configuração MCP nos editores detectados e verificação da API key do provedor de IA.
+* **🌱 Semeadura da Configuração do Projeto (`gitpr seed` / `--seed`):** Cria `.gitpr/conf/gitpr.config.yml` e `.gitpr/conf/gitpr.smart-excludes.json` sem percorrer o assistente de setup interativo.
 * **🪄 Assistente de Forge SCM (`--init`):** Detecta a forge do repositório pelo remote origin (GitHub, GitLab, Bitbucket Cloud, Azure DevOps), coleta extras do provedor e o token de acesso, valida-o contra a API da forge e persiste a configuração — somente em caso de sucesso: o token criptografado no slot da própria forge (`GITLAB_TOKEN_ENCRYPTED`, …), mais um override `scm.provider` no arquivo do projeto apenas quando a forge escolhida não é a detectada.
 * **🔎 Status de Arquivos (`--status`):** Lista arquivos não commitados categorizados (novos / modificados / deletados) — rápido, sem IA e sem rede.
 * **🧩 Sistema de Plugins (`--plugins`):** Packs globais de regras de linter (`~/.gitpr/plugins/linter/*.yml`) e prompts MCP (`~/.gitpr/plugins/prompts/*.md`) aplicados aditivamente em todos os projetos.
@@ -76,7 +77,11 @@ Em vez de fixar os *prompts* da IA no código Python, o GitPR usa um sistema de 
 * `.gitpr.blame.md`
 * `.gitpr.release.md` (com front matter YAML `language:` lido por `skill_frontmatter.py`)
 * `.gitpr.fix.md`
-* `.gitpr.linter.yml`
+* `.gitpr.tests.md`
+* `.gitpr.explain.md`
+* `.gitpr.mentor.md`
+* `gitpr.linter.yml` — não é uma skill: é o catálogo de regras do linter
+* `.gitpr.risk.yml` — não é uma skill: é a configuração de regras de pontuação de risco
 
 Isso permite que cada time adapte a "personalidade" e as regras de negócio da IA sem alterar uma única linha do código-fonte da ferramenta. Os arquivos vivem em `.gitpr/skill/` (com migração automática dos caminhos legados da raiz do projeto).
 
@@ -144,7 +149,7 @@ As interfaces visuais vivem em `src/ui/` e seguem padrões comuns: estado retorn
 
 ### **15. Motor de Internacionalização (__())**
 
-`src/i18n.py` implementa um motor inspirado no helper `__()` do Laravel: chaves em inglês no código, traduções em JSON (`~/.gitpr/langs/{lang}.json`) baixadas OTA quando o idioma muda, fallback para o próprio texto em inglês e suporte a placeholders nomeados. Idiomas: EN, PT-BR, PT-PT, ES, FR. Todas as strings voltadas ao usuário — CLI, TUI, erros de provedor e ajuda contextual — passam por `__()`.
+`src/i18n.py` implementa um motor inspirado no helper `__()` do Laravel: chaves em inglês no código, traduções em JSON (`~/.gitpr/langs/{lang}.json`) baixadas OTA quando o idioma muda, fallback para o próprio texto em inglês e suporte a placeholders nomeados. Idiomas: EN, PT-BR, PT-PT, ES, FR. Todas as strings voltadas ao usuário — CLI, TUI, erros de provedor e ajuda contextual — passam por `__()`. O invariante é imposto pela guarda AST `TestDisplayedTextUsesI18n` em `tests/test_i18n.py`: toda chave passada a `__()` deve ser um literal de string e literais nos pontos de exibição de CLI/TUI/SCM/MCP devem ser envolvidos em `__()` (apenas uma pequena allowlist de fragmentos de formatação é isenta). Os seis catálogos em `langs/` (`pt_br`, `pt_pt`, `es_es`, `es`, `fr_fr`, `fr`) são mantidos com conjuntos de chaves idênticos por `tests/sync_i18n.py` (`es` espelha `es_es`, `fr` espelha `fr_fr`). Os termos técnicos de status `ORIGIN`/`REFACTORING` em `blame_engine.py` permanecem sem tradução de propósito.
 
 ### **16. Version Markers (Recursos OTA)**
 
@@ -186,7 +191,7 @@ pull_request:
 * **Semeadura** — o arquivo é criado na primeira invocação dentro de um repositório e por `--install`, e nunca é sobrescrito. `GITPR_SKIP_PROJECT_CONFIG_SEED` desativa esse comportamento (suíte de testes).
 * **Validação** — `verify_remote_base()` recusa um alvo ausente no `origin` (com o comando `git fetch` a executar) e, antes disso, um alvo igual à branch em checkout, levantando `CurrentBranchError` — um `BaseBranchError` mais estreito, para que o CLI e o mapeamento de erros do MCP continuem funcionando sem mudanças.
 * **Reparo** — uma publicação interativa (sem `--base`, stdin tty, sem `--quiet`) cujo alvo do projeto é a branch atual abre `src/ui/pr_base_app.py::BaseBranchPromptApp`, grava a branch escolhida no arquivo do projeto e resolve novamente. `--quiet`, stdin não interativo e `--base` explícito mantêm o erro em vez de reescrever o repositório.
-* **TUI de configuração** — `gitpr config` ganhou uma categoria **Project** respaldada por `ConfigField.store` (`STORE_ENV` / `STORE_PROJECT`). A linha da branch é um picker sobre `list_branches()` (branches locais mais `origin/*`, `origin/HEAD` excluído) que nunca oferece a branch atual, rotula um valor atual armazenado como **(current branch)** e recusa uma edição que o gravaria.
+* **TUI de configuração** — `gitpr config` ganhou uma categoria **Project** respaldada por `ConfigField.store` (`STORE_ENV` / `STORE_PROJECT`). A linha da branch é um picker sobre `list_branches()` (branches locais mais `origin/*`, `origin/HEAD` excluído) que nunca oferece a branch atual, rotula um valor atual armazenado como **(current branch)** e recusa uma edição que o gravaria. Cada campo também pode carregar um link de documentação próprio: `ConfigField.doc` alimenta o botão `📚 Documentation` e a linha de link renderizada por `FieldRow` com uma URL sensível ao idioma (`config-tui.md` §1.5).
 * O arquivo do projeto controla **apenas o alvo do PR**: a base do diff da IA continua sendo a branch padrão detectada. Essa divisão é dívida conhecida, registrada em [ADR-0016](adr/0016-project-local-pr-base.md).
 
 ### **21. Subpacote Fix (src/fix/, gitpr fix)**
@@ -226,10 +231,10 @@ O subcomando `gitpr release` (ADR-0003 / ADR-0004) ancora o intervalo de commits
 O comando `-is` ganhou uma família de funcionalidades que compartilham a TUI `IssueApp` e o contrato de issues do `ScmProvider`:
 
 * **Issues retroativas de PRs (`--pr`)** — `src/ui/pr_picker_app.py` lista pull requests via `list_pull_requests()` paginado; os metadados, a descrição e o diff do PR alimentam o motor de contexto de issue (`issue-by-pr.md`).
-* **Transferência entre repositórios** — `src/ui/transfer_issue_screen.py` e os métodos de transferência do provider movem uma issue recém-criada para outro repositório da mesma forge (GitHub e GitLab), rastreada pela configuração de projeto `issue.transfer_enabled` (`issue-transfer.md`).
-* **Sub-issues nativas do GitHub (`--parent`, `--remove-from-projects`)** — `GitHubProvider.add_sub_issue()` resolve node IDs GraphQL e executa `addSubIssue`; `remove_issue_from_projects()` pagina `projectItems` e chama `deleteProjectV2Item`; linkagem e limpeza rodam como **operações independentes** com degradação graciosa (`sub-issues.md`).
+* **Transferência entre repositórios** — `src/ui/transfer_issue_screen.py` e os métodos de transferência do provider movem uma issue recém-criada para outro repositório da mesma forge (GitHub e GitLab), rastreada pela configuração de projeto `issue.transfer_enabled` com fallback global `GITPR_ISSUE_TRANSFER` (`issue-transfer.md`).
+* **Sub-issues nativas do GitHub (`--parent`, `--remove-from-projects`)** — `parse_issue_url()` (exportado por `src/infrastructure/scm/`) aceita um número, `#number` ou URL de issue do GitHub (inclusive de outro repositório); `GitHubProvider.add_sub_issue(parent_repo=...)` resolve o node ID da issue pai nesse repositório e executa `addSubIssue`. O switch `#create_sub_issue` do formulário é opt-in (`issue.sub_issue_enabled` / `GITPR_ISSUE_SUBISSUE`) e revela o campo `#parent_issue`; uma URL de issue pai de outro repositório dispensa a `TransferIssueScreen`, mantendo a issue no repositório atual. `remove_issue_from_projects()` pagina `projectItems` e chama `deleteProjectV2Item`, aguardando a automação do GitHub Projects (`project_cleanup_delay`, 2,5 s, 2 passadas); linkagem e limpeza rodam como **operações independentes** com degradação graciosa (`sub-issues.md`).
 * **Fechamento automático de issue** — `src/issue_autoclose/` mantém um registro por repositório, resolve a issue a fechar e insere a linha de fechamento na próxima descrição de PR (ADR-0020 a ADR-0027, multi-forge pelo ADR-0027).
-* **Invariantes compartilhadas** — forges não-GitHub levantam `ScmNotSupportedError` em vez de falhar o fluxo; `--parent` e `--remove-from-projects` são modificadores de `--issue` e geram erro de uso quando usados sozinhos.
+* **Invariantes compartilhadas** — forges não-GitHub levantam `ScmNotSupportedError` em vez de falhar o fluxo; `--parent` força a ativação do switch de sub-issue, e uma issue pai ausente ou inválida apenas emite um aviso — a issue é criada mesmo assim; `--parent` e `--remove-from-projects` são modificadores de `--issue` e geram erro de uso quando usados sozinhos.
 
 ### **26. Pipeline de Qualidade e Arquitetura em Camadas**
 
@@ -287,7 +292,7 @@ src/
 ├── main.py                 # CLI (Click) — roteamento de comandos e flags
 ├── core.py                 # Orquestração — ops git, prompts de IA, cache, skills, hooks
 ├── config.py               # Configuração, .env, API keys, modelos, plugins
-├── config_schema.py        # Schema declarativo de `gitpr config` (campos, categorias, stores)
+├── config_schema.py        # Schema declarativo de `gitpr config` (campos, categorias, stores, links de documentação por campo)
 ├── project_config.py       # Config do projeto (.gitpr/conf/gitpr.config.yml): seed, resolver, validar
 ├── scm_settings.py         # Resolução de forge por repositório e slots de credencial
 ├── security.py             # Criptografia Fernet (API keys em repouso)
@@ -348,7 +353,7 @@ src/
 ├── updater.py              # Checagem de versão (PyPI), bloqueio de update obrigatório e version markers
 └── ui/                     # Subpacote: componentes TUI (Textual)
     ├── config_app.py       # TUI de `gitpr config` (stores env + projeto)
-    ├── issue_app.py        # TUI de edição e publicação de issue (campo de issue pai)
+    ├── issue_app.py        # TUI de edição e publicação de issue (switch de sub-issue condicionado à config, campo de issue pai por número/URL)
     ├── pr_picker_app.py    # Seletor de PR para issue retroativa
     ├── transfer_issue_screen.py # Tela de transferência de issue entre repositórios
     ├── commit_app.py       # TUI de mensagem de commit

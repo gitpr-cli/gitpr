@@ -21,7 +21,6 @@ _PARITY_EXCEPTIONS = {
     "git-status": "fences 14 vs 14 (pt_br) / 8",
     "linter-regras-customizadas": "headings 16 vs 14 (pt_br) / 10, table rows 9 vs 0 in three languages",
     "mentor-mode": "headings 6 vs 4, table rows 11 vs 4, bullets 3 vs 0 (pt_pt/es_es/fr_fr)",
-    "skill-template": "table rows 20 vs 18",
 }
 
 _HEADING_RE = re.compile(r"^(#{1,6})\s")

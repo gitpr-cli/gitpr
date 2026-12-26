@@ -23,7 +23,12 @@ This command creates the following files in the project's `.gitpr/skill/` folder
 | `.gitpr.issue.md` | Structure and detail for Issue generation |
 | `.gitpr.blame.md` | Focus of archaeological code analysis |
 | `.gitpr.release.md` | Rules for the AI executive summary of `gitpr release` |
-| `.gitpr.linter.yml` | Regex rules for static validation |
+| `.gitpr.fix.md` | Rules for turning review findings into patches (`gitpr fix`) |
+| `.gitpr.tests.md` | Rules for AI test suite generation (`gitpr tests generate`) |
+| `.gitpr.explain.md` | Rules for the reviewer guide (`gitpr explain`) |
+| `.gitpr.mentor.md` | Pedagogical rules for explaining findings (`gitpr mentor`) |
+
+**Note:** `.gitpr.linter.yml` is not a skill — it is the linter rule catalogue, loaded by the linter engine and never as an AI persona ([Custom Linter Rules](linter-regras-customizadas.md)).
 
 > **Important:** The `--skill` command **never overwrites** existing local files. If a `.gitpr.*.md` already exists, it is preserved.
 
@@ -42,7 +47,10 @@ Each GitPR command automatically looks for the corresponding skill file:
 | `gitpr -is` | `.gitpr.issue.md` |
 | `gitpr -b file` | `.gitpr.blame.md` |
 | `gitpr release` | `.gitpr.release.md` |
-| `gitpr -l` / `gitpr -r` | `.gitpr.linter.yml` |
+| `gitpr fix` | `.gitpr.fix.md` |
+| `gitpr tests generate` | `.gitpr.tests.md` |
+| `gitpr explain` | `.gitpr.explain.md` |
+| `gitpr mentor` | `.gitpr.mentor.md` |
 
 If the skill file does not exist, GitPR uses a default internal template.
 
@@ -83,7 +91,7 @@ The `--skill` command downloads the latest version of each template from the off
 
 `gitpr config` has a **Skills** section that lists these same files and opens each one in an editor, so a rule can be adjusted without leaving the terminal ([Interactive Configuration Screen](config-tui.md), §1.7).
 
-- One entry per skill GitPR supports — the seven `.gitpr.*.md` files of section 1 above.
+- One entry per skill GitPR supports — the eleven `.gitpr.*.md` files of section 1 above.
 - A skill the project does not have yet is listed as **not in this project**, with a **📥 Download the template** button that fetches the published template for your interface language.
 - `F2` writes the edited skills together with the `.env` settings; `Ctrl+R` inside the pane drops the edit and restores the text on disk.
 - Each file keeps the line endings it already had, so saving never turns an untouched line into a change.

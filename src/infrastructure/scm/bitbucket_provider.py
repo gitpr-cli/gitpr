@@ -113,7 +113,11 @@ class BitbucketProvider(ScmProvider):
         match = _BITBUCKET_RE.match(url)
         if not match:
             raise ValueError(
-                f"Could not parse Bitbucket repository from remote URL: {remote_url}"
+                __(
+                    "Could not parse {provider} repository from remote URL: {remote_url}",
+                    provider="Bitbucket",
+                    remote_url=remote_url,
+                )
             )
         return RepoRef(
             raw=remote_url,

@@ -34,6 +34,7 @@ external_linters:
   - name: "ESLint (JavaScript/TypeScript)"
     extensions: ["js", "ts", "vue", "jsx", "tsx"]
     command: "npx eslint --format checkstyle"
+```
 
 ## ---
 
@@ -56,6 +57,7 @@ Veja como configurar uma regra no Laravel (PHP) para impedir isto:
     regex: 'Route::\[a-zA-Z\]+\\s\*\\(\\s\*\[''"\](get|get-|busca|buscar|procura|procurar|pesquisa|pesquisar|lista|listar)'  
     message: "🚨 URI inadequada em {file\_name} (Linha {line\_number}). Evite verbos como 'buscar' ou 'listar' na URL. Use o padrão RESTful."  
     ignore\_comments: true
+```
 
 #### **Dissecar a Regex acima:**
 
@@ -80,6 +82,7 @@ Para perceber como criar as suas, veja como esta foi construída peça por peça
     regex: '\\b(dd|dump|var\_dump|print\_r)\\s\*\\('  
     message: "🚨 Código de debug esquecido ({file\_name}, Linha {line\_number})."  
     ignore\_comments: true
+```
 
 *Dica Regex:* O \b (Word Boundary) garante que a palavra seja exata. Ele apanha o comando dd(), mas ignora a palavra add(), evitando falsos positivos.
 
@@ -92,6 +95,7 @@ Para perceber como criar as suas, veja como esta foi construída peça por peça
     regex: 'console\\.(log|debug|info)\\s\*\\('  
     message: "🚨 Uso de console.log não permitido em produção ({file\_name}, Linha {line\_number})."  
     ignore\_comments: true
+```
 
 *Dica Regex:* O ponto \. precisa de uma barra invertida (escape), pois na linguagem Regex, um ponto sozinho significa "qualquer caractere".
 

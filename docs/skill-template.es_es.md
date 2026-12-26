@@ -22,7 +22,13 @@ Este comando crea los siguientes archivos en la carpeta `.gitpr/skill/` del proy
 | `.gitpr.filereview.md` | Reglas de cohesión para la auditoría de archivo completo |
 | `.gitpr.issue.md` | Estructura y detalle para la generación de Issues |
 | `.gitpr.blame.md` | Foco del análisis arqueológico de código |
-| `.gitpr.linter.yml` | Reglas de regex para la validación estática |
+| `.gitpr.release.md` | Reglas para el resumen ejecutivo de IA de `gitpr release` |
+| `.gitpr.fix.md` | Reglas para convertir hallazgos de revisión en patches (`gitpr fix`) |
+| `.gitpr.tests.md` | Reglas para la generación de suites de test con IA (`gitpr tests generate`) |
+| `.gitpr.explain.md` | Reglas para la guía del revisor (`gitpr explain`) |
+| `.gitpr.mentor.md` | Reglas pedagógicas para explicar hallazgos (`gitpr mentor`) |
+
+**Nota:** `.gitpr.linter.yml` no es una skill — es el catálogo de reglas del linter, cargado por el motor del linter y nunca como persona de IA ([Reglas Personalizadas del Linter](linter-regras-customizadas.es_es.md)).
 
 > **Importante:** El comando `--skill` **nunca sobrescribe** archivos locales existentes. Si un `.gitpr.*.md` ya existe, se conserva.
 
@@ -40,9 +46,15 @@ Cada comando de GitPR busca automáticamente el archivo de skill correspondiente
 | `gitpr -r -i arquivo` | `.gitpr.filereview.md` |
 | `gitpr -is` | `.gitpr.issue.md` |
 | `gitpr -b arquivo` | `.gitpr.blame.md` |
-| `gitpr -l` / `gitpr -r` | `.gitpr.linter.yml` |
+| `gitpr release` | `.gitpr.release.md` |
+| `gitpr fix` | `.gitpr.fix.md` |
+| `gitpr tests generate` | `.gitpr.tests.md` |
+| `gitpr explain` | `.gitpr.explain.md` |
+| `gitpr mentor` | `.gitpr.mentor.md` |
 
 Si el archivo de skill no existe, GitPR usa una plantilla interna por defecto.
+
+**Descarga automática de la skill de release:** a diferencia de las otras skills (descargadas solo mediante `gitpr -s`), `.gitpr.release.md` también se descarga automáticamente en la **primera** ejecución de `gitpr release`, respetando el idioma de la interfaz (EN + variantes `pt_br`, `pt_pt`, `es_es`, `fr_fr`). Nunca se descarga en modo `--format json` (contrato solo stdout), nunca sobrescribe un archivo existente, y un fallo de red no es fatal (se usa la persona integrada en su lugar). El archivo actúa como *system instruction* del resumen ejecutivo de la IA — edítalo para personalizar la redacción del resumen.
 
 ---
 
@@ -79,7 +91,7 @@ El comando `--skill` descarga la versión más reciente de cada plantilla del re
 
 La pantalla `gitpr config` tiene una sección **Skills** que lista estos mismos archivos y abre cada uno en un editor, para ajustar una regla sin salir del terminal ([Pantalla de Configuración Interactiva](config-tui.es_es.md), §1.7).
 
-- Una entrada por skill soportada por GitPR — los siete archivos `.gitpr.*.md` de la sección 1 anterior.
+- Una entrada por skill soportada por GitPR — los once archivos `.gitpr.*.md` de la sección 1 anterior.
 - Una skill que el proyecto todavía no tiene se lista como **no está en este proyecto**, con un botón **📥 Descargar la plantilla** que trae la plantilla publicada para su idioma de interfaz.
 - `F2` guarda las skills editadas junto con los ajustes del `.env`; `Ctrl+R` dentro del panel descarta la edición y devuelve el texto del disco.
 - Cada archivo conserva los finales de línea que ya tenía, así que guardar nunca convierte una línea intacta en un cambio.

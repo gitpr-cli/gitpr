@@ -1943,8 +1943,8 @@ def _register_plugin_prompts():
             def make_resource_handler(path, uri, name):
                 @mcp.resource(
                     uri=uri,
-                    name=f"Plugin: {name}",
-                    description=f"Custom plugin prompt: {name}",
+                    name=__("Plugin: {name}", name=name),
+                    description=__("Custom plugin prompt: {name}", name=name),
                     mime_type="text/markdown",
                 )
                 def resource_handler() -> str:
@@ -1958,8 +1958,8 @@ def _register_plugin_prompts():
 
             def make_prompt_handler(path, name):
                 @mcp.prompt(
-                    name=f"Plugin: {name}",
-                    description=f"Custom AI prompt loaded from plugins: {name}",
+                    name=__("Plugin: {name}", name=name),
+                    description=__("Custom AI prompt loaded from plugins: {name}", name=name),
                 )
                 def prompt_handler() -> str:
                     try:
@@ -2369,7 +2369,7 @@ def _build_tools_catalog() -> dict:
             {
                 "uri": "baseline://summary",
                 "name": "Baseline Summary",
-                "description": "The repository's technical baseline as JSON: counts per status, top rules, accepted and overdue debt, and the checksum state.",
+                "description": __("The repository's technical baseline as JSON: counts per status, top rules, accepted and overdue debt, and the checksum state."),
                 "mimeType": "application/json",
             },
             {
@@ -2667,7 +2667,7 @@ def _run_tool(tool_name: str, tool_args_json: str = "") -> int:
                 json.dumps(
                     {
                         "status": "error",
-                        "message": f"Invalid --tool-args JSON: {e}",
+                        "message": __("Invalid --tool-args JSON: {error}", error=e),
                     },
                     ensure_ascii=False,
                 )

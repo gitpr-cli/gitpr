@@ -3,6 +3,7 @@
 import json
 import os
 from src.domain.finding.finding_types import NormalizedFinding
+from src.i18n import __
 from src.infrastructure.linter.external.base_bridge import (
     ExternalLinterBridge,
     ExternalLinterResult,
@@ -115,7 +116,11 @@ class BanditBridge(ExternalLinterBridge):
                         file_path=rel_filename,
                         line_start=line_number,
                         line_end=line_end,
-                        message=f"{issue_text} (confidence: {raw_confidence})",
+                        message=__(
+                            "{message} (confidence: {confidence})",
+                            message=issue_text,
+                            confidence=raw_confidence,
+                        ),
                         source="bandit",
                         rule_id=test_id,
                     )

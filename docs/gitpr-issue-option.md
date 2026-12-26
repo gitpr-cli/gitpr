@@ -29,8 +29,8 @@ GitPR's AI can read three different "languages" depending on the flag combinatio
 * **Why use it:** Ideal for documenting completed or open pull requests retroactively without writing to the local auto-close registry. See [issue-by-pr.md](issue-by-pr.md) and [gitpr.natanfiuza.dev.br/docs/issue-by-pr](https://gitpr.natanfiuza.dev.br/docs/issue-by-pr).
 
 ### 🔗 Linking as a Native GitHub Sub-issue
-**Command:** `gitpr -is --parent 123 [--remove-from-projects]`
-* **How it works:** Links the created (or transferred) issue as a native GitHub sub-issue of `#123` via GraphQL (`addSubIssue`), and optionally removes it from Project boards added by repository automations. See [sub-issues.md](sub-issues.md).
+**Command:** `gitpr -is --parent 123 [--remove-from-projects]` — `--parent` accepts a number, `#123`, or a GitHub issue URL (including an issue in another repository).
+* **How it works:** Links the created (or transferred) issue as a native GitHub sub-issue via GraphQL (`addSubIssue`), and optionally removes it from Project boards added by repository automations. In the TUI, the sub-issue question is opt-in (`issue.sub_issue_enabled` in the project config or `GITPR_ISSUE_SUBISSUE`); `--parent` turns it on. Passing a cross-repository parent URL skips the transfer screen. See [sub-issues.md](sub-issues.md).
 
 ---
 

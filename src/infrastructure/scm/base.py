@@ -317,7 +317,7 @@ class ScmProvider(ABC):
         """
         raise ScmNotSupportedError(
             self.name,
-            "This forge has no API to read back a single issue.",
+            __("This forge has no API to read back a single issue."),
         )
 
     def get_default_branch(self, repo: RepoRef, timeout: int = 5) -> str:
@@ -330,7 +330,7 @@ class ScmProvider(ABC):
         """
         raise ScmNotSupportedError(
             self.name,
-            "This forge has no API to read the default branch.",
+            __("This forge has no API to read the default branch."),
         )
 
     def closing_line(self, number: int) -> str:
@@ -342,7 +342,7 @@ class ScmProvider(ABC):
         """
         raise ScmNotSupportedError(
             self.name,
-            "This forge has no closing keyword for issues.",
+            __("This forge has no closing keyword for issues."),
         )
 
     def closing_line_for_url(self, url: str) -> str:
@@ -353,7 +353,7 @@ class ScmProvider(ABC):
         """
         raise ScmNotSupportedError(
             self.name,
-            "This forge has no cross-repository closing syntax for issues.",
+            __("This forge has no cross-repository closing syntax for issues."),
         )
 
     def list_transferable_repos(
@@ -366,7 +366,7 @@ class ScmProvider(ABC):
         """
         raise ScmNotSupportedError(
             self.name,
-            "This forge does not support transferring issues between repositories.",
+            __("This forge does not support transferring issues between repositories."),
         )
 
     def transfer_issue(
@@ -379,7 +379,7 @@ class ScmProvider(ABC):
         """Transfer issue *number* from *source_repo* to *target_repo*."""
         raise ScmNotSupportedError(
             self.name,
-            "This forge does not support transferring issues between repositories.",
+            __("This forge does not support transferring issues between repositories."),
         )
 
     def add_sub_issue(
@@ -436,7 +436,7 @@ class ScmProvider(ABC):
         """
         raise ScmNotSupportedError(
             self.name,
-            "This forge has no API to create releases.",
+            __("This forge has no API to create releases."),
         )
 
     def request_pull_request_reviewers(
@@ -462,7 +462,7 @@ class ScmProvider(ABC):
         """
         raise ScmNotSupportedError(
             self.name,
-            "This forge has no API to request pull request reviewers.",
+            __("This forge has no API to request pull request reviewers."),
         )
 
     def get_pull_request(self, repo: RepoRef, pr_id: str | int) -> PullRequestResult:
@@ -478,7 +478,7 @@ class ScmProvider(ABC):
         """
         raise ScmNotSupportedError(
             self.name,
-            "This forge has no API to fetch a single pull request.",
+            __("This forge has no API to fetch a single pull request."),
         )
 
     def list_pull_requests(
@@ -516,7 +516,7 @@ class ScmProvider(ABC):
         """
         raise ScmNotSupportedError(
             self.name,
-            "This forge has no API to list pull requests.",
+            __("This forge has no API to list pull requests."),
         )
 
     def with_token(self, token: str) -> "ScmProvider":
