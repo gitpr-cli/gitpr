@@ -7082,11 +7082,11 @@ def metrics_export(days, since, until):
 
         if csv_path:
 
-            click.echo(f"  CSV: {csv_path}")
+            click.echo(__("  CSV: {path}", path=csv_path))
 
         if json_path:
 
-            click.echo(f"  JSON: {json_path}")
+            click.echo(__("  JSON: {path}", path=json_path))
 
     else:
 
@@ -9500,7 +9500,7 @@ def baseline_show(status_filter, rule_filter, file_filter, output_format):
 
         )
 
-        + (f" · policy {tag}" if tag else "")
+        + (__(" · policy {tag}", tag=tag) if tag else "")
 
     )
 
@@ -11202,7 +11202,7 @@ def risk(target_file, output_format, base_ref, no_history):
 
                         "evidence": [],
 
-                        "warnings": ["Empty diff"],
+                        "warnings": [__("Empty diff")],
 
                     },
 
@@ -11378,7 +11378,7 @@ def risk(target_file, output_format, base_ref, no_history):
 
     click.secho(f"[{pr_risk.level.value.upper()}]", fg=badge_color, bold=True, nl=False)
 
-    click.echo("  |  " + __("Score:") + f" {pr_risk.score}/100 (v{pr_risk.analysis_version})")
+    click.echo(__("  |  Score: {score}/100 (v{version})", score=pr_risk.score, version=pr_risk.analysis_version))
 
     click.echo(
 
@@ -11428,7 +11428,7 @@ def risk(target_file, output_format, base_ref, no_history):
 
             click.secho(f"  {score_str} ", fg=f_color, bold=True, nl=False)
 
-            click.echo(f"{f.file_path} ({f.changed_lines} lines)")
+            click.echo(__("{path} ({count} lines)", path=f.file_path, count=f.changed_lines))
 
             if target_file and f.evidence:
 

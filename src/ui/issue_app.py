@@ -104,7 +104,7 @@ class IssueApp(App):
         branch = get_current_branch()
         self.branch = branch
         repo_display = self.repo_info if self.repo_info else __("Local Repository")
-        self.sub_title = f"{repo_display} | Branch: {branch}"
+        self.sub_title = __("{repo} | Branch: {branch}", repo=repo_display, branch=branch)
 
     def compose(self) -> ComposeResult:
         """Builds the interface layout."""

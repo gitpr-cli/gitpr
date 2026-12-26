@@ -363,7 +363,7 @@ def run_blame_analysis(file_path, start_line, end_line, return_data=False):
                 "\n[{date}] {icon} {status}: By {author} (Commit: {hash})",
                 date=item["info"]["date"],
                 icon=icone,
-                status=__(item["status"]),
+                status=item["status"],
                 author=item["info"]["author"],
                 hash=item["hash"],
             ),

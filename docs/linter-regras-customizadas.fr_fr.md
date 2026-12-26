@@ -34,6 +34,7 @@ external_linters:
   - name: "ESLint (JavaScript/TypeScript)"
     extensions: ["js", "ts", "vue", "jsx", "tsx"]
     command: "npx eslint --format checkstyle"
+```
 
 ## ---
 
@@ -56,6 +57,7 @@ Voici comment configurer une règle dans Laravel (PHP) pour empêcher cela :
     regex: 'Route::\[a-zA-Z\]+\\s\*\\(\\s\*\[''"\](get|get-|busca|buscar|procura|procurar|pesquisa|pesquisar|lista|listar)'  
     message: "🚨 URI inappropriée dans {file\_name} (Ligne {line\_number}). Évitez les verbes comme 'buscar' ou 'listar' dans l'URL. Utilisez le standard RESTful."  
     ignore\_comments: true
+```
 
 #### **Décortiquer la Regex ci-dessus :**
 
@@ -80,6 +82,7 @@ Pour comprendre comment créer les vôtres, voyez comment celle-ci a été const
     regex: '\\b(dd|dump|var\_dump|print\_r)\\s\*\\('  
     message: "🚨 Code de débogage oublié ({file\_name}, Ligne {line\_number})."  
     ignore\_comments: true
+```
 
 *Astuce Regex :* Le \b (Word Boundary) garantit que le mot est exact. Il attrape la commande dd(), mais ignore le mot add(), évitant les faux positifs.
 
@@ -92,6 +95,7 @@ Pour comprendre comment créer les vôtres, voyez comment celle-ci a été const
     regex: 'console\\.(log|debug|info)\\s\*\\('  
     message: "🚨 Utilisation de console.log non autorisée en production ({file\_name}, Ligne {line\_number})."  
     ignore\_comments: true
+```
 
 *Astuce Regex :* Le point \. a besoin d'une barre oblique inversée (échappement), car dans le langage Regex, un point seul signifie « n'importe quel caractère ».
 

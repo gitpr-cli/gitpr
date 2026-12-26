@@ -86,12 +86,20 @@ class GitLabProvider(ScmProvider):
         match = _REMOTE_RE.match(url)
         if not match:
             raise ValueError(
-                f"Could not parse GitLab repository from remote URL: {remote_url}"
+                __(
+                    "Could not parse {provider} repository from remote URL: {remote_url}",
+                    provider="GitLab",
+                    remote_url=remote_url,
+                )
             )
         path = match.group("path")
         if "/" not in path:
             raise ValueError(
-                f"Could not parse GitLab repository from remote URL: {remote_url}"
+                __(
+                    "Could not parse {provider} repository from remote URL: {remote_url}",
+                    provider="GitLab",
+                    remote_url=remote_url,
+                )
             )
         workspace, name = path.rsplit("/", 1)
         return RepoRef(
@@ -501,7 +509,7 @@ class GitLabProvider(ScmProvider):
             raise ScmProviderError(
                 self.name,
                 502,
-                "GitLab issue move did not return the destination issue.",
+                __("GitLab issue move did not return the destination issue."),
             )
         return IssueResult(
             id=moved_number,

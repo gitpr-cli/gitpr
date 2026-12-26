@@ -3,8 +3,10 @@ TUI help modal URLs, README language query invariants, and 5-language
 documentation parity in docs/.
 """
 
+import re
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+from urllib.parse import unquote
 
 import pytest
 
@@ -153,3 +155,139 @@ class TestReadmeAndDocsParity:
                 if not candidate.is_file() or candidate.stat().st_size == 0:
                     missing.append(candidate.name)
         assert missing == [], f"Missing or empty localized category docs: {missing}"
+
+
+_EXTERNAL_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+_LINK_RE = re.compile(r"\]\(([^)\n]+)\)")
+_FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+
+
+def _strip_inline_code(line: str) -> str:
+    """Drop inline code spans (matching backtick runs) from a single line."""
+    out = []
+    i = 0
+    n = len(line)
+    while i < n:
+        if line[i] != "`":
+            out.append(line[i])
+            i += 1
+            continue
+        j = i
+        while j < n and line[j] == "`":
+            j += 1
+        run = j - i
+        k = j
+        closing_end = -1
+        while k < n:
+            if line[k] == "`":
+                m = k
+                while m < n and line[m] == "`":
+                    m += 1
+                if m - k == run:
+                    closing_end = m
+                    break
+                k = m
+            else:
+                k += 1
+        if closing_end != -1:
+            i = closing_end
+        else:
+            out.append(line[i:j])
+            i = j
+    return "".join(out)
+
+
+def _iter_markdown_links(text: str):
+    """Yield (line_number, target) for inline markdown links outside code."""
+    fence_char = ""
+    fence_len = 0
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        fence = _FENCE_RE.match(line)
+        if not fence_char:
+            if fence:
+                fence_char = fence.group(1)[0]
+                fence_len = len(fence.group(1))
+                continue
+        else:
+            if (
+                fence
+                and fence.group(1)[0] == fence_char
+                and len(fence.group(1)) >= fence_len
+                and line.strip() == fence.group(1)
+            ):
+                fence_char = ""
+                fence_len = 0
+            continue
+
+        for match in _LINK_RE.finditer(_strip_inline_code(line)):
+            target = match.group(1).strip()
+            if target.startswith("<") and ">" in target:
+                target = target[1:target.index(">")]
+            elif target and (" " in target or "\t" in target):
+                target = target.split()[0]
+            yield lineno, target
+
+
+def _is_external_or_anchor(target: str) -> bool:
+    return (
+        not target
+        or target.startswith("#")
+        or target.startswith("//")
+        or bool(_EXTERNAL_RE.match(target))
+    )
+
+
+def _broken_links_for(path: Path) -> list:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    broken = []
+    for lineno, target in _iter_markdown_links(text):
+        if _is_external_or_anchor(target):
+            continue
+        path_part = target.split("#", 1)[0].split("?", 1)[0]
+        if not path_part:
+            continue
+        if not (path.parent / unquote(path_part)).resolve().exists():
+            broken.append(f"{path.name}:{lineno}: {target}")
+    return broken
+
+
+class TestDocsRelativeLinks:
+    """Every relative link in the top-level docs/*.md files resolves on disk."""
+
+    def test_all_docs_relative_links_resolve(self):
+        broken = []
+        for doc in sorted(DOCS_DIR.glob("*.md")):
+            broken.extend(_broken_links_for(doc))
+        assert broken == [], (
+            "Broken relative links in docs/*.md:\n" + "\n".join(broken)
+        )
+
+    def test_scanner_skips_code_external_links_and_anchors(self, tmp_path):
+        (tmp_path / "ok.md").write_text("# ok\n", encoding="utf-8")
+        doc = tmp_path / "sample.md"
+        doc.write_text(
+            "\n".join(
+                [
+                    "Valid: [ok](ok.md) and [frag](ok.md#section)",
+                    "External: [site](https://example.com) and [mail](mailto:a@b.c)",
+                    "Anchor: [top](#top)",
+                    "Code span: `[x](missing.md)`",
+                    "```markdown",
+                    "[y](also-missing.md)",
+                    "```",
+                    "~~~",
+                    "[z](still-missing.md)",
+                    "~~~",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        assert _broken_links_for(doc) == []
+
+    def test_scanner_reports_broken_link_with_line_number(self, tmp_path):
+        doc = tmp_path / "sample.md"
+        doc.write_text(
+            "line one\n[bad](missing.md#part)\n`[ignored](also-missing.md)`\n",
+            encoding="utf-8",
+        )
+        assert _broken_links_for(doc) == ["sample.md:2: missing.md#part"]

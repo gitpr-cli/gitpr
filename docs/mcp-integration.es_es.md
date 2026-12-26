@@ -91,7 +91,12 @@ de API funcionan sin prompts interactivos.
 | `run_linter` | Linter estático basado en reglas de `.gitpr.linter.yml` |
 | `analyze_blame` | Git blame + clasificación IA (ORIGIN vs REFACTORING) |
 | `generate_issue` | Issue estructurada a partir de diff, historial o contexto de blame |
+| `list_fix_candidates` | Candidatos de corrección de la última revisión de código: cada hallazgo con el patch que lo corrige, su clasificación de seguridad y su id (solo lectura — no se aplica ningún patch) |
+| `review_remote_pr` | Revisión con IA de un pull request ya abierto en el forge, obtenido por su número sin hacer checkout de la rama (solo lectura — nada se publica) |
 | `get_baseline_status` | Resumen del baseline técnico: entradas por estado, reglas más ruidosas, deuda aceptada y vencida, estado del checksum (solo lectura — nunca ejecuta el linter, nunca escribe) |
+| `get_usage_metrics` | Ledger local de uso sobre una ventana: ejecuciones, coste por modelo, módulos tocados, proveedores y tasas de calidad (solo lectura) |
+| `run_check` | Pipeline unificado `gitpr check` (linter, bridges externos, escaneo de secretos, puntuación de riesgo, baseline, revisión de IA opcional) en JSON estructurado |
+| `publish_pull_request` | Publica un Pull Request en el forge SCM configurado con título y cuerpo explícitos (nunca hace commit ni push automáticamente) |
 
 ## Recursos Disponibles
 
@@ -104,6 +109,8 @@ de API funcionan sin prompts interactivos.
 | `skill://filereview` | Instrucciones de IA personalizadas para auditorías de archivos |
 | `skill://issue` | Instrucciones de IA personalizadas para generación de issues |
 | `skill://blame` | Instrucciones de IA personalizadas para análisis de blame |
+| `skill://release` | Instrucciones de IA personalizadas para notas de release |
+| `skill://fix` | Instrucciones de IA personalizadas para patches de corrección |
 | `linter://config` | Reglas YAML del linter (`.gitpr.linter.yml`) |
 | `baseline://summary` | El resumen del baseline en JSON — la misma respuesta que devuelve la tool `get_baseline_status` |
 

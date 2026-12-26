@@ -92,7 +92,12 @@ donc les clés API fonctionnent sans invites interactives.
 | `run_linter` | Linter statique basé sur les règles du `.gitpr.linter.yml` |
 | `analyze_blame` | Git blame + classification IA (ORIGIN vs REFACTORING) |
 | `generate_issue` | Issue structurée à partir du diff, de l'historique ou du contexte blame |
+| `list_fix_candidates` | Candidats de correction de la dernière revue de code : chaque constat avec le patch qui le corrige, sa classification de sûreté et son id (lecture seule — aucun patch n'est appliqué) |
+| `review_remote_pr` | Revue IA d'une pull request déjà ouverte sur la forge, récupérée par son numéro sans checkout de sa branche (lecture seule — rien n'est publié) |
 | `get_baseline_status` | Résumé du baseline technique : entrées par statut, règles les plus bruyantes, dette acceptée et échue, état du checksum (lecture seule — ne lance jamais le linter, n'écrit jamais) |
+| `get_usage_metrics` | Registre local d'usage sur une fenêtre : exécutions, coût par modèle, modules touchés, fournisseurs et taux de qualité (lecture seule) |
+| `run_check` | Pipeline unifié `gitpr check` (linter, bridges externes, scan de secrets, score de risque, baseline, revue IA en option) en JSON structuré |
+| `publish_pull_request` | Publie une Pull Request sur la forge SCM configurée avec un titre et un corps explicites (ne commit ni ne pousse jamais automatiquement) |
 
 ## Ressources Disponibles
 
@@ -105,6 +110,8 @@ donc les clés API fonctionnent sans invites interactives.
 | `skill://filereview` | Instructions IA personnalisées pour les audits de fichiers |
 | `skill://issue` | Instructions IA personnalisées pour la génération d'issues |
 | `skill://blame` | Instructions IA personnalisées pour l'analyse de blame |
+| `skill://release` | Instructions IA personnalisées pour les notes de release |
+| `skill://fix` | Instructions IA personnalisées pour les patches de correction |
 | `linter://config` | Règles YAML du linter (`.gitpr.linter.yml`) |
 | `baseline://summary` | Le résumé du baseline en JSON — la même réponse que renvoie la tool `get_baseline_status` |
 

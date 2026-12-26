@@ -1468,7 +1468,7 @@ class ConfigApp(App):
 
         content = self.exclude_pending.get(src, self.exclude_files.get(src, ""))
         lines = [l for l in content.splitlines() if l.strip() and not l.strip().startswith("#")]
-        count_str = f"({len(lines)} patterns)"
+        count_str = __("({count} patterns)", count=len(lines))
         notes_str = f"   {'   '.join(notes)}" if notes else ""
         return f"{label}   {count_str}{notes_str}"
 

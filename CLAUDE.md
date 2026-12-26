@@ -437,7 +437,7 @@ It must be placed in `docs/claude-code/reports/{branch}/{current_date}_{taskname
 - Server stdout is monkey-patched to isolate the JSON-RPC stream from prints
 - Tools run on an `anyio` offload thread (`_offload`) to avoid blocking the event loop; if a tool hangs in the IDE, kill `gitpr-mcp.exe` and restart the editor
 
-**Tools (16):**
+**Tools (18):**
 
 | Tool | Action | Parameters |
 |------|--------|------------|
@@ -457,6 +457,8 @@ It must be placed in `docs/claude-code/reports/{branch}/{current_date}_{taskname
 | `review_remote_pr` | AI review of a PR already open on the forge, fetched by number (read-only, never comments) | `pr_number`, `provider` |
 | `get_baseline_status` | The technical baseline as a digest: counts per status, top rules, suppressed and accepted debt with owners and due dates, late debt, checksum state (read-only — never runs the linter, never calls the AI, never writes) | — |
 | `get_usage_metrics` | The local usage ledger over a window: runs, cost per model, modules touched, providers, quality rates (read-only, no day shortcut — the caller names its own dates) | `repo`, `since`, `until` |
+| `run_check` | Unified `gitpr check` pipeline (linter, external bridges, secret scanning, risk, baseline, optional AI review) as structured JSON | `fail_on`, `base`, `no_ia` |
+| `publish_pull_request` | Publish a Pull Request to the configured SCM forge with explicit title and body (never commits or pushes automatically) | `title`, `body`, `base`, `draft` |
 
 **Resources (19):** `skill://list` + `skill://{pr,commit,review,filereview,issue,blame,release,fix}` (skill templates as Markdown), `linter://config` (YAML linter rules), `baseline://summary` (the same digest the `get_baseline_status` tool returns, as JSON), `prompt://list` + `prompt://{review,commit,pr,linter,issue,blame,explore}` (MCP prompt templates)
 

@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from xml.dom import minidom
 
 from src.domain.check.check_types import CheckFinding, CheckResult, CheckSeverity
+from src.i18n import __
 from src.infrastructure.ci.masking import mask_sensitive_text
 
 
@@ -86,10 +87,10 @@ def build_junit_xml(result: CheckResult) -> str:
         err = ET.SubElement(
             incomplete_tc,
             "error",
-            message="Check run did not finish within timeout or encountered an error",
+            message=__("Check run did not finish within timeout or encountered an error"),
             type="TimeoutError",
         )
-        err.text = "Check run was terminated before full completion."
+        err.text = __("Check run was terminated before full completion.")
 
     testsuites.set("tests", str(total_tests + (1 if result.incomplete else 0)))
     testsuites.set("failures", str(failures_count))

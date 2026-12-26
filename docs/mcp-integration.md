@@ -91,7 +91,12 @@ interactive prompts.
 | `run_linter` | Static linter against `.gitpr.linter.yml` rules |
 | `analyze_blame` | Git blame + AI classification (ORIGIN vs REFACTORING) |
 | `generate_issue` | Structured issue from diff, history, or blame context |
+| `list_fix_candidates` | Fix candidates of the last code review: every finding with the patch that fixes it, its safety classification and its id (read-only — no patch is applied) |
+| `review_remote_pr` | AI review of a pull request already open on the forge, fetched by number without checking out its branch (read-only — nothing is published) |
 | `get_baseline_status` | Technical baseline digest: entries per status, noisiest rules, accepted and overdue debt, checksum state (read-only — never runs the linter, never writes) |
+| `get_usage_metrics` | Local usage ledger over a window: runs, cost per model, modules touched, providers and quality rates (read-only) |
+| `run_check` | Unified `gitpr check` pipeline (linter, external bridges, secret scanning, risk scoring, baseline, optional AI review) as structured JSON |
+| `publish_pull_request` | Publishes a Pull Request to the configured SCM forge with explicit title and body (never commits or pushes automatically) |
 
 ## Available Resources
 
@@ -104,6 +109,8 @@ interactive prompts.
 | `skill://filereview` | Custom file review AI instructions |
 | `skill://issue` | Custom issue generation AI instructions |
 | `skill://blame` | Custom blame analysis AI instructions |
+| `skill://release` | Custom release notes AI instructions |
+| `skill://fix` | Custom fix patch AI instructions |
 | `linter://config` | YAML linter rules (`.gitpr.linter.yml`) |
 | `baseline://summary` | The baseline digest as JSON — the same answer the `get_baseline_status` tool returns |
 

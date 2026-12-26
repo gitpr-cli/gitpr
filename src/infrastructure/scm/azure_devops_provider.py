@@ -127,7 +127,11 @@ class AzureDevOpsProvider(ScmProvider):
         match = _AZURE_DEV_OPS_RE.match(url) or _VSO_RE.match(url)
         if not match:
             raise ValueError(
-                f"Could not parse Azure DevOps repository from remote URL: {remote_url}"
+                __(
+                    "Could not parse {provider} repository from remote URL: {remote_url}",
+                    provider="Azure DevOps",
+                    remote_url=remote_url,
+                )
             )
         org = match.group("org")
         project = match.group("project")
@@ -450,7 +454,7 @@ class AzureDevOpsProvider(ScmProvider):
         # generic issue flow. The UI surfaces the not-supported message.
         raise ScmNotSupportedError(
             self.name,
-            "Azure DevOps has no issue API resource. Save the issue locally (F2).",
+            __("Azure DevOps has no issue API resource. Save the issue locally (F2)."),
         )
 
     def get_issue(
@@ -458,7 +462,7 @@ class AzureDevOpsProvider(ScmProvider):
     ) -> IssueInfo:
         raise ScmNotSupportedError(
             self.name,
-            "Azure DevOps has work items, not issues — no issue read-back API.",
+            __("Azure DevOps has work items, not issues — no issue read-back API."),
         )
 
     def get_default_branch(self, repo: RepoRef, timeout: int = 5) -> str:
@@ -476,7 +480,7 @@ class AzureDevOpsProvider(ScmProvider):
     def closing_line(self, number: int) -> str:
         raise ScmNotSupportedError(
             self.name,
-            "Azure DevOps has no issue closing keyword.",
+            __("Azure DevOps has no issue closing keyword."),
         )
 
     # -- connection ------------------------------------------------------

@@ -2,6 +2,7 @@
 
 import re
 from src.domain.finding.finding_types import NormalizedFinding
+from src.i18n import __
 
 
 def format_finding_message(finding: NormalizedFinding) -> str:
@@ -67,7 +68,10 @@ def deduplicate_secret_findings(
                 file_path=f.file_path,
                 line_start=f.line_start,
                 line_end=f.line_end,
-                message=f"{f.message} (Confirmed by Gitleaks + Static Regex)",
+                message=__(
+                    "{message} (Confirmed by Gitleaks + Static Regex)",
+                    message=f.message,
+                ),
                 source="gitleaks+regex",
                 rule_id=f.rule_id,
                 # The digest travels with the merge: confirmation by a second

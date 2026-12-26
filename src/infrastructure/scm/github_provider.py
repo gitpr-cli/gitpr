@@ -129,13 +129,21 @@ class GitHubProvider(ScmProvider):
         match = _REMOTE_RE.match(url)
         if not match:
             raise ValueError(
-                f"Could not parse GitHub repository from remote URL: {remote_url}"
+                __(
+                    "Could not parse {provider} repository from remote URL: {remote_url}",
+                    provider="GitHub",
+                    remote_url=remote_url,
+                )
             )
         path = match.group("path").strip("/")
         parts = [p for p in path.split("/") if p]
         if len(parts) != 2:
             raise ValueError(
-                f"Could not parse GitHub repository from remote URL: {remote_url}"
+                __(
+                    "Could not parse {provider} repository from remote URL: {remote_url}",
+                    provider="GitHub",
+                    remote_url=remote_url,
+                )
             )
         workspace, name = parts
         return RepoRef(
@@ -839,7 +847,7 @@ class GitHubProvider(ScmProvider):
             raise ScmProviderError(
                 self.name,
                 502,
-                "GitHub transferIssue did not return the destination issue.",
+                __("GitHub transferIssue did not return the destination issue."),
             )
         return IssueResult(
             id=moved_number,

@@ -29,8 +29,8 @@ A IA do GitPR pode ler três "idiomas" diferentes dependendo da combinação de 
 * **Porquê usar:** Ideal para documentar retroativamente pull requests já existentes sem gravar no registo local de fecho automático. Veja [issue-by-pr.pt_pt.md](issue-by-pr.pt_pt.md) e [gitpr.natanfiuza.dev.br/docs/issue-by-pr?lang=pt_pt](https://gitpr.natanfiuza.dev.br/docs/issue-by-pr?lang=pt_pt).
 
 ### 🔗 Associação como Sub-issue Nativa do GitHub
-**Comando:** `gitpr -is --parent 123 [--remove-from-projects]`
-* **Como funciona:** Associa a issue criada (ou transferida) como sub-issue nativa do GitHub de `#123` via GraphQL (`addSubIssue`) e, opcionalmente, remove-a dos quadros de Projeto adicionados por automações do repositório. Veja [sub-issues.pt_pt.md](sub-issues.pt_pt.md).
+**Comando:** `gitpr -is --parent 123 [--remove-from-projects]` — `--parent` aceita um número, `#123` ou um URL de issue do GitHub (incluindo uma issue de outro repositório).
+* **Como funciona:** Associa a issue criada (ou transferida) como sub-issue nativa do GitHub via GraphQL (`addSubIssue`) e, opcionalmente, remove-a dos quadros de Projeto adicionados por automações do repositório. Na TUI, a pergunta de sub-issue é opt-in (`issue.sub_issue_enabled` na configuração do projeto ou `GITPR_ISSUE_SUBISSUE`); `--parent` ativa-a. Indicar um URL de issue pai de outro repositório dispensa o ecrã de transferência. Veja [sub-issues.pt_pt.md](sub-issues.pt_pt.md).
 
 ---
 
