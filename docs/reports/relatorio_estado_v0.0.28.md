@@ -199,9 +199,10 @@ O **GitPR** é uma ferramenta de CLI (Command Line Interface) avançada para aut
 ### **11. Spinner Animado (`src/spinner.py`)**
 
 * **Braille + Thinking Words:** Thread em background durante chamadas de IA com caracteres braille e palavras de "pensamento".
-* **263 entradas por idioma:** Sincronizadas entre os 5 idiomas. `_load_thinking_words()` / `reload_thinking_words()` aceitam `force=`.
+* **264/263 entradas por idioma:** a lista em inglês (`templates/gitpr.thinking-words.md`) tem 264 palavras e as quatro traduções têm 263 (a EN traz a palavra extra `Wibbling`). `_load_thinking_words()` / `reload_thinking_words()` aceitam `force=`.
 * **O Commit TUI Não Usa o Spinner:** a TUI mostra `CommitProgressScreen` com barra animada própria, e a chamada de IA roda numa `threading.Thread` daemon. Em `--hook` o spinner clássico continua sendo o único feedback.
 * **Carregamento de `.env` Blindado:** falha de leitura não impede o spinner de iniciar.
+* **Documentado em 5 idiomas:** `docs/animated-spinner.*.md` (5 arquivos), com links no README e no `docs/version-markers.*` (recursos OTA).
 
 ### **12. Provedores de IA (`src/ai_providers.py`)**
 
@@ -224,6 +225,7 @@ O **GitPR** é uma ferramenta de CLI (Command Line Interface) avançada para aut
 * **Efeito da Sanitização de Skill:** como `get_skill_context()` remove o fragmento corrompido do prompt de PR, a chave MD5 muda e respostas antigas contaminadas não são reutilizadas.
 * **`git config` Decodificado com Segurança:** as leituras de `user.name`/`user.email` usam `encoding="utf-8"` + `errors="replace"`.
 * **O Commit Reusa o Cache:** a TUI chama `generate_pr_content("commit", "commit", diff_text, provider)`, então a mesma mensagem para o mesmo diff não gera uma segunda chamada de IA.
+* **Documentado em 5 idiomas:** `docs/smart-cache.*.md` (5 arquivos), com links no README.
 
 ### **14. Motor de Issues e TUI (`src/issue_engine.py`, `src/tui_issue.py`, `src/ui/issue_app.py`, `src/ui/pr_picker_app.py`, `src/ui/transfer_issue_screen.py`)**
 
@@ -465,19 +467,21 @@ O **GitPR** é uma ferramenta de CLI (Command Line Interface) avançada para aut
 * **Por que no Pacote e Não no Template:** Um portão de segredos precisa se comportar **igual** em toda máquina e em todo CI.
 * **Configuração:** `GITPR_LINTER_SECURITY` (default `true`; opt-out fail-open) e `GITPR_LINTER_SECURITY_DISABLED_RULES` (`;`-separadas).
 * **Testes:** `tests/test_security_ruleset.py` (**77 cenários**) — a invariante "o alerta nunca ecoa o valor" segue valendo.
-* **Artefatos:** ADR-007, [ADR-0017](docs/adr/0017-secret-ruleset-coverage-extension.md), `glossary-gitpr-secret-scanning.md`, spec/plano/survey e relatórios de tarefa.
+* **Artefatos:** [ADR-0008](docs/adr/0008-secret-ruleset-location-and-severity.md), [ADR-0017](docs/adr/0017-secret-ruleset-coverage-extension.md), `glossary-gitpr-secret-scanning.md`, spec/plano/survey e relatórios de tarefa.
+* **Documentado em 5 idiomas:** `docs/secret-scanning.*.md` (5 arquivos), com links no README, em `docs/linter-regras-customizadas.*` e `docs/check-ci.*`.
 
 ### **32. Bridges SAST — Semgrep, Gitleaks e Bandit (`src/infrastructure/linter/external/`)**
 
 * **O que é:** Uma camada **opt-in** que pluga scanners de segurança de terceiros no pipeline de linter existente.
 * **Escopo Bounded:** Rodam **só** quando habilitados e **só** sobre os arquivos tocados pelo diff.
 * **Contrato Comum:** `ExternalLinterBridge` (ABC) com execução endurecida de `subprocess` (`shell=False`, timeout estrito, `stdin=DEVNULL`, UTF-8 com `errors='replace'`).
-* **Deduplicação é o Ponto:** `deduplicate_secret_findings()` funde achados do Gitleaks e do ruleset regex no mesmo arquivo e linha numa **única** entrada confirmada `[Gitleaks + Regex]`.
+* **Deduplicação é o Ponto:** `deduplicate_secret_findings()` funde achados do Gitleaks e do ruleset regex no mesmo arquivo e linha numa **única** entrada confirmada, com source `gitleaks+regex` (renderizada `[Gitleaks+regex:<rule_id>]`) e o sufixo `(Confirmed by Gitleaks + Static Regex)`.
 * **Segredos Mascarados:** `mask_secret_value()` garante que o valor nunca chegue ao achado, ao log ou à telemetria.
 * **Resolução em Três Camadas:** `load_sast_config()` lê defaults → `.gitpr.linter.yml` (bloco `sast`, caindo para `linter.external`) → variáveis `GITPR_SAST_*`. **Todas default `false`**.
 * **Degradação Graciosa:** Ferramenta habilitada mas ausente do `PATH` emite aviso e a execução continua.
 * **Testes:** 4 arquivos em `tests/infrastructure/linter/external/` (**14 cenários**) + `tests/domain/linter/test_sast_finding_mapper.py` (2) + `tests/domain/linter/test_structured_findings.py` (44).
 * **🆕 Textos Exibidos Localizados:** o sufixo de confirmação do Gitleaks e o de confiança do Bandit passaram por `__()` em `v0.0.47`; o contrato de parsing não mudou.
+* **Documentado em 5 idiomas:** `docs/sast-bridges.*.md` (5 arquivos), com links no README, em `docs/secret-scanning.*`, `docs/linter-regras-customizadas.*` e `docs/check-ci.*`.
 
 ### **33. Subcomando `gitpr tests generate` — Geração de Suíte por IA (`src/domain/tests_generation/`, `src/application/`)**
 
@@ -513,6 +517,7 @@ O **GitPR** é uma ferramenta de CLI (Command Line Interface) avançada para aut
 * **✅ Falhas de i18n e de versão zeradas:** `tests/test_i18n.py` está verde (0 chaves ausentes, 0 órfãs; guarda AST `TestDisplayedTextUsesI18n` com 5 cenários) e `tests/unit/test_version_consistency.py` está verde com `CLAUDE.md`/`GEMINI.md` em 1.10.1 = `src.updater.__version__`. 🆕 **A suíte completa rodou nesta geração: `3551 passed, 3 skipped, 252 subtests passed in 810.03s (0:13:30)` (exit 0, 12 warnings de deprecação esperados do shim `github_api`).**
 * **Workflow da extensão:** `.github/workflows/extension.yml` roda `npm install`, compila, testa e empacota o VSIX. O job `github-release` anexa o `.vsix` aos GitHub Releases de tags `ext-v*`; o job `publish-marketplaces` avalia cada PAT de forma independente e é não-bloqueante.
 * **Workflow de Release:** `release.yml` roda testes, verifica a consistência tag ↔ `src.updater.__version__`, builda sdist/wheel, valida com `twine check --strict`, publica por Trusted Publishing (OIDC) e cria o GitHub Release.
+* **Documentado em 5 idiomas:** `docs/testing-and-ci.*.md` (5 arquivos), com links no README.
 
 ### **36. Ledger SQLite de Telemetria (`src/ledger.py`, `src/infrastructure/git/identity.py`)**
 

@@ -175,9 +175,9 @@ template, so they are identical on every machine and cannot be replaced by a
 
 | Rule | Looks for | Level |
 |------|-----------|-------|
-| `sec-aws-access-key` | AWS access key ID (`AKIA…`) | **error** |
-| `sec-github-token` | GitHub token (`ghp_…`) | **error** |
-| `sec-slack-token` | Slack bot/user token (`xoxb-…`) | **error** |
+| `sec-aws-access-key` | AWS access key ID (`AKIA…`, `ASIA…`) | **error** |
+| `sec-github-token` | GitHub token (`gh[pousr]_…`, `github_pat_…`) | **error** |
+| `sec-slack-token` | Slack token (`xox[baprscd]-…`) | **error** |
 | `sec-google-api-key` | Google API key (`AIza…`) | **error** |
 | `sec-private-key-block` | `-----BEGIN … PRIVATE KEY-----` | **error** |
 | `sec-db-connection-string` | Database URL carrying a password | warning |
@@ -188,8 +188,11 @@ code 1. They are patterns that prove themselves — a string that matches an AWS
 key format is an AWS key. The two `warning` rules report without blocking, because
 a connection string or a `password = "…"` line appears legitimately in examples,
 fixtures and documentation. The generic rule skips the usual placeholders
-(`changeme`, `xxxxxx`, `example`, `dummy`, `sample`, `your_password_here`,
-`sua_senha`) so that a template does not stop a commit.
+(`changeme`, `xxxxxx`, `your_password_here` and its `key`/`secret`/`token`
+variants, `placeholder`, `example`, `dummy`, `sample`, `sua_senha`) so that a
+template does not stop a commit, and in unquoted assignments it also skips
+runtime values (`true`, `false`, `null`, `none`, or anything starting with `$`,
+`process.`, `os.` or `env(`).
 
 The rules match **every file** (`extensions: ["*"]`), which is how `id_rsa`,
 `.env`, `Dockerfile` and lockfiles are covered — the files secrets actually leak
@@ -219,14 +222,21 @@ keeps it running, so a typo cannot silently disable the scan. Property lines
 added to `~/.gitpr/.env` by the first run of the product seed both keys, so the
 opt-out is a one-line edit rather than a key you have to know about.
 
-### **Known gaps in this version**
+### **Coverage notes for the generic rule**
 
-* An unquoted assignment is **not** caught: `API_KEY=abc123` — the `.env` format,
-  which is precisely where secrets leak. The generic rule requires quotes.
-* Some prefixes are missing: `ASIA…` (temporary AWS credentials), `github_pat_…`
-  and `xoxc-`/`xoxd-` (Slack user tokens).
-* The generic rule has no left boundary on the key name: `mytoken` matches exactly
-  like `token`, so a variable that merely ends with a keyword is reported.
+* Unquoted assignments **are** caught: `API_KEY=abc123` matches with or without
+  quotes — an unquoted value needs at least 6 characters and ends at `#`, `;` or `,`.
+* The extended prefixes are covered: `ASIA…` temporary AWS credentials,
+  `github_pat_…` fine-grained GitHub tokens and `xoxc-`/`xoxd-` Slack user tokens
+  all match their rules.
+* The generic rule has a left boundary on the key name — `(?<![a-zA-Z0-9])`
+  stops `mytoken` from matching `token` — and the placeholder and runtime
+  filters above keep false positives down.
 
-These are deliberate gaps rather than oversights, kept narrow so the ruleset stays
-trustworthy; a linter that cries wolf is a linter people disable.
+These rules stay narrow so the ruleset stays trustworthy; a linter that cries
+wolf is a linter people disable.
+
+---
+
+* [secret-scanning.md](secret-scanning.md) — the full rule set, its opt-out keys and the decisions behind it.
+* [sast-bridges.md](sast-bridges.md) — the opt-in external scanners (Semgrep, Gitleaks, Bandit) that run beside these rules.

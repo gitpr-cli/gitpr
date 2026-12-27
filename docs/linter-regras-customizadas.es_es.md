@@ -144,3 +144,8 @@ Este informe formateado en Markdown se guardará automáticamente, manteniendo u
 **Ubicación Predeterminada:** `.gitpr/reports/linter/`
 
 **Personalización:** Puedes cambiar el nombre y la carpeta de este archivo definiendo la variable `OUTPUT_FILE_NAME_LINTER` en tu archivo `~/.gitpr/.env`.
+
+---
+
+* [secret-scanning.es_es.md](secret-scanning.es_es.md) — el conjunto completo de reglas, sus claves de opt-out y las decisiones detrás de ellas.
+* [sast-bridges.es_es.md](sast-bridges.es_es.md) — los escáneres externos opt-in (Semgrep, Gitleaks, Bandit) que corren junto a estas reglas.

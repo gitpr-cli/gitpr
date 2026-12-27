@@ -239,3 +239,10 @@ Caso o seu fluxo exija estritamente o ficheiro `*_PR_FULLREVIEW.txt` como texto 
           pip install gitpr-cli
           gitpr --fullreview
 ```
+
+---
+
+## 8. Documentação Relacionada
+
+* [secret-scanning.pt_pt.md](secret-scanning.pt_pt.md) — o ruleset de segredos embutido que o pipeline do linter executa
+* [sast-bridges.pt_pt.md](sast-bridges.pt_pt.md) — as bridges opt-in Semgrep, Gitleaks e Bandit
