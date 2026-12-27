@@ -20,7 +20,7 @@ dependencies = [
     "pyyaml",
     "textual",
     "requests",
-    "mcp>=1.0.0",
+    "mcp>=1.0.0,<2",
     "packaging>=23.0"
 ]
 
