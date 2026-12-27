@@ -118,3 +118,4 @@ retry — the fix silently never arrives.
 * [ARCHITECTURE.md](ARCHITECTURE.md) — §16 Version Markers
 * [hooks-versioning.md](hooks-versioning.md) — `SCRIPTS_VERSION` specifics
 * [linter-regras-customizadas.md](linter-regras-customizadas.md) — linter presets and `--linter-setup`
+* [animated-spinner.md](animated-spinner.md) — `THINKING_WORDS_VERSION` and the thinking-words OTA resource

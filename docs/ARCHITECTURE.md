@@ -480,6 +480,11 @@ Each feature has a dedicated guide in `docs/` (English canonical + `.pt_br` / `.
 * [tutorial/install-from-source.md](tutorial/install-from-source.md) — Installing from source and unblocking the update gate
 * [providers-ia.md](providers-ia.md) — AI providers (Gemini, DeepSeek, Ollama)
 * [skill-template.md](skill-template.md) — Skills and templates system
+* [animated-spinner.md](animated-spinner.md) — Animated spinner and thinking words
+* [smart-cache.md](smart-cache.md) — Local MD5 prompt cache
+* [secret-scanning.md](secret-scanning.md) — Built-in secret scanning ruleset
+* [sast-bridges.md](sast-bridges.md) — SAST bridges (Semgrep, Gitleaks, Bandit)
+* [testing-and-ci.md](testing-and-ci.md) — Test suite and CI workflows
 
 Tutorials (Portuguese only):
 

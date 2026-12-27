@@ -120,3 +120,4 @@ voltam a tentar — a correção silenciosamente nunca chega.
 * [ARCHITECTURE.pt_pt.md](ARCHITECTURE.pt_pt.md) — §16 Marcadores de Versão
 * [hooks-versioning.pt_pt.md](hooks-versioning.pt_pt.md) — especificidades de `SCRIPTS_VERSION`
 * [linter-regras-customizadas.pt_pt.md](linter-regras-customizadas.pt_pt.md) — presets de linter e `--linter-setup`
+* [animated-spinner.pt_pt.md](animated-spinner.pt_pt.md) — marcador `THINKING_WORDS_VERSION` e o recurso OTA de palavras de raciocínio

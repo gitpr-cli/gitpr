@@ -557,11 +557,16 @@ Si deseas implementar GitPR como una barrera de calidad automatizada en tu equip
 * [**Linter Estático Personalizable**](https://gitpr.natanfiuza.dev.br/docs/linter-regras-customizadas?lang=es) — Cómo crear reglas de validación en `.gitpr.linter.yml`, integrar linters externos (ESLint, PHPCS, Stylelint) y generar informes Markdown para CI/CD y hooks de pre-commit.
 * [**Guía Práctica de Expresiones Regulares**](https://gitpr.natanfiuza.dev.br/docs/guia-regex-gitpr?lang=es) — Cómo escribir reglas regex eficientes en `.gitpr.linter.yml` evitando *catastrophic backtracking*.
 * [**Integración CI/CD (GitHub Actions)**](https://gitpr.natanfiuza.dev.br/docs/github-ci-linter?lang=es) — Cómo ejecutar GitPR en el pipeline para bloquear "Merge" de PRs con violaciones.
+* [**Escaneo de Secretos Integrado**](https://gitpr.natanfiuza.dev.br/docs/secret-scanning?lang=es) — Las siete reglas regex integradas que acompañan al linter (claves AWS, GitHub, Slack y Google, claves privadas, URLs de base de datos y credenciales genéricas), cómo se apila el ruleset y cómo desactivarlo con `GITPR_LINTER_SECURITY`.
+* [**Bridges SAST (Semgrep, Gitleaks, Bandit)**](https://gitpr.natanfiuza.dev.br/docs/sast-bridges?lang=es) — Cómo los bridges opt-in ejecutan herramientas externas de seguridad sobre los archivos modificados, normalizan sus hallazgos y fusionan los secretos confirmados con el ruleset regex.
+* [**Pruebas y CI**](https://gitpr.natanfiuza.dev.br/docs/testing-and-ci?lang=es) — Cómo ejecutar la suite pytest, los pins de entorno y las guardas de red de `tests/conftest.py`, y qué verifica cada workflow de GitHub Actions.
 
 ### Funcionalidades Principales
 
 * [**Tour Guiado (gitpr demo)**](https://gitpr.natanfiuza.dev.br/docs/demo?lang=es) — Cómo el subcomando `gitpr demo` recorre el mensaje de commit, la revisión de código y la descripción del pull request sobre un ejemplo grabado, sin clave de API, sin repositorio y sin red.
 * [**Insignia de Pull Request**](https://gitpr.natanfiuza.dev.br/docs/badge?lang=es) — Qué dice la insignia que GitPR añade a los pull requests publicados, dónde se añade, cuándo se omite y cómo imprimir la estática para tu propio README.
+* [**Spinner Animado**](https://gitpr.natanfiuza.dev.br/docs/animated-spinner?lang=es) — Cómo se cargan el spinner en braille y sus palabras de pensamiento, cómo se muestra durante las llamadas de IA y cómo se mantiene sincronizado por OTA.
+* [**Smart Cache (MD5)**](https://gitpr.natanfiuza.dev.br/docs/smart-cache?lang=es) — Cómo las respuestas de la IA se guardan localmente por prompt, origen del diff y alcance de policy para que las reejecuciones no gasten tokens dos veces.
 * [**Pull Request (Modo Predeterminado)**](https://gitpr.natanfiuza.dev.br/docs/pr-descricao-padrao?lang=es) — Flujo completo para generar descripciones de PR sin flags.
 * [**Publicador de Pull Request (TUI)**](https://gitpr.natanfiuza.dev.br/docs/pull-request-publication?lang=es) — Cómo revisar y publicar Pull Requests directamente en GitHub desde el terminal.
 * [**Code Review con IA**](https://gitpr.natanfiuza.dev.br/docs/code-review-ia?lang=es) — Guía de los modos de review (`--review`, `--fullreview`), auditoría de archivos (`--input`) y revisión remota de pull request (`gitpr review-pr`).

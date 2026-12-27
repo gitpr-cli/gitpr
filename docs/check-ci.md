@@ -269,3 +269,10 @@ If your workflow specifically requires generating `*_PR_FULLREVIEW.txt` as a raw
           pip install gitpr-cli
           gitpr --fullreview
 ```
+
+---
+
+## 8. Related Documentation
+
+* [secret-scanning.md](secret-scanning.md) — the built-in secret ruleset the linter pipeline runs
+* [sast-bridges.md](sast-bridges.md) — the opt-in Semgrep, Gitleaks and Bandit bridges

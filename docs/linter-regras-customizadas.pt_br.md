@@ -176,9 +176,9 @@ serem idênticas em toda máquina e não poderem ser substituídas por um downlo
 
 | Regra | Procura | Nível |
 |-------|---------|-------|
-| `sec-aws-access-key` | AWS access key ID (`AKIA…`) | **error** |
-| `sec-github-token` | Token do GitHub (`ghp_…`) | **error** |
-| `sec-slack-token` | Token do Slack (`xoxb-…`) | **error** |
+| `sec-aws-access-key` | AWS access key ID (`AKIA…`, `ASIA…`) | **error** |
+| `sec-github-token` | Token do GitHub (`gh[pousr]_…`, `github_pat_…`) | **error** |
+| `sec-slack-token` | Token do Slack (`xox[baprscd]-…`) | **error** |
 | `sec-google-api-key` | Chave de API do Google (`AIza…`) | **error** |
 | `sec-private-key-block` | `-----BEGIN … PRIVATE KEY-----` | **error** |
 | `sec-db-connection-string` | URL de banco de dados com senha | warning |
@@ -189,8 +189,11 @@ código 1. São padrões que provam a si mesmos — uma string que casa com o fo
 de uma chave da AWS é uma chave da AWS. As duas de `warning` reportam sem
 bloquear, porque uma connection string ou uma linha `password = "…"` aparecem
 legitimamente em exemplos, fixtures e documentação. A regra genérica ignora os
-placeholders de sempre (`changeme`, `xxxxxx`, `example`, `dummy`, `sample`,
-`your_password_here`, `sua_senha`), para que um template não trave um commit.
+placeholders de sempre (`changeme`, `xxxxxx`, `your_password_here` e as
+variantes `key`/`secret`/`token`, `placeholder`, `example`, `dummy`, `sample`,
+`sua_senha`), para que um template não trave um commit, e em atribuições sem
+aspas também ignora valores de runtime (`true`, `false`, `null`, `none`, ou
+qualquer coisa que comece com `$`, `process.`, `os.` ou `env(`).
 
 As regras casam em **todos os arquivos** (`extensions: ["*"]`), que é como
 `id_rsa`, `.env`, `Dockerfile` e lockfiles ficam cobertos — os arquivos de onde
@@ -220,15 +223,21 @@ mantém rodando, então um erro de digitação não desativa a varredura em sil�
 A primeira execução do produto semeia as duas chaves no `~/.gitpr/.env`, então o
 opt-out é uma edição de uma linha em vez de uma chave que você precisa conhecer.
 
-### **Lacunas conhecidas nesta versão**
+### **Notas de cobertura da regra genérica**
 
-* Uma atribuição sem aspas **não** é pega: `API_KEY=abc123` — o formato do `.env`,
-  que é justamente onde segredo vaza. A regra genérica exige aspas.
-* Faltam alguns prefixos: `ASIA…` (credenciais temporárias da AWS), `github_pat_…`
-  e `xoxc-`/`xoxd-` (tokens de usuário do Slack).
-* A regra genérica não tem fronteira à esquerda no nome da chave: `mytoken` casa
-  exatamente como `token`, então uma variável que apenas termina com uma
-  palavra-chave é reportada.
+* Atribuição sem aspas **é** pega: `API_KEY=abc123` casa com ou sem aspas — um
+  valor sem aspas precisa de pelo menos 6 caracteres e termina em `#`, `;` ou `,`.
+* Os prefixos estendidos estão cobertos: `ASIA…` (credenciais temporárias da AWS),
+  `github_pat_…` (tokens refinados do GitHub) e `xoxc-`/`xoxd-` (tokens de usuário
+  do Slack) casam com suas regras.
+* A regra genérica tem fronteira à esquerda no nome da chave — `(?<![a-zA-Z0-9])`
+  impede `mytoken` de casar como `token` — e os filtros de placeholder e de
+  runtime acima seguram os falsos positivos.
 
-São lacunas deliberadas, e não descuidos, mantidas estreitas para que o conjunto
-continue confiável; um linter que grita demais é um linter que as pessoas desligam.
+Essas regras continuam estreitas para que o conjunto continue confiável; um linter
+que grita demais é um linter que as pessoas desligam.
+
+---
+
+* [secret-scanning.pt_br.md](secret-scanning.pt_br.md) — o conjunto completo de regras, as chaves de opt-out e as decisões por trás dele.
+* [sast-bridges.pt_br.md](sast-bridges.pt_br.md) — os scanners externos opt-in (Semgrep, Gitleaks, Bandit) que rodam ao lado dessas regras.

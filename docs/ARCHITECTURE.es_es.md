@@ -480,6 +480,11 @@ Cada funcionalidad tiene una guía dedicada en `docs/` (inglés canónico + `.pt
 * [tutorial/install-from-source.md](tutorial/install-from-source.md) — Instalación desde el código fuente y desbloqueo del gate de update
 * [providers-ia.md](providers-ia.md) — Proveedores de IA (Gemini, DeepSeek, Ollama)
 * [skill-template.md](skill-template.md) — Sistema de skills y plantillas
+* [animated-spinner.md](animated-spinner.md) — Spinner animado y palabras de pensamiento
+* [smart-cache.md](smart-cache.md) — Caché local MD5 de prompts
+* [secret-scanning.md](secret-scanning.md) — Ruleset de escaneo de secretos integrado
+* [sast-bridges.md](sast-bridges.md) — Bridges SAST (Semgrep, Gitleaks, Bandit)
+* [testing-and-ci.md](testing-and-ci.md) — Suite de pruebas y workflows de CI
 
 Tutoriales (solo en portugués):
 
