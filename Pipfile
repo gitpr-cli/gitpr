@@ -12,7 +12,7 @@ pyyaml = "*"
 openai = "*"
 textual = "*"
 requests = "*"
-mcp = "*"
+mcp = ">=1.0.0,<2"
 packaging = "*"
 
 [dev-packages]
