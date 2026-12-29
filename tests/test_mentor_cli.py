@@ -26,13 +26,14 @@ def _fake_mentor_run():
 
 
 class TestMentorCli(unittest.TestCase):
+    @patch("src.main.setup_environment")
     @patch("src.main.render_review_result")
     @patch("src.main.parse_diff_and_lint", return_value={"errors": [], "warnings": []})
     @patch("src.main.generate_pr_content")
     @patch("src.main.get_git_diff", return_value="diff --git a/a.py b/a.py\n+new line")
     @patch("src.main._append_mentor_section")
     def test_review_without_mentor_is_opt_in(
-        self, mock_append, mock_diff, mock_gen_pr, mock_linter, mock_render
+        self, mock_append, mock_diff, mock_gen_pr, mock_linter, mock_render, mock_setup
     ):
         mock_gen_pr.return_value = {"review": "Original code review content."}
         runner = CliRunner()
@@ -44,13 +45,14 @@ class TestMentorCli(unittest.TestCase):
         args, _ = mock_render.call_args
         self.assertEqual(args[0], "Original code review content.")
 
+    @patch("src.main.setup_environment")
     @patch("src.main.render_review_result")
     @patch("src.main.parse_diff_and_lint", return_value={"errors": [], "warnings": []})
     @patch("src.main.generate_pr_content")
     @patch("src.main.get_git_diff", return_value="diff --git a/a.py b/a.py\n+new line")
     @patch("src.main._append_mentor_section")
     def test_review_with_mentor_flag_invokes_append(
-        self, mock_append, mock_diff, mock_gen_pr, mock_linter, mock_render
+        self, mock_append, mock_diff, mock_gen_pr, mock_linter, mock_render, mock_setup
     ):
         mock_gen_pr.return_value = {"review": "Original code review content."}
         mock_append.return_value = "Original code review content.\n\n---\n\n## 🎓 Mentor (Junior Guidance)"
