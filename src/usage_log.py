@@ -85,7 +85,9 @@ def _command():
     if not args:
         return "gitpr"
 
-    name = os.path.basename(args[0]) or "gitpr"
+    # Both separators: argv[0] may carry a Windows path (C:\tools\gitpr.exe)
+    # even when this runs on POSIX, where basename alone would keep it whole.
+    name = os.path.basename(args[0].replace("\\", "/")) or "gitpr"
     if name.lower().endswith(".exe"):
         name = name[:-4]
     return _flat(" ".join([name] + args[1:]))
