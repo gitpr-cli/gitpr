@@ -237,6 +237,9 @@ class OpaqueTest(PlanTestCase):
     def test_a_mode_change_becomes_its_own_group_and_never_reaches_the_ai(self):
         self.edit_line("src/notes.md", 5, "notes_05_documented")
         self._git("update-index", "--chmod=+x", "src/app.py")
+        # As in test_hunk_parser: diff HEAD reads the working tree, so the
+        # file itself must become executable where fileMode=true.
+        os.chmod(os.path.join(self.dir, "src/app.py"), 0o755)
         diff = self.diff_now()
 
         units = parse_units(diff)
