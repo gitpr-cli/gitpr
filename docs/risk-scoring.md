@@ -10,7 +10,7 @@ Local Risk Scoring operates across three surfaces:
 
 1. **Standalone CLI (`gitpr risk`)**: Evaluates the working tree or branch diff against a base reference and prints a color-coded breakdown of risk levels, scores, and contributing factors.
 2. **File-Specific Inspection (`gitpr risk --file <path>`)**: Isolates the risk calculation for a single target file, detailing its specific signals and test correlations.
-3. **Additive Code Review Context (`gitpr -r` / `gitpr -f` / `gitpr --review-pr`)**: When enabled (`GITPR_RISK_INCLUDE_IN_REVIEW=true`), automatically attaches a `## ⚡ Risk Assessment` section to generated code review files and injects a structured summary into the AI prompt to focus scrutiny on critical files.
+3. **Additive Code Review Context (`gitpr -r` / `gitpr -f` / `gitpr review-pr`)**: When enabled (`GITPR_RISK_INCLUDE_IN_REVIEW=true`), automatically attaches a `## ⚡ Risk Assessment` section to generated code review files and injects a structured summary into the AI prompt to focus scrutiny on critical files.
 
 ### 1.1 Command Reference
 
@@ -84,7 +84,7 @@ The aggregate pull request score combines individual file scores:
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `GITPR_RISK_INCLUDE_IN_REVIEW` | boolean | `true` | Automatically appends the Risk Assessment section to code reviews (`-r`, `-f`, `--review-pr`). |
+| `GITPR_RISK_INCLUDE_IN_REVIEW` | boolean | `true` | Automatically appends the Risk Assessment section to code reviews (`-r`, `-f`, `review-pr`). |
 
 ### 3.2 Custom Rules via YAML (`.gitpr/skill/gitpr.risk.yml`)
 

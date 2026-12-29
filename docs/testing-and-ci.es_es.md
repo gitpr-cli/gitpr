@@ -40,11 +40,11 @@ El conftest raíz define el entorno en el import. Todo `load_dotenv()` del códi
 | Tests | `tests.yml` | push a `main`/`develop_natan`; PR a `main`/`master` | `ubuntu-latest`, matriz Python 3.10 y 3.13 con `fail-fast: false`: instala el paquete en modo editable más pytest, crea `~/.gitpr/.env`, ejecuta `python -m pytest tests/ -q` |
 | Release | `release.yml` | tag `v*`, PR que cambia el workflow, `workflow_dispatch` | jobs `test` → `build` → `publish-pypi` → `github-release` |
 | Editor Extension | `extension.yml` | PR que cambia `extensions/**` o el workflow, tag `ext-v*`, `workflow_dispatch` | Python 3.11 + Node 20: instala el paquete en modo editable, ejecuta `npm install`, `npm test` y `npm run package`, sube el VSIX |
-| GitPR Review | `pr-review.yml` | PR a `main`/`master` | hace checkout con `fetch-depth: 0` y ejecuta `natanfiuza/gitpr@main` con el provider `gemini` |
+| GitPR Review | `pr-review.yml` | PR a `main`/`master` | hace checkout con `fetch-depth: 0` y ejecuta `natanfiuza/gitpr@main` con el provider `deepseek` |
 
 - **Puertas de release:** `release.yml` ejecuta la suite en Python 3.11 y hace fallar `build` cuando un tag `v*` difiere de `v{__version__}`; luego ejecuta `python -m build` y `twine check --strict dist/*`, publica con `pypa/gh-action-pypi-publish@release/v1` (OIDC `id-token: write`, environment `pypi`) y crea el release de GitHub con `softprops/action-gh-release@v2`.
 - **Puertas de la extensión:** `extension.yml` falla cuando un tag `ext-v*` difiere de `ext-v{package.json version}`; el paso de marketplace publica en VS Code y Open VSX de forma independiente, omitiendo el que no tenga `VSCE_PAT`/`OVSX_PAT`, y la entrada manual `dry_run` omite la publicación.
-- **Revisión en el forge:** `pr-review.yml` delega la revisión del PR a la propia action publicada de GitPR, con la clave leída del secret `GEMINI_API_KEY`.
+- **Revisión en el forge:** `pr-review.yml` delega la revisión del PR a la propia action publicada de GitPR, con la clave leída del secret `DEEPSEEK_API_KEY`.
 
 ---
 

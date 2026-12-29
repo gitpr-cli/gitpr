@@ -16,5 +16,5 @@ jobs:
       - name: GitPR AI Review
         uses: natanfiuza/gitpr@main
         with:
-          provider: 'gemini'
-          api-key: ${{ secrets.GEMINI_API_KEY }}
+          provider: 'deepseek'
+          api-key: ${{ secrets.DEEPSEEK_API_KEY }}

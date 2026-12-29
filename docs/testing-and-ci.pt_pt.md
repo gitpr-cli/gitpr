@@ -40,11 +40,11 @@ O conftest raiz define o ambiente no import. Todo `load_dotenv()` do código cor
 | Tests | `tests.yml` | push em `main`/`develop_natan`; PR para `main`/`master` | `ubuntu-latest`, matriz Python 3.10 e 3.13 com `fail-fast: false`: instala o pacote em modo editável mais pytest, cria `~/.gitpr/.env`, corre `python -m pytest tests/ -q` |
 | Release | `release.yml` | tag `v*`, PR que altera o workflow, `workflow_dispatch` | jobs `test` → `build` → `publish-pypi` → `github-release` |
 | Editor Extension | `extension.yml` | PR que altera `extensions/**` ou o workflow, tag `ext-v*`, `workflow_dispatch` | Python 3.11 + Node 20: instala o pacote em modo editável, corre `npm install`, `npm test` e `npm run package`, envia o VSIX |
-| GitPR Review | `pr-review.yml` | PR para `main`/`master` | faz checkout com `fetch-depth: 0` e corre `natanfiuza/gitpr@main` com o provider `gemini` |
+| GitPR Review | `pr-review.yml` | PR para `main`/`master` | faz checkout com `fetch-depth: 0` e corre `natanfiuza/gitpr@main` com o provider `deepseek` |
 
 - **Portões de release:** o `release.yml` corre a suite em Python 3.11 e faz o `build` falhar quando uma tag `v*` difere de `v{__version__}`; depois corre `python -m build` e `twine check --strict dist/*`, publica com `pypa/gh-action-pypi-publish@release/v1` (OIDC `id-token: write`, environment `pypi`) e cria a release do GitHub com `softprops/action-gh-release@v2`.
 - **Portões da extensão:** o `extension.yml` falha quando uma tag `ext-v*` difere de `ext-v{package.json version}`; o passo de marketplace publica no VS Code e no Open VSX de forma independente, saltando o que estiver sem `VSCE_PAT`/`OVSX_PAT`, e a entrada manual `dry_run` salta a publicação.
-- **Revisão no forge:** o `pr-review.yml` delega a revisão do PR para a própria action publicada do GitPR, com a chave lida do secret `GEMINI_API_KEY`.
+- **Revisão no forge:** o `pr-review.yml` delega a revisão do PR para a própria action publicada do GitPR, com a chave lida do secret `DEEPSEEK_API_KEY`.
 
 ---
 

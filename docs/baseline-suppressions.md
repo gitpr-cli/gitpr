@@ -67,7 +67,7 @@ An id that matches no finding, or two findings, is refused — and the refusal s
 | `gitpr -l` / `--linter` | Exits 1 only when an **error-level** finding is `new`. Existing, ignored and accepted findings are shown with their status and their reason, and the run continues |
 | `gitpr -r`, `-f`, `-i` | The review annotates each finding with its status. The review was never a gate, so **findings** never change the exit code — but an [unusable baseline](#unusable-baseline-exit-codes-per-flow) still stops the run with exit 1 |
 | `gitpr risk` | Only `new` findings score. Everything else is attached as informational evidence worth **zero points**, with its status in `details`, so the risk number describes the change rather than the repository. An unusable baseline stops the run with exit 1 |
-| `gitpr review-pr` | Resolves the policy and the baseline on its own, annotating the linter findings, the risk section and the PR comment. An unusable baseline stops the run with exit 1 |
+| `gitpr review-pr` | Resolves the policy and the baseline on its own, annotating each linter alert with its baseline status in the report and in the PR comment. Only new findings feed the risk score; the rest become zero-weight informational evidence in the risk section. An unusable baseline stops the run with exit 1 |
 | Everything else (`-c`, PR description, blame, issue, chat, release, split, fix) | The baseline is not consulted at all |
 
 A destructive warning, an ignored alert or a past deadline never fails a run on their own: an overdue deadline is a warning, printed beside the report.

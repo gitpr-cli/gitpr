@@ -10,7 +10,7 @@ La Puntuación de Riesgo Local opera en tres interfaces complementarias:
 
 1. **Línea de Comandos Independiente (`gitpr risk`)**: Evalúa el diff del árbol de trabajo o de la rama contra una referencia base y muestra un desglose coloreado de los niveles de riesgo, puntuación y factores contribuyentes.
 2. **Inspección por Archivo Específico (`gitpr risk --file <path>`)**: Aísla el cálculo de riesgo para un único archivo indicado, detallando sus señales puntuadas y la correlación de pruebas.
-3. **Contexto Aditivo en la Revisión de Código (`gitpr -r` / `gitpr -f` / `gitpr --review-pr`)**: Cuando está habilitado (`GITPR_RISK_INCLUDE_IN_REVIEW=true`), adjunta automáticamente la sección `## ⚡ Risk Assessment` al archivo de informe generado e inyecta un resumen estructurado en las instrucciones del modelo de IA para centrar el análisis en archivos críticos.
+3. **Contexto Aditivo en la Revisión de Código (`gitpr -r` / `gitpr -f` / `gitpr review-pr`)**: Cuando está habilitado (`GITPR_RISK_INCLUDE_IN_REVIEW=true`), adjunta automáticamente la sección `## ⚡ Risk Assessment` al archivo de informe generado e inyecta un resumen estructurado en las instrucciones del modelo de IA para centrar el análisis en archivos críticos.
 
 ### 1.1 Referencia de Comandos
 
@@ -84,7 +84,7 @@ La puntuación agregada del pull request/diff combina las puntuaciones individua
 
 | Clave | Tipo | Por Defecto | Descripción |
 |---|---|---|---|
-| `GITPR_RISK_INCLUDE_IN_REVIEW` | booleano | `true` | Adjunta automáticamente la sección de Evaluación de Riesgo a las revisiones de código (`-r`, `-f`, `--review-pr`). |
+| `GITPR_RISK_INCLUDE_IN_REVIEW` | booleano | `true` | Adjunta automáticamente la sección de Evaluación de Riesgo a las revisiones de código (`-r`, `-f`, `review-pr`). |
 
 ### 3.2 Reglas Personalizadas vía YAML (`.gitpr/skill/gitpr.risk.yml`)
 
