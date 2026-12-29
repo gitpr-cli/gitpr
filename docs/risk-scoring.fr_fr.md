@@ -10,7 +10,7 @@ L'évaluation locale des risques s'articule autour de trois points de contact :
 
 1. **CLI autonome (`gitpr risk`)** : Évalue le répertoire de travail ou le diff de branche par rapport à une référence de base et affiche une ventilation détaillée des niveaux de risque, des scores et des facteurs contributifs.
 2. **Inspection ciblée par fichier (`gitpr risk --file <chemin>`)** : Isole le calcul de risque pour un fichier spécifique, en détaillant ses signaux individuels et sa corrélation avec les tests.
-3. **Contexte additif pour la revue de code (`gitpr -r` / `gitpr -f` / `gitpr --review-pr`)** : Lorsqu'activé (`GITPR_RISK_INCLUDE_IN_REVIEW=true`), ajoute automatiquement une section `## ⚡ Évaluation des risques` aux fichiers de revue de code générés et injecte un résumé structuré dans le prompt IA pour concentrer l'analyse sur les fichiers critiques.
+3. **Contexte additif pour la revue de code (`gitpr -r` / `gitpr -f` / `gitpr review-pr`)** : Lorsqu'activé (`GITPR_RISK_INCLUDE_IN_REVIEW=true`), ajoute automatiquement une section `## ⚡ Évaluation des risques` aux fichiers de revue de code générés et injecte un résumé structuré dans le prompt IA pour concentrer l'analyse sur les fichiers critiques.
 
 ### 1.1 Référence des commandes
 
@@ -84,7 +84,7 @@ Le score agrégé de la pull request combine les scores individuels des fichiers
 
 | Clé | Type | Défaut | Description |
 |---|---|---|---|
-| `GITPR_RISK_INCLUDE_IN_REVIEW` | booléen | `true` | Ajoute automatiquement la section Évaluation des risques aux revues de code (`-r`, `-f`, `--review-pr`). |
+| `GITPR_RISK_INCLUDE_IN_REVIEW` | booléen | `true` | Ajoute automatiquement la section Évaluation des risques aux revues de code (`-r`, `-f`, `review-pr`). |
 
 ### 3.2 Règles personnalisées via YAML (`.gitpr/skill/gitpr.risk.yml`)
 

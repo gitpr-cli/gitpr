@@ -67,7 +67,7 @@ Um id que não corresponde a nenhum apontamento, ou a dois, é recusado — e a 
 | `gitpr -l` / `--linter` | Sai com 1 só quando um apontamento de nível **error** é `new`. Apontamentos existing, ignored e accepted aparecem com o seu status e o seu motivo, e a execução continua |
 | `gitpr -r`, `-f`, `-i` | A revisão anota cada apontamento com o seu status. A revisão nunca foi um portão, por isso os **apontamentos** nunca mudam o exit code — mas um [baseline inutilizável](#baseline-inutilizável-exit-codes-por-fluxo) continua a interromper a execução com exit 1 |
 | `gitpr risk` | Só apontamentos `new` pontuam. Todo o resto é anexado como evidência informativa que vale **zero pontos**, com o status em `details`, para que o número de risco descreva a alteração em vez do repositório. Um baseline inutilizável interrompe a execução com exit 1 |
-| `gitpr review-pr` | Resolve a política e o baseline por conta própria, anotando os apontamentos do linter, a secção de risco e o comentário do PR. Um baseline inutilizável interrompe a execução com exit 1 |
+| `gitpr review-pr` | Resolve a política e o baseline por conta própria, anotando cada alerta do linter com o seu estado de baseline no relatório e no comentário do PR. Apenas os apontamentos novos alimentam o score de risco; os restantes tornam-se evidência informacional de peso zero na secção de risco. Um baseline inutilizável interrompe a execução com exit 1 |
 | Todo o resto (`-c`, descrição de PR, blame, issue, chat, release, split, fix) | O baseline não é consultado de forma alguma |
 
 Um aviso destrutivo, um alerta ignorado ou um prazo vencido nunca falham uma execução sozinhos: um prazo vencido é um aviso, impresso ao lado do relatório.

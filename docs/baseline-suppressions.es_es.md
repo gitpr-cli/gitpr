@@ -67,7 +67,7 @@ Un id que no corresponde a ningún hallazgo, o a dos, se rechaza — y el rechaz
 | `gitpr -l` / `--linter` | Sale con 1 solo cuando un hallazgo de nivel **error** es `new`. Los hallazgos existing, ignored y accepted se muestran con su status y su motivo, y la ejecución continúa |
 | `gitpr -r`, `-f`, `-i` | La revisión anota cada hallazgo con su status. La revisión nunca fue un portón, así que los **hallazgos** nunca cambian el exit code — pero un [baseline inutilizable](#baseline-inutilizable-exit-codes-por-flujo) sigue interrumpiendo la ejecución con exit 1 |
 | `gitpr risk` | Solo los hallazgos `new` puntúan. Todo lo demás se adjunta como evidencia informativa que vale **cero puntos**, con su status en `details`, para que el número de riesgo describa el cambio en lugar del repositorio. Un baseline inutilizable interrumpe la ejecución con exit 1 |
-| `gitpr review-pr` | Resuelve la política y el baseline por su cuenta, anotando los hallazgos del linter, la sección de riesgo y el comentario del PR. Un baseline inutilizable interrumpe la ejecución con exit 1 |
+| `gitpr review-pr` | Resuelve la política y el baseline por su cuenta, anotando cada alerta del linter con su estado de baseline en el informe y en el comentario del PR. Solo los hallazgos nuevos alimentan la puntuación de riesgo; el resto se convierten en evidencia informativa de peso cero en la sección de riesgo. Un baseline inutilizable interrumpe la ejecución con exit 1 |
 | Todo lo demás (`-c`, descripción de PR, blame, issue, chat, release, split, fix) | El baseline no se consulta en absoluto |
 
 Un aviso destructivo, una alerta ignorada o un plazo vencido nunca hacen fallar una ejecución por sí solos: un plazo vencido es un aviso, impreso junto al informe.

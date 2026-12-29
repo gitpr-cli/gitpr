@@ -40,11 +40,11 @@ Le conftest racine définit l'environnement à l'import. Chaque `load_dotenv()` 
 | Tests | `tests.yml` | push sur `main`/`develop_natan` ; PR vers `main`/`master` | `ubuntu-latest`, matrice Python 3.10 et 3.13 avec `fail-fast: false` : installe le paquet en mode éditable plus pytest, crée `~/.gitpr/.env`, lance `python -m pytest tests/ -q` |
 | Release | `release.yml` | tag `v*`, PR modifiant le workflow, `workflow_dispatch` | jobs `test` → `build` → `publish-pypi` → `github-release` |
 | Editor Extension | `extension.yml` | PR modifiant `extensions/**` ou le workflow, tag `ext-v*`, `workflow_dispatch` | Python 3.11 + Node 20 : installe le paquet en mode éditable, lance `npm install`, `npm test` et `npm run package`, téléverse le VSIX |
-| GitPR Review | `pr-review.yml` | PR vers `main`/`master` | fait le checkout avec `fetch-depth: 0` et lance `natanfiuza/gitpr@main` avec le provider `gemini` |
+| GitPR Review | `pr-review.yml` | PR vers `main`/`master` | fait le checkout avec `fetch-depth: 0` et lance `natanfiuza/gitpr@main` avec le provider `deepseek` |
 
 - **Portes de release :** `release.yml` lance la suite sur Python 3.11 et fait échouer `build` quand un tag `v*` diffère de `v{__version__}` ; il lance ensuite `python -m build` et `twine check --strict dist/*`, publie avec `pypa/gh-action-pypi-publish@release/v1` (OIDC `id-token: write`, environment `pypi`) et crée la release GitHub avec `softprops/action-gh-release@v2`.
 - **Portes de l'extension :** `extension.yml` échoue quand un tag `ext-v*` diffère de `ext-v{package.json version}` ; l'étape marketplace publie sur VS Code et Open VSX indépendamment, en sautant celui qui manque de `VSCE_PAT`/`OVSX_PAT`, et l'entrée manuelle `dry_run` saute la publication.
-- **Revue sur le forge :** `pr-review.yml` délègue la revue du PR à l'action GitPR publiée elle-même, avec la clé lue depuis le secret `GEMINI_API_KEY`.
+- **Revue sur le forge :** `pr-review.yml` délègue la revue du PR à l'action GitPR publiée elle-même, avec la clé lue depuis le secret `DEEPSEEK_API_KEY`.
 
 ---
 
