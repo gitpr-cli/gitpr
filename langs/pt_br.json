@@ -913,6 +913,7 @@
   "Press Enter to continue...": "Pressione Enter para continuar...",
   "Previous": "Voltar",
   "Previous Msg": "Msg Anterior",
+  "Print one tool's arguments (type, required, default, enum, description) and a ready-to-run example as JSON.": "Imprime os argumentos de uma ferramenta (tipo, obrigatório, default, enum, descrição) e um exemplo pronto para executar, em JSON.",
   "Print the complete tools catalog as JSON (tools, resources, and prompts). Use this to discover available capabilities without starting the server.": "Imprime o catálogo completo de ferramentas como JSON (ferramentas, recursos e prompts). Use para descobrir recursos disponíveis sem iniciar o servidor.",
   "Prints only the snippet, ready to paste into a README.": "Imprime apenas o snippet, pronto para colar em um README.",
   "Prints the plan and stops. Never prompts and never writes.": "Imprime o plano e para. Nunca pergunta e nunca escreve.",

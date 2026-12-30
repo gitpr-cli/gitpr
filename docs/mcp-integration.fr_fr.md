@@ -42,7 +42,7 @@ gitpr --mcp    # Démarre le serveur MCP (identique à gitpr-mcp)
 ```
 
 Cet alias démarre toujours le serveur — il ne prend pas en charge les modes
-`--list`, `--install` ni `--tool` (utilisez `gitpr-mcp` pour ceux-ci). La
+`--list`, `--describe`, `--install` ni `--tool` (utilisez `gitpr-mcp` pour ceux-ci). La
 bannière de démarrage est supprimée automatiquement afin que stdout reste
 propre pour le transport JSON-RPC.
 
@@ -75,6 +75,38 @@ donc les clés API fonctionnent sans invites interactives.
 > **Note :** Sur Windows Command Prompt, utilisez des guillemets doubles pour `--tool-args` et
 > échappez les guillemets internes : `"{\"file_path\":\"src/main.py\",\"start_line\":\"10\"}"`.
 > PowerShell et les shells Unix acceptent les guillemets simples comme montré ci-dessus.
+
+### Inspecter les arguments d'un outil (`--describe`)
+
+```bash
+gitpr-mcp --describe generate_issue
+```
+
+Affiche un seul objet JSON avec `name`, `description`, `parameters` (`type`,
+`required`, `default`, `enum`, `description`), `annotations` et un `example` prêt
+à exécuter. `type`, `required` et `default` proviennent de la signature Python
+du handler ; les descriptions et les valeurs de `enum` proviennent du catalogue
+(les mêmes `parameters` enrichis que `--list` fournit pour tous les outils).
+
+```json
+{
+  "name": "generate_issue",
+  "parameters": {
+    "context_type": {
+      "type": "string",
+      "required": false,
+      "description": "Context source: 'diff' (default), 'history', or 'blame'.",
+      "default": "diff",
+      "enum": ["diff", "history", "blame"]
+    }
+  },
+  "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false},
+  "example": "gitpr-mcp --tool generate_issue --tool-args '{\"context_type\": \"diff\"}'"
+}
+```
+
+Un outil inconnu affiche `{"status": "error", "message": ..., "available_tools": [...]}`
+et se termine avec le code 1.
 
 ## Outils Disponibles
 

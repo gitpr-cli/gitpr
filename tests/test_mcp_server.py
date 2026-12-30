@@ -1260,6 +1260,159 @@ class TestRunTool(unittest.TestCase):
             self.assertIn(parsed.get("status", ""), ["error", "success"])
 
 
+class TestDescribeTool(unittest.TestCase):
+    """Tests for gitpr-mcp --describe <tool>."""
+
+    def _describe(self, tool_name):
+        with patch("sys.__stdout__", new_callable=io.StringIO) as mock_stdout:
+            exit_code = mcp_server._run_describe(tool_name)
+        return exit_code, mock_stdout.getvalue()
+
+    def test_describe_tool_with_defaults(self):
+        """--describe returns the catalog entry plus the derived default/enum."""
+        exit_code, output = self._describe("generate_issue")
+        self.assertEqual(exit_code, 0)
+        payload = json.loads(output)
+        self.assertEqual(payload["name"], "generate_issue")
+        self.assertTrue(payload["description"])
+        self.assertIsInstance(payload["annotations"], dict)
+        param = payload["parameters"]["context_type"]
+        self.assertEqual(param["type"], "string")
+        self.assertFalse(param["required"])
+        self.assertEqual(param["default"], "diff")
+        self.assertEqual(param["enum"], ["diff", "history", "blame"])
+        self.assertTrue(param["description"])
+
+    def test_describe_example_fills_defaults(self):
+        """The example is a ready-to-run --tool line with defaults filled in."""
+        _, output = self._describe("generate_issue")
+        payload = json.loads(output)
+        self.assertEqual(
+            payload["example"],
+            'gitpr-mcp --tool generate_issue --tool-args \'{"context_type": "diff"}\'',
+        )
+
+    def test_describe_required_params_get_placeholders(self):
+        """Required string params become '...' in the example, without a default."""
+        exit_code, output = self._describe("analyze_blame")
+        self.assertEqual(exit_code, 0)
+        payload = json.loads(output)
+        for name in ("file_path", "start_line", "end_line"):
+            self.assertTrue(payload["parameters"][name]["required"])
+            self.assertNotIn("default", payload["parameters"][name])
+        self.assertEqual(
+            payload["example"],
+            "gitpr-mcp --tool analyze_blame --tool-args "
+            '\'{"file_path": "...", "start_line": "...", "end_line": "..."}\'',
+        )
+
+    def test_describe_boolean_defaults_in_example(self):
+        """Boolean defaults appear verbatim in the example."""
+        _, output = self._describe("publish_pull_request")
+        payload = json.loads(output)
+        self.assertEqual(payload["parameters"]["draft"]["type"], "boolean")
+        self.assertFalse(payload["parameters"]["draft"]["default"])
+        self.assertIn('"title": "..."', payload["example"])
+        self.assertIn('"draft": false', payload["example"])
+
+    def test_describe_tool_without_params(self):
+        """A tool without parameters keeps the short example, no --tool-args."""
+        exit_code, output = self._describe("get_full_diff")
+        self.assertEqual(exit_code, 0)
+        payload = json.loads(output)
+        self.assertEqual(payload["parameters"], {})
+        self.assertEqual(payload["example"], "gitpr-mcp --tool get_full_diff")
+
+    def test_describe_unknown_tool_returns_json_error_only(self):
+        """Unknown tool prints a JSON error with available_tools and exit 1."""
+        exit_code, output = self._describe("no_such_tool")
+        self.assertEqual(exit_code, 1)
+        payload = json.loads(output)
+        self.assertEqual(payload["status"], "error")
+        self.assertIn("no_such_tool", payload["message"])
+        self.assertIn("generate_issue", payload["available_tools"])
+
+    def test_provider_and_fail_on_have_enums(self):
+        """Closed-set params carry the hand-written enum in the catalog."""
+        _, provider_output = self._describe("generate_commit_message")
+        provider = json.loads(provider_output)["parameters"]["provider"]
+        self.assertIn("gemini", provider["enum"])
+        _, check_output = self._describe("run_check")
+        fail_on = json.loads(check_output)["parameters"]["fail_on"]
+        self.assertEqual(fail_on["enum"], ["", "info", "warning", "error"])
+
+    def test_list_catalog_includes_defaults_and_enums(self):
+        """--list uses the same enriched parameters as --describe."""
+        catalog = json.loads(mcp_server._get_tools_catalog_json())
+        issue = next(t for t in catalog["tools"] if t["name"] == "generate_issue")
+        self.assertEqual(issue["parameters"]["context_type"]["default"], "diff")
+        self.assertIn("enum", issue["parameters"]["context_type"])
+        self.assertNotIn("example", issue)
+
+    def test_catalog_only_param_is_dropped(self):
+        """Signature is the truth: a param only in the catalog is discarded."""
+        def handler(keep: str = "x") -> str:
+            return keep
+
+        tool = {
+            "name": "fake_tool",
+            "parameters": {
+                "keep": {"type": "string", "required": True, "description": "kept"},
+                "stale": {"type": "string", "required": False, "description": "stale"},
+            },
+        }
+        with patch.dict(mcp_server._TOOL_FUNCS, {"fake_tool": handler}):
+            mcp_server._merge_signature_parameters(tool)
+        self.assertEqual(list(tool["parameters"]), ["keep"])
+        kept = tool["parameters"]["keep"]
+        self.assertFalse(kept["required"])
+        self.assertEqual(kept["default"], "x")
+        self.assertEqual(kept["description"], "kept")
+
+    def test_signature_only_param_is_included(self):
+        """A param only in the signature is included with an empty description."""
+        def handler(required_one: str, flag: bool = False) -> str:
+            return required_one or flag
+
+        tool = {"name": "fake_tool", "parameters": {}}
+        with patch.dict(mcp_server._TOOL_FUNCS, {"fake_tool": handler}):
+            mcp_server._merge_signature_parameters(tool)
+        self.assertEqual(list(tool["parameters"]), ["required_one", "flag"])
+        self.assertTrue(tool["parameters"]["required_one"]["required"])
+        self.assertEqual(tool["parameters"]["required_one"]["description"], "")
+        self.assertNotIn("default", tool["parameters"]["required_one"])
+        self.assertEqual(tool["parameters"]["flag"]["type"], "boolean")
+        self.assertFalse(tool["parameters"]["flag"]["default"])
+
+    def test_catalog_parameters_match_handler_signatures(self):
+        """Drift guard: the enriched catalog cannot disagree with the handlers."""
+        import inspect
+
+        catalog = mcp_server._build_tools_catalog()
+        for tool in catalog["tools"]:
+            func = mcp_server._TOOL_FUNCS[tool["name"]]
+            signature = inspect.signature(func)
+            self.assertEqual(
+                list(tool["parameters"]),
+                list(signature.parameters),
+                f"Parameter mismatch in '{tool['name']}'",
+            )
+            for name, param in signature.parameters.items():
+                meta = tool["parameters"][name]
+                has_default = param.default is not inspect.Parameter.empty
+                self.assertEqual(
+                    meta["required"], not has_default,
+                    f"required mismatch for '{tool['name']}.{name}'",
+                )
+                if has_default:
+                    self.assertEqual(
+                        meta["default"], param.default,
+                        f"default mismatch for '{tool['name']}.{name}'",
+                    )
+                else:
+                    self.assertNotIn("default", meta)
+
+
 class TestMainCli(unittest.TestCase):
     """Integration-style tests that call main() with simulated argv."""
 
@@ -1296,6 +1449,26 @@ class TestMainCli(unittest.TestCase):
         with patch.object(sys, "argv", ["gitpr-mcp", "--list", "--tool"]):
             with self.assertRaises(SystemExit):
                 mcp_server.main()
+
+    def test_main_describe(self):
+        """main() with --describe <tool> prints the payload and does NOT start the server."""
+        with patch.object(sys, "argv", ["gitpr-mcp", "--describe", "generate_issue"]):
+            with patch("sys.__stdout__", new_callable=io.StringIO) as mock_out:
+                with patch.object(mcp_server.mcp, "run") as mock_run:
+                    with self.assertRaises(SystemExit) as ctx:
+                        mcp_server.main()
+                    self.assertEqual(ctx.exception.code, 0)
+                    mock_run.assert_not_called()
+                    payload = json.loads(mock_out.getvalue())
+                    self.assertEqual(payload["name"], "generate_issue")
+                    self.assertIn("--tool-args", payload["example"])
+
+    def test_main_mutually_exclusive_describe_and_tool(self):
+        """argparse exits with error when --describe and --tool are combined."""
+        with patch.object(sys, "argv", ["gitpr-mcp", "--describe", "x", "--tool"]):
+            with self.assertRaises(SystemExit) as ctx:
+                mcp_server.main()
+            self.assertNotEqual(ctx.exception.code, 0)
 
 
 class TestOffloadDecorator(unittest.TestCase):
