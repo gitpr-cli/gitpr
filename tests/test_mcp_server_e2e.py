@@ -243,5 +243,40 @@ class TestMcpToolCliMode(unittest.TestCase):
         self.assertEqual(payload["status"], "error")
 
 
+class TestMcpDescribeCliMode(unittest.TestCase):
+    """The --describe CLI path prints one tool's arguments as pure JSON."""
+
+    def _run_describe_cli(self, name):
+        env = os.environ.copy()
+        env["GITPR_SKIP_SMART_EXCLUDES"] = "1"
+        return subprocess.run(
+            [sys.executable, "-m", "src.mcp_server", "--describe", name],
+            cwd=str(REPO_ROOT),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+        )
+
+    def test_describe_tool_returns_json(self):
+        """--describe generate_issue exits 0 and prints a single JSON object."""
+        proc = self._run_describe_cli("generate_issue")
+        self.assertEqual(proc.returncode, 0, msg=f"stderr:\n{proc.stderr}")
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["name"], "generate_issue")
+        self.assertIn("context_type", payload["parameters"])
+        self.assertIn("--tool-args", payload["example"])
+
+    def test_describe_unknown_tool_exits_nonzero(self):
+        """--describe with an unknown name exits 1, stdout being JSON only."""
+        proc = self._run_describe_cli("no_such_tool")
+        self.assertEqual(proc.returncode, 1)
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["status"], "error")
+        self.assertIn("no_such_tool", payload["message"])
+
+
 if __name__ == "__main__":
     unittest.main()

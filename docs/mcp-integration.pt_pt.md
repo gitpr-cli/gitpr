@@ -41,7 +41,7 @@ gitpr --mcp    # Inicia o servidor MCP (igual ao gitpr-mcp)
 ```
 
 Este alias inicia sempre o servidor — não suporta os modos `--list`,
-`--install` ou `--tool` (use `gitpr-mcp` para esses). O banner de arranque é
+`--describe`, `--install` ou `--tool` (use `gitpr-mcp` para esses). O banner de arranque é
 suprimido automaticamente para que o stdout fique limpo para o transporte
 JSON-RPC.
 
@@ -74,6 +74,38 @@ pelo que as chaves de API funcionam sem prompts interativos.
 > **Nota:** No Windows Command Prompt, use aspas duplas para `--tool-args` e
 > escape as aspas internas: `"{\"file_path\":\"src/main.py\",\"start_line\":\"10\"}"`.
 > PowerShell e shells Unix aceitam aspas simples como mostrado acima.
+
+### Inspecionar os argumentos de uma ferramenta (`--describe`)
+
+```bash
+gitpr-mcp --describe generate_issue
+```
+
+Imprime um único objeto JSON com `name`, `description`, `parameters` (`type`,
+`required`, `default`, `enum`, `description`), `annotations` e um `example` pronto
+a executar. `type`, `required` e `default` vêm da assinatura Python do handler;
+as descrições e os valores de `enum` vêm do catálogo (os mesmos `parameters`
+enriquecidos que o `--list` traz para todas as ferramentas).
+
+```json
+{
+  "name": "generate_issue",
+  "parameters": {
+    "context_type": {
+      "type": "string",
+      "required": false,
+      "description": "Context source: 'diff' (default), 'history', or 'blame'.",
+      "default": "diff",
+      "enum": ["diff", "history", "blame"]
+    }
+  },
+  "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false},
+  "example": "gitpr-mcp --tool generate_issue --tool-args '{\"context_type\": \"diff\"}'"
+}
+```
+
+Uma ferramenta desconhecida imprime `{"status": "error", "message": ..., "available_tools": [...]}`
+e termina com exit 1.
 
 ## Ferramentas Disponíveis
 

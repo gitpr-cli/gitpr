@@ -8,6 +8,7 @@ MCP-compatible editors and AI agents.
 Usage:
     gitpr-mcp                        # Start the MCP server (stdio transport)
     gitpr-mcp --list                 # Print the complete tools catalog as JSON
+    gitpr-mcp --describe generate_issue  # Print one tool's arguments as JSON
     gitpr-mcp --install vscode       # Install MCP config for VS Code
     gitpr-mcp --install cursor       # Install MCP config for Cursor
     gitpr-mcp --install claude-code  # Install MCP config for Claude Code
@@ -31,6 +32,7 @@ Architecture:
 """
 
 import argparse
+import inspect
 import json
 import os
 import sys
@@ -1991,15 +1993,63 @@ _register_plugin_prompts()
 # running MCP server via stdio.
 
 
+def _json_type_for(annotation) -> str:
+    """Map a Python type annotation to a JSON-schema style type name."""
+    if annotation is bool:
+        return "boolean"
+    if annotation is int:
+        return "integer"
+    if annotation is float:
+        return "number"
+    if annotation is list or getattr(annotation, "__origin__", None) is list:
+        return "array"
+    return "string"
+
+
+def _merge_signature_parameters(tool: dict) -> None:
+    """Rebuild *tool*'s ``parameters`` from the handler signature.
+
+    The Python signature is the truth for ``type``, ``required`` and
+    ``default`` — it is what ``--tool`` invokes and what FastMCP advertises.
+    The hand-written catalog contributes the per-parameter ``description``
+    and ``enum``.  Parameters that exist only in the catalog are dropped
+    (``--tool`` would fail on them); parameters that exist only in the
+    signature get an empty description.  Mutates *tool* in place.
+    """
+    func = _TOOL_FUNCS.get(tool["name"])
+    if func is None:
+        return
+    catalog_params = tool.get("parameters", {})
+    parameters = {}
+    for name, param in inspect.signature(func).parameters.items():
+        if param.kind in (param.VAR_POSITIONAL, param.VAR_KEYWORD):
+            continue
+        meta = catalog_params.get(name, {})
+        entry = {
+            "type": _json_type_for(param.annotation),
+            "required": param.default is inspect.Parameter.empty,
+            "description": meta.get("description", ""),
+        }
+        if param.default is not inspect.Parameter.empty:
+            entry["default"] = param.default
+        if meta.get("enum"):
+            entry["enum"] = list(meta["enum"])
+        parameters[name] = entry
+    tool["parameters"] = parameters
+
+
 def _build_tools_catalog() -> dict:
     """Return a complete catalog of all MCP tools, resources, and prompts.
 
     The returned dict is JSON-serialisable and safe for printing to stdout
     (no stdio-patching required — --list runs BEFORE the MCP transport).
+    Each tool's ``parameters`` are rebuilt from the handler signature by
+    ``_merge_signature_parameters()`` so ``--list``, ``--tool`` and
+    ``--describe`` share one source of truth.
     """
     from src.updater import __version__
 
-    return {
+    catalog = {
         "server": "gitpr",
         "version": __version__,
         "tools": [
@@ -2045,6 +2095,7 @@ def _build_tools_catalog() -> dict:
                         "type": "string",
                         "required": False,
                         "description": "AI provider override: gemini, deepseek, or ollama. Empty uses default from ~/.gitpr/.env.",
+                        "enum": ["", "gemini", "deepseek", "ollama"],
                     },
                     "diff_text": {
                         "type": "string",
@@ -2066,6 +2117,7 @@ def _build_tools_catalog() -> dict:
                         "type": "string",
                         "required": False,
                         "description": "AI provider override: gemini, deepseek, or ollama.",
+                        "enum": ["", "gemini", "deepseek", "ollama"],
                     },
                     "diff_text": {
                         "type": "string",
@@ -2092,6 +2144,7 @@ def _build_tools_catalog() -> dict:
                         "type": "string",
                         "required": False,
                         "description": "AI provider override: gemini, deepseek, or ollama.",
+                        "enum": ["", "gemini", "deepseek", "ollama"],
                     },
                     "mentor": {
                         "type": "boolean",
@@ -2113,6 +2166,7 @@ def _build_tools_catalog() -> dict:
                         "type": "string",
                         "required": False,
                         "description": "AI provider override: gemini, deepseek, or ollama.",
+                        "enum": ["", "gemini", "deepseek", "ollama"],
                     },
                     "explain": {
                         "type": "boolean",
@@ -2166,6 +2220,7 @@ def _build_tools_catalog() -> dict:
                         "type": "string",
                         "required": False,
                         "description": "Context source: 'diff' (default), 'history', or 'blame'.",
+                        "enum": ["diff", "history", "blame"],
                     },
                 },
                 "annotations": {
@@ -2203,6 +2258,7 @@ def _build_tools_catalog() -> dict:
                         "type": "string",
                         "required": False,
                         "description": "AI provider override: gemini, deepseek, or ollama. Empty uses default from ~/.gitpr/.env.",
+                        "enum": ["", "gemini", "deepseek", "ollama"],
                     },
                 },
                 "annotations": {
@@ -2255,6 +2311,7 @@ def _build_tools_catalog() -> dict:
                         "type": "string",
                         "required": False,
                         "description": "Minimum severity threshold (info, warning, error). Empty uses GITPR_CHECK_FAIL_ON or error.",
+                        "enum": ["", "info", "warning", "error"],
                     },
                     "base": {
                         "type": "string",
@@ -2452,6 +2509,9 @@ def _build_tools_catalog() -> dict:
             },
         ],
     }
+    for tool in catalog["tools"]:
+        _merge_signature_parameters(tool)
+    return catalog
 
 
 def _get_tools_catalog_json() -> str:
@@ -2554,12 +2614,13 @@ _TOOL_FUNCS = {
 
 
 def _get_tool_registry() -> dict:
-    """Return ``{name: {name, description, parameters, func}, ...}``.
+    """Return ``{name: {name, description, parameters, annotations, func}, ...}``.
 
-    Merges the hand-maintained catalog (parameter metadata) with the
-    ``_TOOL_FUNCS`` dict (actual callables).  The two are kept separate
-    so that ``_build_tools_catalog()`` remains JSON-serialisable for
-    ``--list``.
+    Merges the catalog (description, annotations and parameter descriptions,
+    with ``parameters`` already rebuilt from the handler signature by
+    ``_build_tools_catalog()``) with the ``_TOOL_FUNCS`` dict (actual
+    callables).  The two are kept separate so that
+    ``_build_tools_catalog()`` remains JSON-serialisable for ``--list``.
     """
     registry = {}
     catalog_tools = _build_tools_catalog()["tools"]
@@ -2569,9 +2630,73 @@ def _get_tool_registry() -> dict:
             "name": name,
             "description": tool["description"],
             "parameters": tool.get("parameters", {}),
+            "annotations": tool.get("annotations", {}),
             "func": _TOOL_FUNCS.get(name),
         }
     return registry
+
+
+def _build_example(name: str, parameters: dict) -> str:
+    """Build a ready-to-run ``gitpr-mcp --tool`` example for *name*.
+
+    Optional parameters are filled with their default, required ones get a
+    placeholder (``"..."`` for strings).  A tool without parameters keeps
+    the short form, with no ``--tool-args``.
+    """
+    if not parameters:
+        return f"gitpr-mcp --tool {name}"
+    example_args = {}
+    for param, meta in parameters.items():
+        if meta.get("required"):
+            example_args[param] = {
+                "boolean": False,
+                "integer": 0,
+                "number": 0,
+                "array": [],
+            }.get(meta.get("type"), "...")
+        else:
+            example_args[param] = meta.get("default")
+    return f"gitpr-mcp --tool {name} --tool-args '{json.dumps(example_args)}'"
+
+
+def _build_describe_payload(tool_name: str) -> dict:
+    """Return the catalog entry for *tool_name* plus a ready-to-run example."""
+    entry = _get_tool_registry()[tool_name]
+    return {
+        "name": entry["name"],
+        "description": entry["description"],
+        "parameters": entry["parameters"],
+        "annotations": entry["annotations"],
+        "example": _build_example(tool_name, entry["parameters"]),
+    }
+
+
+def _run_describe(tool_name: str) -> int:
+    """Handle ``--describe <name>``: print one tool's arguments as JSON.
+
+    Writes to the real stdout, like ``--list``.  An unknown tool prints a
+    JSON error with the available tool names (no human help appended).
+
+    Returns:
+        Exit code: 0 on success, 1 for an unknown tool.
+    """
+    registry = _get_tool_registry()
+    if tool_name not in registry:
+        _write_real_stdout(
+            json.dumps(
+                {
+                    "status": "error",
+                    "message": f"Unknown tool: '{tool_name}'.",
+                    "available_tools": sorted(registry.keys()),
+                },
+                ensure_ascii=False,
+            )
+            + "\n"
+        )
+        return 1
+    payload = _build_describe_payload(tool_name)
+    _write_real_stdout(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+    return 0
 
 
 def _prettify_result(raw: str) -> str:
@@ -3072,6 +3197,14 @@ def main():
             "Use '--tool' alone (no NAME) to list available tools."
         ),
     )
+    mode_group.add_argument(
+        "--describe",
+        metavar="NAME",
+        help=__(
+            "Print one tool's arguments (type, required, default, enum, description) "
+            "and a ready-to-run example as JSON."
+        ),
+    )
     parser.add_argument(
         "--tool-args",
         type=str,
@@ -3098,6 +3231,10 @@ def main():
     # --- Tool mode: invoke a single tool directly (CLI) ---
     if args.tool is not None:
         sys.exit(_run_tool(args.tool, args.tool_args))
+
+    # --- Describe mode: print one tool's arguments as JSON ---
+    if args.describe is not None:
+        sys.exit(_run_describe(args.describe))
 
     # --- Server mode: patch output and start MCP transport ---
     try:

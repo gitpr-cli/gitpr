@@ -433,6 +433,7 @@ It must be placed in `docs/claude-code/reports/{branch}/{current_date}_{taskname
 ### MCP Server (IDE/agent integration)
 - `gitpr-mcp` (or `--mcp`) starts the stdio MCP server for IDE/agent integration
 - `gitpr-mcp --list` prints the full registry (tools, resources, prompts) as JSON without starting the server
+- `gitpr-mcp --describe <name>` prints one tool's arguments as JSON (`name`, `description`, `parameters`, `annotations`, `example`); `type`/`required`/`default` come from the handler signature, `description`/`enum` from the catalog — the same enriched `parameters` that `--list` and `--tool` validation use (signature is the truth; catalog-only params are dropped)
 - `gitpr-mcp --tool <name>` invokes a single MCP tool directly, without the stdio server (CLI mode)
 - Server stdout is monkey-patched to isolate the JSON-RPC stream from prints
 - Tools run on an `anyio` offload thread (`_offload`) to avoid blocking the event loop; if a tool hangs in the IDE, kill `gitpr-mcp.exe` and restart the editor
