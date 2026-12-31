@@ -234,6 +234,10 @@ class OpaqueTest(SplitRepoTestCase):
 
     def test_mode_change_only(self):
         self._git("update-index", "--chmod=+x", "--", "src/notes.md")
+        # diff HEAD compares against the working tree, so on a fileMode=true
+        # filesystem the file itself must become executable too; staging the
+        # mode alone is invisible there (it only shows where fileMode=false).
+        os.chmod(os.path.join(self.dir, "src/notes.md"), 0o755)
 
         unit = self.only("--", "src/notes.md")
 

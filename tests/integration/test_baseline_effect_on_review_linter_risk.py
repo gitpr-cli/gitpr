@@ -264,6 +264,10 @@ class BaselineIntegrationTestCase(GitRepoTestCase):
             }
 
         with contextlib.ExitStack() as stack:
+            # The CLI resolves the provider key in setup_environment() before
+            # it ever reaches core, so stubbing core alone still prompts (or
+            # exits, in CI) on a machine with no key configured.
+            stack.enter_context(patch("src.main.setup_environment"))
             stack.enter_context(patch("src.core.call_ai_model", side_effect=fake_call))
             stack.enter_context(patch("src.core.get_api_key", return_value="key"))
             stack.enter_context(patch("src.core.get_api_model", return_value="stub-model"))
