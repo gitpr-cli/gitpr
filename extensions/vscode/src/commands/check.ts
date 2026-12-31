@@ -90,8 +90,12 @@ export async function runCheckCommand(
         );
 
         if (result.status === "error" && result.exit_code === 2 && !result.findings?.length) {
+          const message =
+            "message" in result
+              ? result.message
+              : "GitPR Check failed with an internal error.";
           await sessions.handleToolErrorMessage(
-            result.message ?? "GitPR Check failed with an internal error."
+            message ?? "GitPR Check failed with an internal error."
           );
           return;
         }

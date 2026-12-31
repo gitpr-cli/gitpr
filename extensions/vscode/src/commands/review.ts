@@ -1,12 +1,10 @@
 import * as vscode from "vscode";
 import { SessionManager } from "../session_manager";
 import { maskSensitiveText } from "../masking";
-
-interface ReviewToolResponse {
-  status?: string;
-  review?: string;
-  message?: string;
-}
+import type {
+  FullReviewResponse,
+  ReviewToolResponse,
+} from "../tool_contracts";
 
 export async function runReviewCommand(
   sessions: SessionManager,
@@ -39,18 +37,21 @@ export async function runReviewCommand(
           args.provider = provider;
         }
 
-        const result = await client.callTool<ReviewToolResponse>(
-          toolName,
-          args
-        );
+        const result = options.full
+          ? await client.callTool<FullReviewResponse>(toolName, args)
+          : await client.callTool<ReviewToolResponse>(toolName, args);
 
-        if (result.status === "success" && result.review) {
-          const doc = await vscode.workspace.openTextDocument({
-            language: "markdown",
-            content: maskSensitiveText(result.review),
-          });
-          await vscode.window.showTextDocument(doc, { preview: false });
-          await vscode.commands.executeCommand("markdown.showPreviewToSide", doc.uri);
+        if (result.status === "success") {
+          if (result.review) {
+            const doc = await vscode.workspace.openTextDocument({
+              language: "markdown",
+              content: maskSensitiveText(result.review),
+            });
+            await vscode.window.showTextDocument(doc, { preview: false });
+            await vscode.commands.executeCommand("markdown.showPreviewToSide", doc.uri);
+            return;
+          }
+          await sessions.handleToolErrorMessage("Failed to run code review.");
           return;
         }
 

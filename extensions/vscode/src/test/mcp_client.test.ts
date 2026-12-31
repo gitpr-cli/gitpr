@@ -12,6 +12,7 @@ import {
   normalizeCheckFindings,
   parsePrDraftDocument,
 } from "../draft_and_diagnostics";
+import type { GetGitContextResponse } from "../tool_contracts";
 
 describe("GitPR VS Code Extension — MCP Client & Thin Client Contract", () => {
   it("defines the 7 required MCP tools in REQUIRED_MCP_TOOLS", () => {
@@ -55,7 +56,9 @@ describe("GitPR VS Code Extension — MCP Client & Thin Client Contract", () => 
   it("normalizes check findings into 0-based diagnostics and filters ignored/resolved", () => {
     const items = normalizeCheckFindings([
       {
+        fingerprint: "sha256:aaa",
         rule_id: "no-secret",
+        category: "lint",
         file_path: "src/a.py",
         line_start: 10,
         line_end: 12,
@@ -64,14 +67,23 @@ describe("GitPR VS Code Extension — MCP Client & Thin Client Contract", () => 
         message: "Leaked ghp_1234567890abcdefghijklmnopqrstuvwxyz",
         suggestion: "Use env var",
         baseline_status: "new",
+        risk_score: 40.0,
+        provenance: { source: "linter" },
       },
       {
+        fingerprint: "sha256:bbb",
         rule_id: "ignored-rule",
+        category: "lint",
         file_path: "src/b.py",
         line_start: 3,
+        line_end: 3,
         severity: "warning",
+        source: "linter",
         message: "Ignored",
+        suggestion: null,
         baseline_status: "ignored",
+        risk_score: null,
+        provenance: {},
       },
     ]);
     assert.strictEqual(items.length, 1);
@@ -126,7 +138,7 @@ describe("GitPR VS Code Extension — MCP Client & Thin Client Contract", () => 
       await client.connect();
       assert.strictEqual(client.isConnected(), true);
 
-      const ctx = await client.callTool<{ branch?: string; repository?: string }>(
+      const ctx = await client.callTool<GetGitContextResponse>(
         "get_git_context",
         {}
       );
