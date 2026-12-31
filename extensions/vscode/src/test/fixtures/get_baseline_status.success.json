@@ -1,0 +1,37 @@
+{
+  "status": "success",
+  "path": "C:\\Users\\nataniel\\projetos\\pessoal\\gitpr_projeto\\gitpr\\.gitpr\\baseline.json",
+  "exists": false,
+  "usable": false,
+  "enabled": true,
+  "checksum": "absent",
+  "settings": {
+    "require_checksum_match": true,
+    "allow_local_overrides": true,
+    "configured_path": null
+  },
+  "manifest": null,
+  "counts": {
+    "new": 0,
+    "existing": 0,
+    "resolved": 0,
+    "ignored": 0,
+    "accepted_debt": 0
+  },
+  "total": 0,
+  "rules": [],
+  "decisions": {
+    "suppressed": 0,
+    "accepted_debt": 0,
+    "by_origin": {},
+    "by_scope": {}
+  },
+  "debt": {
+    "total": 0,
+    "undated": 0,
+    "overdue": []
+  },
+  "problems": [],
+  "warnings": [],
+  "counts_note": "'new' nunca é gravado no arquivo: ele é o resultado da comparação entre os apontamentos de uma execução e o registro, por isso é sempre 0 aqui."
+}

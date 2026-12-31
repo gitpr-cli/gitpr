@@ -1,0 +1,27 @@
+{
+  "status": "success",
+  "entries": [
+    {
+      "hash": "9a25d816",
+      "info": {
+        "author": "Nataniel Fiuza",
+        "date": "2026-07-23",
+        "message": "feat: add MCP server integration for editor support"
+      },
+      "status": "ORIGIN",
+      "reason": "This diff creates a brand-new src/mcp_server.py module (722 lines) that introduces entirely new business logic: an MCP (Model Context Protocol) server exposing GitPR's AI capabilities as MCP tools/resources for editors like VS Code, Cursor, and Claude Desktop. It implements a novel output-patching system (_MCPStdout class and _patch_output function) that saves originals and redirects sys.stdout, click.secho/echo/style, sys.exit, and click.prompt to stderr so JSON-RPC protocol on stdout isn't corrupted, while preserving sys.__stdout__.buffer for the stdio transport. This is new functionality/behavior, not a rename, extraction, or formatting change to existing code—hence an ORIGIN.",
+      "raw_date": "2026-07-23"
+    },
+    {
+      "hash": "c67ab6af",
+      "info": {
+        "author": "Nataniel Fiuza",
+        "date": "2026-08-15",
+        "message": "refactor: format codebase for consistency"
+      },
+      "status": "REFACTORING",
+      "reason": "The commit is titled 'refactor: format codebase for consistency' and the diff is purely cosmetic. Changes include re-wrapping multi-line string arguments inside __() calls across lines, adding blank lines between function definitions and after imports, re-indenting the json.dumps dictionary argument onto its own lines, and adjusting trailing whitespace. The interactive prompt RuntimeError message, provider resolution logic, FastMCP instructions, tool descriptions, and the get_git_context return payload are all semantically identical—same strings, same keys, same values, same control flow. No business rule, behavior, or logic was created or altered.",
+      "raw_date": "2026-08-15"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "version": "1.0.0",
+  "gitpr_version": "1.10.1",
+  "status": "failure",
+  "exit_code": 1,
+  "incomplete": false,
+  "fail_on": "error",
+  "output_format": "json",
+  "summary": {
+    "total": 2,
+    "countable": 2,
+    "errors": 1,
+    "warnings": 1,
+    "info": 0,
+    "new": 0,
+    "existing": 0,
+    "ignored": 0,
+    "accepted_debt": 0,
+    "resolved": 0
+  },
+  "risk": {
+    "score": 32.4,
+    "level": "medium",
+    "files_count": 1
+  },
+  "warnings": [],
+  "findings": [
+    {
+      "fingerprint": "sha256:6381bc63984fe70136543357a69faffd9b1922af94c749b9e840988e65c93fab",
+      "rule_id": "sec-generic-credential-assignment",
+      "category": "lint",
+      "file_path": "scripts/pre-commit-template.sh",
+      "line_start": 39,
+      "line_end": 39,
+      "severity": "warning",
+      "source": "linter",
+      "message": "Possível credencial embutida no código em scripts/pre-commit-template.sh (linha 39).",
+      "suggestion": null,
+      "baseline_status": null,
+      "risk_score": 33,
+      "provenance": {
+        "source": "linter"
+      }
+    },
+    {
+      "fingerprint": "sha256:a89c447284839e5b354ce5e3fabf273fce7810e6f980f83b0f2cabfa33ead1bc",
+      "rule_id": "sec-aws-access-key",
+      "category": "lint",
+      "file_path": "scripts/pre-commit-template.sh",
+      "line_start": 40,
+      "line_end": 40,
+      "severity": "error",
+      "source": "linter",
+      "message": "Possível AWS Access Key ID embutida no código em scripts/pre-commit-template.sh (linha 40).",
+      "suggestion": null,
+      "baseline_status": null,
+      "risk_score": 33,
+      "provenance": {
+        "source": "linter"
+      }
+    }
+  ]
+}

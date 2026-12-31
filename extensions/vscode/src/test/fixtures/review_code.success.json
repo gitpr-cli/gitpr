@@ -1,0 +1,4 @@
+{
+  "status": "success",
+  "review": "The diff adds temporary fixture code to a production pre-commit script and introduces a hardcoded database password. This is a critical security exposure and should not be committed. Remove the secret, rotate any affected credentials, and replace the fixture with test-only configuration."
+}

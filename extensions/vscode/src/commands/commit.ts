@@ -1,12 +1,7 @@
 import * as vscode from "vscode";
 import { SessionManager } from "../session_manager";
 import { maskSensitiveText } from "../masking";
-
-interface CommitToolResponse {
-  status?: string;
-  commit_message?: string;
-  message?: string;
-}
+import type { GenerateCommitMessageResponse } from "../tool_contracts";
 
 interface GitExtensionApi {
   getAPI(version: number): {
@@ -69,30 +64,36 @@ export async function runCommitCommand(
           args.provider = provider;
         }
 
-        const result = await client.callTool<CommitToolResponse>(
+        const result = await client.callTool<GenerateCommitMessageResponse>(
           "generate_commit_message",
           args
         );
 
-        if (result.status === "success" && result.commit_message) {
-          const msg = result.commit_message;
-          const populated = tryPopulateGitScmInputBox(folder.uri.fsPath, msg);
-          if (populated) {
-            vscode.window.showInformationMessage(
-              vscode.l10n.t(
-                "Commit message populated in Source Control input box."
-              )
-            );
-          } else {
-            const copyLabel = vscode.l10n.t("Copy");
-            const choice = await vscode.window.showInformationMessage(
-              vscode.l10n.t("Commit message generated. Copy to clipboard?"),
-              copyLabel
-            );
-            if (choice === copyLabel) {
-              await vscode.env.clipboard.writeText(msg);
+        if (result.status === "success") {
+          if (result.commit_message) {
+            const msg = result.commit_message;
+            const populated = tryPopulateGitScmInputBox(folder.uri.fsPath, msg);
+            if (populated) {
+              vscode.window.showInformationMessage(
+                vscode.l10n.t(
+                  "Commit message populated in Source Control input box."
+                )
+              );
+            } else {
+              const copyLabel = vscode.l10n.t("Copy");
+              const choice = await vscode.window.showInformationMessage(
+                vscode.l10n.t("Commit message generated. Copy to clipboard?"),
+                copyLabel
+              );
+              if (choice === copyLabel) {
+                await vscode.env.clipboard.writeText(msg);
+              }
             }
+            return;
           }
+          await sessions.handleToolErrorMessage(
+            "Failed to generate commit message."
+          );
           return;
         }
 

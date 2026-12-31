@@ -7,29 +7,15 @@ import {
   ParsedPrDraft,
 } from "../draft_and_diagnostics";
 
+import type {
+  GeneratePrResponse,
+  GetGitContextResponse,
+  PublishPullRequestResponse,
+} from "../tool_contracts";
+
 export { formatPrDraftDocument, parsePrDraftDocument, ParsedPrDraft };
 
-interface GeneratePrResponse {
-  status?: string;
-  commit_message?: string;
-  pr_description?: string;
-  message?: string;
-}
-
-interface GitContextResponse {
-  branch?: string;
-  repository?: string;
-}
-
-export interface PublishPrResponse {
-  status?: "success" | "needs_push" | "already_exists" | "auth_required" | "error";
-  url?: string;
-  number?: number;
-  provider?: string;
-  source_branch?: string;
-  target_branch?: string;
-  message?: string;
-}
+export type PublishPrResponse = PublishPullRequestResponse;
 
 export async function runGeneratePrCommand(
   sessions: SessionManager,
@@ -136,7 +122,7 @@ export async function runPublishPrCommand(
   try {
     const client = await sessions.getClientForFolder(folder);
     const gitCtx = await client
-      .callTool<GitContextResponse>("get_git_context", {})
+      .callTool<GetGitContextResponse>("get_git_context", {})
       .catch(() => ({ branch: "current", repository: "" }));
 
     const headBranch = gitCtx.branch ?? "HEAD";
@@ -181,7 +167,7 @@ async function executePublishCall(
     },
     async () => {
       const client = await sessions.getClientForFolder(folder);
-      const outcome = await client.callTool<PublishPrResponse>(
+      const outcome = await client.callTool<PublishPullRequestResponse>(
         "publish_pull_request",
         {
           title,

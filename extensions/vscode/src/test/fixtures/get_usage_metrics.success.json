@@ -1,0 +1,2098 @@
+{
+  "status": "success",
+  "window": {
+    "repo": "",
+    "since": "",
+    "until": ""
+  },
+  "summary": {
+    "total_events": 10130,
+    "backfilled_events": 0,
+    "pending_legacy_files": 140,
+    "disk_usage": "4.1 MB",
+    "path": "C:\\Users\\nataniel\\.gitpr\\metrics",
+    "db_path": "C:\\Users\\nataniel\\.gitpr\\metrics\\telemetry.db",
+    "exists": true
+  },
+  "cost": {
+    "currency": "USD",
+    "models": [
+      {
+        "model": "",
+        "provider": "deepseek",
+        "tokens": 39849283,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cost": null
+      },
+      {
+        "model": "deepseek-flash",
+        "provider": "deepseek",
+        "tokens": 31050316,
+        "prompt_tokens": 30526411,
+        "completion_tokens": 523905,
+        "cost": null
+      },
+      {
+        "model": "deepseek-v4-flash",
+        "provider": "deepseek",
+        "tokens": 12893698,
+        "prompt_tokens": 12457432,
+        "completion_tokens": 436266,
+        "cost": 1.866194959999999
+      }
+    ],
+    "total": 1.866194959999999,
+    "unpriced": [
+      "deepseek",
+      "deepseek-flash"
+    ]
+  },
+  "token_trend": {
+    "days": [
+      {
+        "day": "2026-12-17",
+        "tokens": 110981,
+        "executions": 25
+      },
+      {
+        "day": "2026-12-18",
+        "tokens": 2302343,
+        "executions": 14
+      },
+      {
+        "day": "2026-12-19",
+        "tokens": 1688609,
+        "executions": 48
+      },
+      {
+        "day": "2026-12-20",
+        "tokens": 38819,
+        "executions": 31
+      },
+      {
+        "day": "2026-12-21",
+        "tokens": 2452268,
+        "executions": 154
+      },
+      {
+        "day": "2026-12-22",
+        "tokens": 1092773,
+        "executions": 47
+      },
+      {
+        "day": "2026-12-23",
+        "tokens": 423639,
+        "executions": 25
+      },
+      {
+        "day": "2026-12-24",
+        "tokens": 1790026,
+        "executions": 19
+      },
+      {
+        "day": "2026-12-25",
+        "tokens": 113891,
+        "executions": 13
+      },
+      {
+        "day": "2026-12-26",
+        "tokens": 3065989,
+        "executions": 150
+      },
+      {
+        "day": "2026-12-27",
+        "tokens": 11438,
+        "executions": 8
+      },
+      {
+        "day": "2026-12-28",
+        "tokens": 101520,
+        "executions": 49
+      },
+      {
+        "day": "2026-12-29",
+        "tokens": 30493,
+        "executions": 18
+      },
+      {
+        "day": "2026-12-30",
+        "tokens": 23648,
+        "executions": 29
+      }
+    ],
+    "total_tokens": 13246437,
+    "peak_tokens": 3065989,
+    "average_tokens": 946174.0714285715,
+    "sparkline": "▁▆▅▁▇▃▂▅▁█▁▁▁▁"
+  },
+  "quality": {
+    "linter": {
+      "runs": 6496,
+      "passed": 3379,
+      "warnings": 24235,
+      "pass_rate": 0.5201662561576355
+    },
+    "map_reduce": {
+      "answered": 621,
+      "chunked": 97,
+      "rate": 0.15619967793880837
+    }
+  },
+  "latency": {
+    "count": 1602,
+    "average_ms": 17765.317103620473,
+    "median_ms": 11899.5,
+    "p95_ms": 52919,
+    "buckets": [
+      {
+        "label": "< 1s",
+        "min_ms": 1,
+        "max_ms": 1000,
+        "count": 96,
+        "rate": 0.0599250936329588
+      },
+      {
+        "label": "1–5s",
+        "min_ms": 1000,
+        "max_ms": 5000,
+        "count": 379,
+        "rate": 0.2365792759051186
+      },
+      {
+        "label": "5–15s",
+        "min_ms": 5000,
+        "max_ms": 15000,
+        "count": 451,
+        "rate": 0.2815230961298377
+      },
+      {
+        "label": "15–30s",
+        "min_ms": 15000,
+        "max_ms": 30000,
+        "count": 421,
+        "rate": 0.26279650436953805
+      },
+      {
+        "label": "≥ 30s",
+        "min_ms": 30000,
+        "max_ms": null,
+        "count": 255,
+        "rate": 0.15917602996254682
+      }
+    ]
+  },
+  "modules": [
+    {
+      "module": "tests/Feature",
+      "executions": 219,
+      "tokens": 13838176,
+      "duration_ms": 3175570
+    },
+    {
+      "module": "resources/js",
+      "executions": 194,
+      "tokens": 11179423,
+      "duration_ms": 2637793
+    },
+    {
+      "module": "(root)",
+      "executions": 167,
+      "tokens": 27390035,
+      "duration_ms": 3811581
+    },
+    {
+      "module": "app/Http",
+      "executions": 159,
+      "tokens": 9821439,
+      "duration_ms": 2285722
+    },
+    {
+      "module": "tests",
+      "executions": 152,
+      "tokens": 20364600,
+      "duration_ms": 2781280
+    },
+    {
+      "module": "lang/en",
+      "executions": 130,
+      "tokens": 9482610,
+      "duration_ms": 1878828
+    },
+    {
+      "module": "lang/es",
+      "executions": 130,
+      "tokens": 9482610,
+      "duration_ms": 1878828
+    },
+    {
+      "module": "lang/fr",
+      "executions": 130,
+      "tokens": 9482610,
+      "duration_ms": 1878828
+    },
+    {
+      "module": "lang/pt_BR",
+      "executions": 130,
+      "tokens": 9482610,
+      "duration_ms": 1878828
+    },
+    {
+      "module": "lang/pt_PT",
+      "executions": 130,
+      "tokens": 9482610,
+      "duration_ms": 1878828
+    },
+    {
+      "module": "app/Models",
+      "executions": 112,
+      "tokens": 7854395,
+      "duration_ms": 1742341
+    },
+    {
+      "module": "src",
+      "executions": 112,
+      "tokens": 3553220,
+      "duration_ms": 1045887
+    },
+    {
+      "module": "database/migrations",
+      "executions": 96,
+      "tokens": 7108150,
+      "duration_ms": 1459679
+    },
+    {
+      "module": "app/Support",
+      "executions": 94,
+      "tokens": 7288514,
+      "duration_ms": 1433890
+    },
+    {
+      "module": "app/Services",
+      "executions": 91,
+      "tokens": 5384209,
+      "duration_ms": 1410322
+    },
+    {
+      "module": "app/Console",
+      "executions": 82,
+      "tokens": 6004148,
+      "duration_ms": 1235338
+    },
+    {
+      "module": "tests/Unit",
+      "executions": 81,
+      "tokens": 5741786,
+      "duration_ms": 1271193
+    },
+    {
+      "module": "config",
+      "executions": 78,
+      "tokens": 6621566,
+      "duration_ms": 1295175
+    },
+    {
+      "module": "routes",
+      "executions": 65,
+      "tokens": 5126911,
+      "duration_ms": 982137
+    },
+    {
+      "module": "app/Actions",
+      "executions": 61,
+      "tokens": 6343820,
+      "duration_ms": 1178696
+    },
+    {
+      "module": "tests/unit",
+      "executions": 53,
+      "tokens": 5856935,
+      "duration_ms": 1026019
+    },
+    {
+      "module": "langs",
+      "executions": 51,
+      "tokens": 2943263,
+      "duration_ms": 645042
+    },
+    {
+      "module": "scripts",
+      "executions": 47,
+      "tokens": 14375521,
+      "duration_ms": 1574980
+    },
+    {
+      "module": "app/Repositories",
+      "executions": 45,
+      "tokens": 3543708,
+      "duration_ms": 833640
+    },
+    {
+      "module": "src/ui",
+      "executions": 44,
+      "tokens": 1756216,
+      "duration_ms": 441841
+    },
+    {
+      "module": "data",
+      "executions": 41,
+      "tokens": 15042198,
+      "duration_ms": 1523104
+    },
+    {
+      "module": "app/Providers",
+      "executions": 41,
+      "tokens": 3797251,
+      "duration_ms": 711662
+    },
+    {
+      "module": "src/infrastructure",
+      "executions": 38,
+      "tokens": 6518606,
+      "duration_ms": 1004371
+    },
+    {
+      "module": "autoload",
+      "executions": 35,
+      "tokens": 13292062,
+      "duration_ms": 1334089
+    },
+    {
+      "module": "resources/views",
+      "executions": 34,
+      "tokens": 2039912,
+      "duration_ms": 469468
+    },
+    {
+      "module": "tools",
+      "executions": 33,
+      "tokens": 14430606,
+      "duration_ms": 1452533
+    },
+    {
+      "module": "tools/tests",
+      "executions": 33,
+      "tokens": 14430606,
+      "duration_ms": 1452533
+    },
+    {
+      "module": "bootstrap",
+      "executions": 33,
+      "tokens": 3280267,
+      "duration_ms": 659304
+    },
+    {
+      "module": "database/factories",
+      "executions": 31,
+      "tokens": 3462485,
+      "duration_ms": 636204
+    },
+    {
+      "module": ".gitpr/conf",
+      "executions": 30,
+      "tokens": 668704,
+      "duration_ms": 246165
+    },
+    {
+      "module": "tests/Fixtures",
+      "executions": 29,
+      "tokens": 3033548,
+      "duration_ms": 541859
+    },
+    {
+      "module": "src/application",
+      "executions": 28,
+      "tokens": 5971751,
+      "duration_ms": 851498
+    },
+    {
+      "module": "app/Enums",
+      "executions": 28,
+      "tokens": 3096656,
+      "duration_ms": 604194
+    },
+    {
+      "module": "src/domain",
+      "executions": 26,
+      "tokens": 5829267,
+      "duration_ms": 830140
+    },
+    {
+      "module": ".gitpr/skill",
+      "executions": 26,
+      "tokens": 1405215,
+      "duration_ms": 315455
+    },
+    {
+      "module": "database/seeders",
+      "executions": 24,
+      "tokens": 1182477,
+      "duration_ms": 334798
+    },
+    {
+      "module": "routes/api",
+      "executions": 21,
+      "tokens": 685219,
+      "duration_ms": 252794
+    },
+    {
+      "module": "app/Notifications",
+      "executions": 20,
+      "tokens": 1323966,
+      "duration_ms": 295194
+    },
+    {
+      "module": "tests/integration",
+      "executions": 19,
+      "tokens": 931810,
+      "duration_ms": 214677
+    },
+    {
+      "module": "scenes/modes",
+      "executions": 18,
+      "tokens": 9940411,
+      "duration_ms": 915834
+    },
+    {
+      "module": "data/i18n",
+      "executions": 18,
+      "tokens": 8434895,
+      "duration_ms": 795405
+    },
+    {
+      "module": "src/renderer",
+      "executions": 17,
+      "tokens": 5441257,
+      "duration_ms": 761628
+    },
+    {
+      "module": "tests/e2e",
+      "executions": 17,
+      "tokens": 5441257,
+      "duration_ms": 761628
+    },
+    {
+      "module": "tests/scm",
+      "executions": 17,
+      "tokens": 832608,
+      "duration_ms": 203738
+    },
+    {
+      "module": "public/og",
+      "executions": 16,
+      "tokens": 1045009,
+      "duration_ms": 196158
+    },
+    {
+      "module": "src/main",
+      "executions": 15,
+      "tokens": 5319448,
+      "duration_ms": 741641
+    },
+    {
+      "module": "docs",
+      "executions": 14,
+      "tokens": 849666,
+      "duration_ms": 211439
+    },
+    {
+      "module": "public",
+      "executions": 14,
+      "tokens": 796575,
+      "duration_ms": 160584
+    },
+    {
+      "module": "tests/component",
+      "executions": 13,
+      "tokens": 5411159,
+      "duration_ms": 738593
+    },
+    {
+      "module": ".github/workflows",
+      "executions": 12,
+      "tokens": 1205887,
+      "duration_ms": 219989
+    },
+    {
+      "module": "tests/application",
+      "executions": 12,
+      "tokens": 764568,
+      "duration_ms": 132359
+    },
+    {
+      "module": "tests/domain",
+      "executions": 12,
+      "tokens": 764568,
+      "duration_ms": 132359
+    },
+    {
+      "module": "app/Exceptions",
+      "executions": 11,
+      "tokens": 912569,
+      "duration_ms": 189218
+    },
+    {
+      "module": "app/Jobs",
+      "executions": 10,
+      "tokens": 1024710,
+      "duration_ms": 230958
+    },
+    {
+      "module": "routes/web",
+      "executions": 10,
+      "tokens": 659831,
+      "duration_ms": 190282
+    },
+    {
+      "module": ".phpunit.cache",
+      "executions": 10,
+      "tokens": 142571,
+      "duration_ms": 50775
+    },
+    {
+      "module": "src/issue_autoclose",
+      "executions": 10,
+      "tokens": 136901,
+      "duration_ms": 108127
+    },
+    {
+      "module": "spikes",
+      "executions": 10,
+      "tokens": 90569,
+      "duration_ms": 87503
+    },
+    {
+      "module": "src/preload",
+      "executions": 9,
+      "tokens": 4910115,
+      "duration_ms": 664203
+    },
+    {
+      "module": "src/review",
+      "executions": 9,
+      "tokens": 482863,
+      "duration_ms": 90343
+    },
+    {
+      "module": "scenes/actors",
+      "executions": 8,
+      "tokens": 3079049,
+      "duration_ms": 307595
+    },
+    {
+      "module": "resources/badgeforge",
+      "executions": 8,
+      "tokens": 1099069,
+      "duration_ms": 180880
+    },
+    {
+      "module": "resources/css",
+      "executions": 8,
+      "tokens": 792917,
+      "duration_ms": 125572
+    },
+    {
+      "module": "templates",
+      "executions": 8,
+      "tokens": 432276,
+      "duration_ms": 84393
+    },
+    {
+      "module": "deploy",
+      "executions": 8,
+      "tokens": 370323,
+      "duration_ms": 95599
+    },
+    {
+      "module": "packages/composition",
+      "executions": 8,
+      "tokens": 347376,
+      "duration_ms": 112600
+    },
+    {
+      "module": "src/cli",
+      "executions": 8,
+      "tokens": 108846,
+      "duration_ms": 47755
+    },
+    {
+      "module": "tests/issue_autoclose",
+      "executions": 8,
+      "tokens": 107608,
+      "duration_ms": 98342
+    },
+    {
+      "module": "public/content",
+      "executions": 8,
+      "tokens": 28843,
+      "duration_ms": 44973
+    },
+    {
+      "module": "reports/report_10",
+      "executions": 7,
+      "tokens": 1216720,
+      "duration_ms": 140950
+    },
+    {
+      "module": "reports/report_9",
+      "executions": 7,
+      "tokens": 1216720,
+      "duration_ms": 140950
+    },
+    {
+      "module": "reports/report_48",
+      "executions": 6,
+      "tokens": 4431456,
+      "duration_ms": 378562
+    },
+    {
+      "module": "reports/report_53",
+      "executions": 6,
+      "tokens": 4299995,
+      "duration_ms": 369844
+    },
+    {
+      "module": "reports/report_54",
+      "executions": 6,
+      "tokens": 4299995,
+      "duration_ms": 369844
+    },
+    {
+      "module": "reports/report_55",
+      "executions": 6,
+      "tokens": 4299995,
+      "duration_ms": 369844
+    },
+    {
+      "module": "reports/report_56",
+      "executions": 6,
+      "tokens": 4299995,
+      "duration_ms": 369844
+    },
+    {
+      "module": "reports/report_57",
+      "executions": 6,
+      "tokens": 4299995,
+      "duration_ms": 369844
+    },
+    {
+      "module": "reports/report_58",
+      "executions": 6,
+      "tokens": 4299995,
+      "duration_ms": 369844
+    },
+    {
+      "module": "reports/report_59",
+      "executions": 6,
+      "tokens": 4299995,
+      "duration_ms": 369844
+    },
+    {
+      "module": "reports/report_60",
+      "executions": 6,
+      "tokens": 4299995,
+      "duration_ms": 369844
+    },
+    {
+      "module": "reports/report_39",
+      "executions": 6,
+      "tokens": 3805175,
+      "duration_ms": 335351
+    },
+    {
+      "module": "reports/report_34",
+      "executions": 6,
+      "tokens": 3273422,
+      "duration_ms": 297153
+    },
+    {
+      "module": "reports/report_110",
+      "executions": 6,
+      "tokens": 2962800,
+      "duration_ms": 318504
+    },
+    {
+      "module": "reports/report_111",
+      "executions": 6,
+      "tokens": 2962800,
+      "duration_ms": 318504
+    },
+    {
+      "module": "reports/report_113",
+      "executions": 6,
+      "tokens": 2962800,
+      "duration_ms": 318504
+    },
+    {
+      "module": "docs/prototipos",
+      "executions": 6,
+      "tokens": 2425957,
+      "duration_ms": 316574
+    },
+    {
+      "module": "reports/report_94",
+      "executions": 6,
+      "tokens": 2266953,
+      "duration_ms": 269692
+    },
+    {
+      "module": "reports/report_95",
+      "executions": 6,
+      "tokens": 2266953,
+      "duration_ms": 269692
+    },
+    {
+      "module": "reports/report_96",
+      "executions": 6,
+      "tokens": 2266953,
+      "duration_ms": 269692
+    },
+    {
+      "module": "reports/report_97",
+      "executions": 6,
+      "tokens": 2266953,
+      "duration_ms": 269692
+    },
+    {
+      "module": "reports/report_20",
+      "executions": 6,
+      "tokens": 2176670,
+      "duration_ms": 228388
+    },
+    {
+      "module": "reports/report_19",
+      "executions": 6,
+      "tokens": 1922975,
+      "duration_ms": 214426
+    },
+    {
+      "module": "python/notas_ncm",
+      "executions": 6,
+      "tokens": 1897084,
+      "duration_ms": 152834
+    },
+    {
+      "module": "reports/report_3",
+      "executions": 6,
+      "tokens": 1669551,
+      "duration_ms": 185647
+    },
+    {
+      "module": "reports/report_11",
+      "executions": 6,
+      "tokens": 1254461,
+      "duration_ms": 149431
+    },
+    {
+      "module": "app/Contracts",
+      "executions": 6,
+      "tokens": 945589,
+      "duration_ms": 184232
+    },
+    {
+      "module": ".playwright-mcp",
+      "executions": 6,
+      "tokens": 852383,
+      "duration_ms": 158628
+    },
+    {
+      "module": "docs/print_one",
+      "executions": 6,
+      "tokens": 842585,
+      "duration_ms": 95655
+    },
+    {
+      "module": "app/Concerns",
+      "executions": 6,
+      "tokens": 825082,
+      "duration_ms": 139220
+    },
+    {
+      "module": "app/Policies",
+      "executions": 6,
+      "tokens": 624028,
+      "duration_ms": 125592
+    },
+    {
+      "module": "tests/infrastructure",
+      "executions": 6,
+      "tokens": 466505,
+      "duration_ms": 72848
+    },
+    {
+      "module": "docs/claude-code",
+      "executions": 6,
+      "tokens": 464150,
+      "duration_ms": 104330
+    },
+    {
+      "module": "app/Mail",
+      "executions": 6,
+      "tokens": 403153,
+      "duration_ms": 83903
+    },
+    {
+      "module": "packages/core",
+      "executions": 6,
+      "tokens": 338119,
+      "duration_ms": 97225
+    },
+    {
+      "module": "docs/spikes",
+      "executions": 6,
+      "tokens": 308807,
+      "duration_ms": 53894
+    },
+    {
+      "module": "extensions/vscode",
+      "executions": 6,
+      "tokens": 219857,
+      "duration_ms": 54467
+    },
+    {
+      "module": "tests/badge",
+      "executions": 6,
+      "tokens": 139727,
+      "duration_ms": 52662
+    },
+    {
+      "module": "src/indexing",
+      "executions": 6,
+      "tokens": 98364,
+      "duration_ms": 34624
+    },
+    {
+      "module": "reports/report_49",
+      "executions": 4,
+      "tokens": 3274120,
+      "duration_ms": 275729
+    },
+    {
+      "module": "reports/report_50",
+      "executions": 4,
+      "tokens": 3274120,
+      "duration_ms": 275729
+    },
+    {
+      "module": "reports/report_51",
+      "executions": 4,
+      "tokens": 3274120,
+      "duration_ms": 275729
+    },
+    {
+      "module": "reports/report_138",
+      "executions": 4,
+      "tokens": 3149627,
+      "duration_ms": 256886
+    },
+    {
+      "module": "reports/report_40",
+      "executions": 4,
+      "tokens": 2901534,
+      "duration_ms": 246480
+    },
+    {
+      "module": "reports/report_52",
+      "executions": 4,
+      "tokens": 2770073,
+      "duration_ms": 237762
+    },
+    {
+      "module": "scenes/ui",
+      "executions": 4,
+      "tokens": 2770073,
+      "duration_ms": 237762
+    },
+    {
+      "module": "reports/report_41",
+      "executions": 4,
+      "tokens": 2687258,
+      "duration_ms": 234915
+    },
+    {
+      "module": "reports/report_42",
+      "executions": 4,
+      "tokens": 2687258,
+      "duration_ms": 234915
+    },
+    {
+      "module": "reports/report_43",
+      "executions": 4,
+      "tokens": 2687258,
+      "duration_ms": 234915
+    },
+    {
+      "module": "reports/report_45",
+      "executions": 4,
+      "tokens": 2687258,
+      "duration_ms": 234915
+    },
+    {
+      "module": "reports/report_46",
+      "executions": 4,
+      "tokens": 2687258,
+      "duration_ms": 234915
+    },
+    {
+      "module": "reports/report_47",
+      "executions": 4,
+      "tokens": 2687258,
+      "duration_ms": 234915
+    },
+    {
+      "module": "reports/report_35",
+      "executions": 4,
+      "tokens": 2647839,
+      "duration_ms": 232518
+    },
+    {
+      "module": "reports/report_36",
+      "executions": 4,
+      "tokens": 2647839,
+      "duration_ms": 232518
+    },
+    {
+      "module": "reports/report_37",
+      "executions": 4,
+      "tokens": 2647839,
+      "duration_ms": 232518
+    },
+    {
+      "module": "reports/report_38",
+      "executions": 4,
+      "tokens": 2647839,
+      "duration_ms": 232518
+    },
+    {
+      "module": "reports/report_119",
+      "executions": 4,
+      "tokens": 2633645,
+      "duration_ms": 240910
+    },
+    {
+      "module": "reports/report_120",
+      "executions": 4,
+      "tokens": 2633645,
+      "duration_ms": 240910
+    },
+    {
+      "module": "reports/report_121",
+      "executions": 4,
+      "tokens": 2633645,
+      "duration_ms": 240910
+    },
+    {
+      "module": "reports/report_61",
+      "executions": 4,
+      "tokens": 2555797,
+      "duration_ms": 226197
+    },
+    {
+      "module": "reports/report_62",
+      "executions": 4,
+      "tokens": 2555797,
+      "duration_ms": 226197
+    },
+    {
+      "module": "reports/report_63",
+      "executions": 4,
+      "tokens": 2555797,
+      "duration_ms": 226197
+    },
+    {
+      "module": "reports/report_64",
+      "executions": 4,
+      "tokens": 2555797,
+      "duration_ms": 226197
+    },
+    {
+      "module": "reports/report_65",
+      "executions": 4,
+      "tokens": 2555797,
+      "duration_ms": 226197
+    },
+    {
+      "module": "reports/report_67",
+      "executions": 4,
+      "tokens": 2555797,
+      "duration_ms": 226197
+    },
+    {
+      "module": "reports/report_68",
+      "executions": 4,
+      "tokens": 2555797,
+      "duration_ms": 226197
+    },
+    {
+      "module": "reports/report_69",
+      "executions": 4,
+      "tokens": 2555797,
+      "duration_ms": 226197
+    },
+    {
+      "module": "reports/report_29",
+      "executions": 4,
+      "tokens": 2369781,
+      "duration_ms": 208282
+    },
+    {
+      "module": "reports/report_30",
+      "executions": 4,
+      "tokens": 2369781,
+      "duration_ms": 208282
+    },
+    {
+      "module": "reports/report_31",
+      "executions": 4,
+      "tokens": 2369781,
+      "duration_ms": 208282
+    },
+    {
+      "module": "reports/report_32",
+      "executions": 4,
+      "tokens": 2369781,
+      "duration_ms": 208282
+    },
+    {
+      "module": "reports/report_33",
+      "executions": 4,
+      "tokens": 2369781,
+      "duration_ms": 208282
+    },
+    {
+      "module": "reports/report_106",
+      "executions": 4,
+      "tokens": 2317360,
+      "duration_ms": 229818
+    },
+    {
+      "module": "reports/report_107",
+      "executions": 4,
+      "tokens": 2317360,
+      "duration_ms": 229818
+    },
+    {
+      "module": "reports/report_108",
+      "executions": 4,
+      "tokens": 2317360,
+      "duration_ms": 229818
+    },
+    {
+      "module": "reports/report_78",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_79",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_80",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_81",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_82",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_83",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_84",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_85",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_86",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_87",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_88",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_89",
+      "executions": 4,
+      "tokens": 2181813,
+      "duration_ms": 219271
+    },
+    {
+      "module": "reports/report_70",
+      "executions": 4,
+      "tokens": 1995497,
+      "duration_ms": 187932
+    },
+    {
+      "module": "reports/report_114",
+      "executions": 4,
+      "tokens": 1806862,
+      "duration_ms": 193348
+    },
+    {
+      "module": "reports/report_115",
+      "executions": 4,
+      "tokens": 1806862,
+      "duration_ms": 193348
+    },
+    {
+      "module": "reports/report_116",
+      "executions": 4,
+      "tokens": 1806862,
+      "duration_ms": 193348
+    },
+    {
+      "module": "reports/report_117",
+      "executions": 4,
+      "tokens": 1806862,
+      "duration_ms": 193348
+    },
+    {
+      "module": "reports/report_118",
+      "executions": 4,
+      "tokens": 1806862,
+      "duration_ms": 193348
+    },
+    {
+      "module": "reports/report_125",
+      "executions": 4,
+      "tokens": 1806862,
+      "duration_ms": 193348
+    },
+    {
+      "module": "reports/report_101",
+      "executions": 4,
+      "tokens": 1801378,
+      "duration_ms": 213842
+    },
+    {
+      "module": "reports/report_102",
+      "executions": 4,
+      "tokens": 1801378,
+      "duration_ms": 213842
+    },
+    {
+      "module": "reports/report_103",
+      "executions": 4,
+      "tokens": 1801378,
+      "duration_ms": 213842
+    },
+    {
+      "module": "reports/report_104",
+      "executions": 4,
+      "tokens": 1801378,
+      "duration_ms": 213842
+    },
+    {
+      "module": "reports/report_105",
+      "executions": 4,
+      "tokens": 1801378,
+      "duration_ms": 213842
+    },
+    {
+      "module": "reports/report_112",
+      "executions": 4,
+      "tokens": 1801378,
+      "duration_ms": 213842
+    },
+    {
+      "module": "reports/report_98",
+      "executions": 4,
+      "tokens": 1801378,
+      "duration_ms": 213842
+    },
+    {
+      "module": "reports/report_99",
+      "executions": 4,
+      "tokens": 1801378,
+      "duration_ms": 213842
+    },
+    {
+      "module": "reports/report_28",
+      "executions": 4,
+      "tokens": 1782919,
+      "duration_ms": 167468
+    },
+    {
+      "module": "reports/report_21",
+      "executions": 4,
+      "tokens": 1665302,
+      "duration_ms": 160669
+    },
+    {
+      "module": "reports/report_22",
+      "executions": 4,
+      "tokens": 1665302,
+      "duration_ms": 160669
+    },
+    {
+      "module": "reports/report_23",
+      "executions": 4,
+      "tokens": 1665302,
+      "duration_ms": 160669
+    },
+    {
+      "module": "reports/report_24",
+      "executions": 4,
+      "tokens": 1665302,
+      "duration_ms": 160669
+    },
+    {
+      "module": "reports/report_25",
+      "executions": 4,
+      "tokens": 1665302,
+      "duration_ms": 160669
+    },
+    {
+      "module": "reports/report_26",
+      "executions": 4,
+      "tokens": 1665302,
+      "duration_ms": 160669
+    },
+    {
+      "module": "reports/report_27",
+      "executions": 4,
+      "tokens": 1665302,
+      "duration_ms": 160669
+    },
+    {
+      "module": "reports/report_90",
+      "executions": 4,
+      "tokens": 1621513,
+      "duration_ms": 181006
+    },
+    {
+      "module": "reports/report_91",
+      "executions": 4,
+      "tokens": 1621513,
+      "duration_ms": 181006
+    },
+    {
+      "module": "reports/report_92",
+      "executions": 4,
+      "tokens": 1621513,
+      "duration_ms": 181006
+    },
+    {
+      "module": "reports/report_93",
+      "executions": 4,
+      "tokens": 1621513,
+      "duration_ms": 181006
+    },
+    {
+      "module": "assets/coins",
+      "executions": 4,
+      "tokens": 1491450,
+      "duration_ms": 149965
+    },
+    {
+      "module": "reports/report_72",
+      "executions": 4,
+      "tokens": 1491450,
+      "duration_ms": 149965
+    },
+    {
+      "module": "reports/report_73",
+      "executions": 4,
+      "tokens": 1491450,
+      "duration_ms": 149965
+    },
+    {
+      "module": "reports/report_74",
+      "executions": 4,
+      "tokens": 1491450,
+      "duration_ms": 149965
+    },
+    {
+      "module": "reports/report_75",
+      "executions": 4,
+      "tokens": 1491450,
+      "duration_ms": 149965
+    },
+    {
+      "module": "reports/report_76",
+      "executions": 4,
+      "tokens": 1491450,
+      "duration_ms": 149965
+    },
+    {
+      "module": "reports/report_77",
+      "executions": 4,
+      "tokens": 1491450,
+      "duration_ms": 149965
+    },
+    {
+      "module": "reports/report_1",
+      "executions": 4,
+      "tokens": 1445715,
+      "duration_ms": 166235
+    },
+    {
+      "module": "reports/report_2",
+      "executions": 4,
+      "tokens": 1445715,
+      "duration_ms": 166235
+    },
+    {
+      "module": "reports/report_18",
+      "executions": 4,
+      "tokens": 1415009,
+      "duration_ms": 156590
+    },
+    {
+      "module": "reports/report_15",
+      "executions": 4,
+      "tokens": 1406679,
+      "duration_ms": 160382
+    },
+    {
+      "module": "reports/report_16",
+      "executions": 4,
+      "tokens": 1406679,
+      "duration_ms": 160382
+    },
+    {
+      "module": "reports/report_17",
+      "executions": 4,
+      "tokens": 1406679,
+      "duration_ms": 160382
+    },
+    {
+      "module": "reports/report_12",
+      "executions": 4,
+      "tokens": 1128621,
+      "duration_ms": 136146
+    },
+    {
+      "module": "reports/report_13",
+      "executions": 4,
+      "tokens": 1128621,
+      "duration_ms": 136146
+    },
+    {
+      "module": "reports/report_14",
+      "executions": 4,
+      "tokens": 1128621,
+      "duration_ms": 136146
+    },
+    {
+      "module": "reports/report_8",
+      "executions": 4,
+      "tokens": 889058,
+      "duration_ms": 100574
+    },
+    {
+      "module": "reports/report_7",
+      "executions": 4,
+      "tokens": 771441,
+      "duration_ms": 93775
+    },
+    {
+      "module": "reports/report_4",
+      "executions": 4,
+      "tokens": 731802,
+      "duration_ms": 77248
+    },
+    {
+      "module": "reports/report_5",
+      "executions": 4,
+      "tokens": 731802,
+      "duration_ms": 77248
+    },
+    {
+      "module": "reports/report_6",
+      "executions": 4,
+      "tokens": 731802,
+      "duration_ms": 77248
+    },
+    {
+      "module": "storage/framework",
+      "executions": 4,
+      "tokens": 365633,
+      "duration_ms": 76172
+    },
+    {
+      "module": "packages/cli",
+      "executions": 4,
+      "tokens": 316885,
+      "duration_ms": 81172
+    },
+    {
+      "module": "docs/assets",
+      "executions": 4,
+      "tokens": 299574,
+      "duration_ms": 72668
+    },
+    {
+      "module": "app/Classes",
+      "executions": 4,
+      "tokens": 274776,
+      "duration_ms": 42795
+    },
+    {
+      "module": "docs/badgeforge",
+      "executions": 4,
+      "tokens": 156694,
+      "duration_ms": 39102
+    },
+    {
+      "module": "tests/demo",
+      "executions": 4,
+      "tokens": 137045,
+      "duration_ms": 43881
+    },
+    {
+      "module": "routes/base",
+      "executions": 4,
+      "tokens": 51802,
+      "duration_ms": 22137
+    },
+    {
+      "module": "app/classes",
+      "executions": 4,
+      "tokens": 48941,
+      "duration_ms": 26243
+    },
+    {
+      "module": "__diretoria/movimentos",
+      "executions": 4,
+      "tokens": 24003,
+      "duration_ms": 22843
+    },
+    {
+      "module": "__producao/movimentos",
+      "executions": 4,
+      "tokens": 13007,
+      "duration_ms": 26717
+    },
+    {
+      "module": "__embalagem/movimentos",
+      "executions": 4,
+      "tokens": 11295,
+      "duration_ms": 17309
+    },
+    {
+      "module": "dist/win-unpacked",
+      "executions": 3,
+      "tokens": 4790682,
+      "duration_ms": 625128
+    },
+    {
+      "module": "out/main",
+      "executions": 3,
+      "tokens": 4790682,
+      "duration_ms": 625128
+    },
+    {
+      "module": "out/preload",
+      "executions": 3,
+      "tokens": 4790682,
+      "duration_ms": 625128
+    },
+    {
+      "module": "out/renderer",
+      "executions": 3,
+      "tokens": 4790682,
+      "duration_ms": 625128
+    },
+    {
+      "module": "test-results",
+      "executions": 3,
+      "tokens": 4790682,
+      "duration_ms": 625128
+    },
+    {
+      "module": "assets",
+      "executions": 3,
+      "tokens": 94845,
+      "duration_ms": 33401
+    },
+    {
+      "module": "imagens",
+      "executions": 3,
+      "tokens": 17017,
+      "duration_ms": 18537
+    },
+    {
+      "module": "dist",
+      "executions": 2,
+      "tokens": 2284083,
+      "duration_ms": 364013
+    },
+    {
+      "module": "reports/report_139",
+      "executions": 2,
+      "tokens": 1988205,
+      "duration_ms": 152224
+    },
+    {
+      "module": "reports/report_140",
+      "executions": 2,
+      "tokens": 1988205,
+      "duration_ms": 152224
+    },
+    {
+      "module": "reports/report_141",
+      "executions": 2,
+      "tokens": 1988205,
+      "duration_ms": 152224
+    },
+    {
+      "module": "assets/arrow",
+      "executions": 2,
+      "tokens": 1744198,
+      "duration_ms": 143647
+    },
+    {
+      "module": "assets/magic",
+      "executions": 2,
+      "tokens": 1744198,
+      "duration_ms": 143647
+    },
+    {
+      "module": "assets/potion",
+      "executions": 2,
+      "tokens": 1744198,
+      "duration_ms": 143647
+    },
+    {
+      "module": "assets/spell",
+      "executions": 2,
+      "tokens": 1744198,
+      "duration_ms": 143647
+    },
+    {
+      "module": "reports/report_66",
+      "executions": 2,
+      "tokens": 1529922,
+      "duration_ms": 132082
+    },
+    {
+      "module": "reports/report_71",
+      "executions": 2,
+      "tokens": 1529922,
+      "duration_ms": 132082
+    },
+    {
+      "module": "reports/report_126",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_127",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_128",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_129",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_130",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_131",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_132",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_133",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_134",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_135",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_136",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_137",
+      "executions": 2,
+      "tokens": 1161422,
+      "duration_ms": 104662
+    },
+    {
+      "module": "reports/report_44",
+      "executions": 2,
+      "tokens": 1157336,
+      "duration_ms": 102833
+    },
+    {
+      "module": "reports/report_100",
+      "executions": 2,
+      "tokens": 1155938,
+      "duration_ms": 125156
+    },
+    {
+      "module": "reports/report_109",
+      "executions": 2,
+      "tokens": 1155938,
+      "duration_ms": 125156
+    },
+    {
+      "module": "html/open_local_folder",
+      "executions": 2,
+      "tokens": 969624,
+      "duration_ms": 72749
+    },
+    {
+      "module": "php/github_webhook",
+      "executions": 2,
+      "tokens": 969624,
+      "duration_ms": 72749
+    },
+    {
+      "module": "python/deeepseek_ler_imagem",
+      "executions": 2,
+      "tokens": 969624,
+      "duration_ms": 72749
+    },
+    {
+      "module": "addons/gdUnit4",
+      "executions": 2,
+      "tokens": 937749,
+      "duration_ms": 108399
+    },
+    {
+      "module": "reports/report_122",
+      "executions": 2,
+      "tokens": 645440,
+      "duration_ms": 88686
+    },
+    {
+      "module": "reports/report_123",
+      "executions": 2,
+      "tokens": 645440,
+      "duration_ms": 88686
+    },
+    {
+      "module": "reports/report_124",
+      "executions": 2,
+      "tokens": 645440,
+      "duration_ms": 88686
+    },
+    {
+      "module": "tests/fixtures",
+      "executions": 2,
+      "tokens": 625583,
+      "duration_ms": 64635
+    },
+    {
+      "module": ".vscode",
+      "executions": 2,
+      "tokens": 503038,
+      "duration_ms": 71511
+    },
+    {
+      "module": "app/Rules",
+      "executions": 2,
+      "tokens": 451281,
+      "duration_ms": 69031
+    },
+    {
+      "module": "bootstrap/cache",
+      "executions": 2,
+      "tokens": 359772,
+      "duration_ms": 59108
+    },
+    {
+      "module": "database",
+      "executions": 2,
+      "tokens": 359772,
+      "duration_ms": 59108
+    },
+    {
+      "module": "deploy/supervisor",
+      "executions": 2,
+      "tokens": 359772,
+      "duration_ms": 59108
+    },
+    {
+      "module": "resources/design",
+      "executions": 2,
+      "tokens": 359772,
+      "duration_ms": 59108
+    },
+    {
+      "module": "storage/app",
+      "executions": 2,
+      "tokens": 359772,
+      "duration_ms": 59108
+    },
+    {
+      "module": "storage/logs",
+      "executions": 2,
+      "tokens": 359772,
+      "duration_ms": 59108
+    },
+    {
+      "module": "app_tecnico_manutencao_jb",
+      "executions": 2,
+      "tokens": 245378,
+      "duration_ms": 23134
+    },
+    {
+      "module": "manutencao_jb",
+      "executions": 2,
+      "tokens": 245378,
+      "duration_ms": 23134
+    },
+    {
+      "module": "pcp_solicitacao_manutencao",
+      "executions": 2,
+      "tokens": 245378,
+      "duration_ms": 23134
+    },
+    {
+      "module": "tablet_operador_jb",
+      "executions": 2,
+      "tokens": 245378,
+      "duration_ms": 23134
+    },
+    {
+      "module": "src/policy_packs",
+      "executions": 2,
+      "tokens": 241175,
+      "duration_ms": 37603
+    },
+    {
+      "module": "assets/icons",
+      "executions": 2,
+      "tokens": 213253,
+      "duration_ms": 38930
+    },
+    {
+      "module": "tests/split",
+      "executions": 2,
+      "tokens": 124453,
+      "duration_ms": 32026
+    },
+    {
+      "module": "app/Listeners",
+      "executions": 2,
+      "tokens": 112433,
+      "duration_ms": 21323
+    },
+    {
+      "module": "src/xmas_hat",
+      "executions": 2,
+      "tokens": 93082,
+      "duration_ms": 23587
+    },
+    {
+      "module": "tests/cli",
+      "executions": 2,
+      "tokens": 93082,
+      "duration_ms": 23587
+    },
+    {
+      "module": "docs/fonts",
+      "executions": 2,
+      "tokens": 78290,
+      "duration_ms": 15273
+    },
+    {
+      "module": "src/database",
+      "executions": 2,
+      "tokens": 59166,
+      "duration_ms": 12744
+    },
+    {
+      "module": "app",
+      "executions": 2,
+      "tokens": 46524,
+      "duration_ms": 26348
+    },
+    {
+      "module": "src/md2pdf",
+      "executions": 2,
+      "tokens": 34004,
+      "duration_ms": 12925
+    },
+    {
+      "module": "tests/gerais",
+      "executions": 2,
+      "tokens": 32849,
+      "duration_ms": 11027
+    },
+    {
+      "module": "app/Observers",
+      "executions": 2,
+      "tokens": 21211,
+      "duration_ms": 13510
+    },
+    {
+      "module": "app/Helpers",
+      "executions": 2,
+      "tokens": 20352,
+      "duration_ms": 10430
+    },
+    {
+      "module": "src/recognition",
+      "executions": 2,
+      "tokens": 16963,
+      "duration_ms": 11694
+    },
+    {
+      "module": ".claude",
+      "executions": 2,
+      "tokens": 16538,
+      "duration_ms": 14740
+    },
+    {
+      "module": "art_raw",
+      "executions": 2,
+      "tokens": 16538,
+      "duration_ms": 14740
+    },
+    {
+      "module": "modes/beat_em_up",
+      "executions": 2,
+      "tokens": 16538,
+      "duration_ms": 14740
+    },
+    {
+      "module": "modes/exploration",
+      "executions": 2,
+      "tokens": 16538,
+      "duration_ms": 14740
+    },
+    {
+      "module": "modes/gathering",
+      "executions": 2,
+      "tokens": 16538,
+      "duration_ms": 14740
+    },
+    {
+      "module": "modes/run_and_gun",
+      "executions": 2,
+      "tokens": 16538,
+      "duration_ms": 14740
+    },
+    {
+      "module": "tools/art",
+      "executions": 2,
+      "tokens": 16538,
+      "duration_ms": 14740
+    },
+    {
+      "module": "tools/audio",
+      "executions": 2,
+      "tokens": 16538,
+      "duration_ms": 14740
+    },
+    {
+      "module": "src/branding",
+      "executions": 2,
+      "tokens": 12592,
+      "duration_ms": 11855
+    },
+    {
+      "module": "src/models",
+      "executions": 2,
+      "tokens": 12194,
+      "duration_ms": 12461
+    },
+    {
+      "module": "app/Filament",
+      "executions": 2,
+      "tokens": 8457,
+      "duration_ms": 6149
+    },
+    {
+      "module": "lang/vendor",
+      "executions": 2,
+      "tokens": 8457,
+      "duration_ms": 6149
+    },
+    {
+      "module": "api_telegramOrcamento",
+      "executions": 2,
+      "tokens": 7936,
+      "duration_ms": 16153
+    },
+    {
+      "module": "docs/legado",
+      "executions": 2,
+      "tokens": 7936,
+      "duration_ms": 16153
+    },
+    {
+      "module": "__diretoria/relatorios",
+      "executions": 1,
+      "tokens": 85472,
+      "duration_ms": 6741
+    },
+    {
+      "module": "docs/prototipo",
+      "executions": 1,
+      "tokens": 85472,
+      "duration_ms": 6741
+    },
+    {
+      "module": "tests/golden",
+      "executions": 1,
+      "tokens": 78307,
+      "duration_ms": 18661
+    },
+    {
+      "module": "docs/scripts",
+      "executions": 1,
+      "tokens": 9960,
+      "duration_ms": 4825
+    },
+    {
+      "module": ".gitpr",
+      "executions": 1,
+      "tokens": 1361,
+      "duration_ms": 5330
+    },
+    {
+      "module": "imagens/banco_de_dados",
+      "executions": 1,
+      "tokens": 925,
+      "duration_ms": 3321
+    },
+    {
+      "module": ".agents",
+      "executions": 1,
+      "tokens": 655,
+      "duration_ms": 3769
+    }
+  ],
+  "modules_unmapped": {
+    "executions": 9504,
+    "tokens": 39849283
+  },
+  "providers": [
+    {
+      "provider": "local",
+      "executions": 6329,
+      "tokens": 0,
+      "duration_ms": 539
+    },
+    {
+      "provider": "deepseek",
+      "executions": 2234,
+      "tokens": 83793297,
+      "duration_ms": 28457679
+    },
+    {
+      "provider": "github",
+      "executions": 714,
+      "tokens": 0,
+      "duration_ms": 0
+    },
+    {
+      "provider": "git",
+      "executions": 583,
+      "tokens": 0,
+      "duration_ms": 0
+    },
+    {
+      "provider": "git_hook",
+      "executions": 263,
+      "tokens": 0,
+      "duration_ms": 0
+    },
+    {
+      "provider": "gemini",
+      "executions": 5,
+      "tokens": 0,
+      "duration_ms": 1820
+    },
+    {
+      "provider": "gitlab",
+      "executions": 2,
+      "tokens": 0,
+      "duration_ms": 0
+    }
+  ],
+  "models": [
+    {
+      "model": "",
+      "executions": 9509,
+      "tokens": 39849283,
+      "duration_ms": 19939933
+    },
+    {
+      "model": "deepseek-v4-flash",
+      "executions": 366,
+      "tokens": 12893698,
+      "duration_ms": 3746678
+    },
+    {
+      "model": "deepseek-flash",
+      "executions": 255,
+      "tokens": 31050316,
+      "duration_ms": 4773427
+    }
+  ],
+  "source_note": "Linhas com origem 'cache_backfill' foram reconstruídas a partir do cache da IA e contam prompts distintos, não execuções."
+}

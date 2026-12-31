@@ -1,26 +1,7 @@
 import { maskSensitiveText } from "./masking";
+import type { CheckFindingPayload } from "./tool_contracts";
 
-export interface CheckFindingPayload {
-  fingerprint?: string;
-  rule_id: string;
-  category?: string;
-  file_path: string;
-  line_start: number;
-  line_end?: number;
-  severity: "error" | "warning" | "info";
-  source?: string;
-  message: string;
-  suggestion?: string | null;
-  baseline_status?: string | null;
-}
-
-export interface CheckEnvelopeResponse {
-  status?: "success" | "failure" | "error";
-  exit_code?: number;
-  incomplete?: boolean;
-  message?: string;
-  findings?: CheckFindingPayload[];
-}
+export type { CheckEnvelopeResponse, CheckFindingPayload } from "./tool_contracts";
 
 export interface ParsedPrDraft {
   title: string;

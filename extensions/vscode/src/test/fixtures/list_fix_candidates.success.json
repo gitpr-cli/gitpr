@@ -1,0 +1,21 @@
+{
+  "status": "success",
+  "finding_count": 1,
+  "candidates": [
+    {
+      "finding_id": "FIX-001",
+      "patch_id": "FIX-001-d41d8cd9",
+      "file_path": "extensions/vscode/src/commands/check.ts",
+      "line_start": 0,
+      "line_end": 0,
+      "severity": "critical",
+      "category": "security",
+      "message": "The review claims this diff adds temporary fixture code to a production pre-commit script and hardcodes a database password, but no such pre-commit script, fixture code, or database password exists anywhere in the actual diff—which only refactors TypeScript types into tool_contracts.ts—so there is no code here to patch; verify the review targeted the wrong diff, and if a hardcoded credential does exist elsewhere in the repository, it must be removed and rotated outside this patch.",
+      "safety": "experimental",
+      "safety_reason": "apply_check_failed",
+      "confidence": "low",
+      "suggested_test": "",
+      "diff": ""
+    }
+  ]
+}

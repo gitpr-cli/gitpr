@@ -1,0 +1,87 @@
+{
+  "status": "changes_found",
+  "new": [
+    ".gitpr/reports/pr_desc/develop_natan_20261230111724_PR_DESC.md",
+    "docs/claude-code/plans/develop_natan/2026-12-30_develop_natan_webview_tool_output_fixtures.md",
+    "docs/claude-code/reports/develop_natan/2026-12-30_webview_tool_output_fixtures.md",
+    "docs/plans/develop_natan/20261230_webview_tool_output_fixtures_plansfacts.md",
+    "docs/survey/20261230_webview_tool_output_fixtures_surveyfacts.md",
+    "extensions/vscode/src/test/fixtures/",
+    "extensions/vscode/src/test/tool_contracts.test.ts",
+    "extensions/vscode/src/tool_contracts.ts"
+  ],
+  "modified": [
+    "extensions/vscode/README.md",
+    "extensions/vscode/src/commands/check.ts",
+    "extensions/vscode/src/commands/commit.ts",
+    "extensions/vscode/src/commands/publish_pr.ts",
+    "extensions/vscode/src/commands/review.ts",
+    "extensions/vscode/src/draft_and_diagnostics.ts",
+    "extensions/vscode/src/test/mcp_client.test.ts"
+  ],
+  "deleted": [],
+  "files": [
+    {
+      "path": ".gitpr/reports/pr_desc/develop_natan_20261230111724_PR_DESC.md",
+      "type": "new"
+    },
+    {
+      "path": "docs/claude-code/plans/develop_natan/2026-12-30_develop_natan_webview_tool_output_fixtures.md",
+      "type": "new"
+    },
+    {
+      "path": "docs/claude-code/reports/develop_natan/2026-12-30_webview_tool_output_fixtures.md",
+      "type": "new"
+    },
+    {
+      "path": "docs/plans/develop_natan/20261230_webview_tool_output_fixtures_plansfacts.md",
+      "type": "new"
+    },
+    {
+      "path": "docs/survey/20261230_webview_tool_output_fixtures_surveyfacts.md",
+      "type": "new"
+    },
+    {
+      "path": "extensions/vscode/src/test/fixtures/",
+      "type": "new"
+    },
+    {
+      "path": "extensions/vscode/src/test/tool_contracts.test.ts",
+      "type": "new"
+    },
+    {
+      "path": "extensions/vscode/src/tool_contracts.ts",
+      "type": "new"
+    },
+    {
+      "path": "extensions/vscode/README.md",
+      "type": "modified"
+    },
+    {
+      "path": "extensions/vscode/src/commands/check.ts",
+      "type": "modified"
+    },
+    {
+      "path": "extensions/vscode/src/commands/commit.ts",
+      "type": "modified"
+    },
+    {
+      "path": "extensions/vscode/src/commands/publish_pr.ts",
+      "type": "modified"
+    },
+    {
+      "path": "extensions/vscode/src/commands/review.ts",
+      "type": "modified"
+    },
+    {
+      "path": "extensions/vscode/src/draft_and_diagnostics.ts",
+      "type": "modified"
+    },
+    {
+      "path": "extensions/vscode/src/test/mcp_client.test.ts",
+      "type": "modified"
+    }
+  ],
+  "total": 15,
+  "message": ""
+}
